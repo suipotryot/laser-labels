@@ -1,0 +1,41 @@
+import { polygonWithRoundedCorners, solid } from '../contours.js';
+import { straightThreadStrokes } from './lyingPiece.js';
+
+const SQUARE_HOOK = {
+  wireRadius: 0.15,
+  legLength: 1,
+  legTipRounding: 0.05,
+  chamfer: 0.06,
+  threadOverhang: 0.05,
+  threadPitch: 0.14,
+  end: 4.3,
+};
+
+const LEG_WIDTH = 2 * SQUARE_HOOK.wireRadius;
+
+function squareHookCorners() {
+  const { wireRadius, legLength, legTipRounding, chamfer, end } = SQUARE_HOOK;
+  return [
+    { x: 0, y: -wireRadius },
+    { x: end - chamfer, y: -wireRadius },
+    { x: end, y: -wireRadius + chamfer },
+    { x: end, y: wireRadius - chamfer },
+    { x: end - chamfer, y: wireRadius },
+    { x: LEG_WIDTH, y: wireRadius },
+    { x: LEG_WIDTH, y: legLength },
+    { x: 0, y: legLength, rounding: legTipRounding },
+  ];
+}
+
+function rodThreadStrokes() {
+  return straightThreadStrokes(
+    { shankRadius: SQUARE_HOOK.wireRadius, threadOverhang: SQUARE_HOOK.threadOverhang, threadPitch: SQUARE_HOOK.threadPitch },
+    { from: LEG_WIDTH + SQUARE_HOOK.threadPitch, to: SQUARE_HOOK.end - SQUARE_HOOK.chamfer },
+  );
+}
+
+function drawSquareHook() {
+  return { outline: solid(polygonWithRoundedCorners(squareHookCorners())), strokes: rodThreadStrokes() };
+}
+
+export const squareHook = { draw: drawSquareHook, thinnestDetail: SQUARE_HOOK.chamfer };

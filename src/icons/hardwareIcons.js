@@ -12,8 +12,10 @@ import { threadedRod } from './hardware/threadedRod.js';
 import { rivet } from './hardware/rivet.js';
 import { anchorBolt } from './hardware/anchorBolt.js';
 import { lagScrew } from './hardware/lagScrew.js';
+import { squareHook } from './hardware/squareHook.js';
+import { hammerPlug } from './hardware/hammerPlug.js';
 
-const HARDWARE_ICONS = { screw, nail, bolt, nut, hook, eyeScrew, wallPlug, mollyAnchor, washer, threadedRod, rivet, anchorBolt, lagScrew };
+const HARDWARE_ICONS = { screw, nail, bolt, nut, hook, eyeScrew, wallPlug, mollyAnchor, washer, threadedRod, rivet, anchorBolt, lagScrew, squareHook, hammerPlug };
 
 function hardwareIconOf(hardwareTypeKey) {
   if (!Object.hasOwn(HARDWARE_ICONS, hardwareTypeKey)) {

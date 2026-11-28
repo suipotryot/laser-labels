@@ -505,6 +505,50 @@ describe('drawHardwareIcon', () => {
     assert.ok(lagScrew.strokes.some((stroke) => isHorizontal(stroke) && !isAlmostEqual(stroke[0].y, 0)), 'the head has no hexagon face edges');
   });
 
+  it('should draw a square hook as a rod bent at a right angle at its left end, the leg going below the rod', () => {
+    const hook = silhouetteOf('squareHook');
+
+    const leg = extentOf(pointsAt(hook.points, hook.extent.left));
+    assert.ok(hasFlatStart(hook), 'the leg is not flat on the left');
+    assert.ok(hasFlatEnd(hook), 'the rod end is not flat');
+    assert.ok(isAlmostEqual(leg.top, hook.extent.top), 'the leg does not start at the top of the rod');
+    assert.ok(heightOf(leg) > 3 * heightOf(extentOf(pointsAt(hook.points, hook.extent.right))), 'the leg is not much longer than the rod is thick');
+  });
+
+  it('should draw straight threads along the rod of the square hook but not along its leg', () => {
+    const hook = silhouetteOf('squareHook');
+
+    const threads = hook.strokes.filter(isVertical);
+    const threadSpan = extentOf(threads.flat());
+    assert.ok(threads.every((thread) => crossesEdges(thread, -hook.extent.top)), 'threads do not cross the rod edges');
+    assert.ok(threadSpan.left > fractionAlong(hook.extent, 1 / 10), 'threads start on the leg');
+    assert.ok(threadSpan.right > fractionAlong(hook.extent, 9 / 10), 'threads do not reach the end of the rod');
+  });
+
+  it('should draw a hammer plug with a flat collar on the left, wider than the body, and a flat end', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const collar = firstStepAlongTopEdge(plug.points);
+    assert.ok(hasFlatStart(plug), 'the collar is not flat on the left');
+    assert.ok(collar.x < fractionAlong(plug.extent, 1 / 10), 'the collar is not thin');
+    assert.ok(collar.narrowerRadius < 0.8 * halfHeightOf(plug.extent), 'the body is not narrower than the collar');
+    assert.ok(hasFlatEnd(plug), 'the end is not flat');
+    assert.ok(heightOf(extentOf(pointsAt(plug.points, plug.extent.right))) < 2 * collar.narrowerRadius, 'the end is wider than the body');
+  });
+
+  it('should draw the pin of a hammer plug as two lines along the axis closed by a line across, and slits reaching the end', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const pinTip = plug.strokes.find((stroke) => isVertical(stroke) && stroke[0].x > plug.extent.left + 0.5 && !crossesEdges(stroke, halfHeightOf(plug.extent)));
+    assert.ok(pinTip, 'the pin has no tip line');
+    const pinRadius = Math.abs(pinTip[0].y);
+    const horizontals = plug.strokes.filter(isHorizontal);
+    assert.ok(horizontals.filter((stroke) => isAlmostEqual(Math.abs(stroke[0].y), pinRadius)).length === 2, 'the pin does not have two side lines');
+    const slits = horizontals.filter((stroke) => Math.abs(stroke[0].y) > pinRadius);
+    assert.equal(slits.length, 2);
+    assert.ok(slits.every((slit) => slit[1].x > fractionAlong(plug.extent, 9 / 10)), 'the slits do not reach the end');
+  });
+
   it('should draw a blind rivet with a thin mandrel on the left, then the flange, then a body wider than the mandrel up to near its flat end', () => {
     const rivet = silhouetteOf('rivet');
 
@@ -753,6 +797,24 @@ describe('thinnestHardwareDetail', () => {
 
     const chamferWidth = extentOf(tallestPointsOf(lagScrew)).left - lagScrew.extent.left;
     assert.ok(isAlmostEqual(thinnestHardwareDetail('lagScrew'), Math.min(chamferWidth, thinnestDetailOfThreadedShank(lagScrew))));
+  });
+
+  it('should give the width of the chamfers of a square hook', () => {
+    const hook = silhouetteOf('squareHook');
+
+    const chamferWidth = hook.extent.right - Math.max(...hook.points.filter((point) => isAlmostEqual(point.y, hook.extent.top)).map(({ x }) => x));
+    assert.ok(isAlmostEqual(thinnestHardwareDetail('squareHook'), chamferWidth));
+  });
+
+  it('should give the thinnest gap around the pin and the slits, the wall outside the slits and the collar step of a hammer plug', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const pinRadius = Math.min(...plug.strokes.filter(isHorizontal).map((stroke) => distanceFromAxisOf(stroke[0])));
+    const slitRadius = Math.max(...plug.strokes.filter(isHorizontal).map((stroke) => distanceFromAxisOf(stroke[0])));
+    const bodyRadius = firstStepAlongTopEdge(plug.points).narrowerRadius;
+    const collarStep = halfHeightOf(plug.extent) - bodyRadius;
+    const expected = Math.min(slitRadius - pinRadius, bodyRadius - slitRadius, collarStep);
+    assert.ok(isAlmostEqual(thinnestHardwareDetail('hammerPlug'), expected));
   });
 
   it('should give the width of the ring of a washer', () => {
