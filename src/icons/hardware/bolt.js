@@ -23,7 +23,8 @@ function shankThreadStrokes() {
 }
 
 function drawBolt() {
-  return { outline: mirroredOutline(boltEdge), strokes: [...hexHeadStrokes(BOLT.head, BOLT.shankRadius), ...shankThreadStrokes()] };
+  const strokes = [...hexHeadStrokes(BOLT.head, BOLT.shankRadius), ...shankThreadStrokes()];
+  return { outline: mirroredOutline(boltEdge), strokes };
 }
 
 export const bolt = { draw: drawBolt, thinnestDetail: BOLT.head.chamfer };

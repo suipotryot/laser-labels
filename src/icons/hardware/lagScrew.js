@@ -12,7 +12,10 @@ const LAG_SCREW = {
 };
 
 function lagScrewEdge(side) {
-  return [...hexHeadEdge(LAG_SCREW.head, LAG_SCREW.shankRadius, side), atSide(LAG_SCREW.shankEnd, LAG_SCREW.shankRadius, side)];
+  return [
+    ...hexHeadEdge(LAG_SCREW.head, LAG_SCREW.shankRadius, side),
+    atSide(LAG_SCREW.shankEnd, LAG_SCREW.shankRadius, side),
+  ];
 }
 
 function drawLagScrew() {

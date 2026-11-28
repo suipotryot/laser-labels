@@ -559,6 +559,22 @@ describe('drawHardwareIcon', () => {
     assert.ok(chamferStart - lastThread >= thinnestHardwareDetail('squareHook') - 1e-9, 'the last thread is too close to the chamfer');
   });
 
+  it('should space the diagonal threads of the lag screw by less than the width of its head', () => {
+    const lagScrew = silhouetteOf('lagScrew');
+
+    const [firstThread, secondThread] = lagScrew.strokes.filter(isDiagonal);
+    assert.ok(secondThread[0].x - firstThread[0].x < 0.3, 'the threads are too far apart');
+  });
+
+  it('should make the straight threads of the square hook overhang the rod by a small amount', () => {
+    const hook = silhouetteOf('squareHook');
+
+    const wireRadius = -hook.extent.top;
+    const [thread] = hook.strokes.filter(isVertical);
+    const overhang = Math.abs(thread[0].y) - wireRadius;
+    assert.ok(overhang > 0 && overhang < wireRadius / 2, 'the threads overhang too little or too much');
+  });
+
   it('should draw a blind rivet with a thin mandrel on the left, then the flange, then a body wider than the mandrel up to near its flat end', () => {
     const rivet = silhouetteOf('rivet');
 

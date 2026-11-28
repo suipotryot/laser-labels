@@ -274,13 +274,15 @@ test.describe('hardware type select', () => {
     }
   });
 
-  test('should hide the drive fields for hardware without drive', async ({ page }) => {
-    await fillScrewLabel(page);
+  for (const hardwareName of ['Écrou', 'Tire-fond', 'Crochet droit', 'Cheville à frapper']) {
+    test(`should hide the drive fields for hardware without drive (${hardwareName})`, async ({ page }) => {
+      await fillScrewLabel(page);
 
-    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Écrou' });
+      await page.getByLabel('Type de quincaillerie').selectOption({ label: hardwareName });
 
-    await expect(page.getByLabel("Type d'empreinte")).toBeHidden();
-  });
+      await expect(page.getByLabel("Type d'empreinte")).toBeHidden();
+    });
+  }
 
   test('should leave the hidden drive out of the label', async ({ page }) => {
     await fillScrewLabel(page);
