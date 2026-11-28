@@ -495,6 +495,16 @@ describe('drawHardwareIcon', () => {
     assert.ok(isAlmostEqual(threadSpan.right, fullThickness.end), 'the threads do not end on the right chamfer corner');
   });
 
+  it('should draw a lag screw with a hexagonal head as tall as the drawing on the left, diagonal threads and a pointed tip', () => {
+    const lagScrew = silhouetteOf('lagScrew');
+
+    assert.ok(hasFlatStart(lagScrew), 'the head is not flat on the left');
+    assert.ok(hasPointedTipOnAxis(lagScrew), 'the tip is not pointed on the axis');
+    assert.ok(tallestSpanOf(lagScrew).end < fractionAlong(lagScrew.extent, 1 / 4), 'only the head should be as tall as the drawing');
+    assert.ok(lagScrew.strokes.filter(isDiagonal).length >= 5, 'the lag screw has no diagonal threads');
+    assert.ok(lagScrew.strokes.some((stroke) => isHorizontal(stroke) && !isAlmostEqual(stroke[0].y, 0)), 'the head has no hexagon face edges');
+  });
+
   it('should draw a blind rivet with a thin mandrel on the left, then the flange, then a body wider than the mandrel up to near its flat end', () => {
     const rivet = silhouetteOf('rivet');
 
@@ -736,6 +746,13 @@ describe('thinnestHardwareDetail', () => {
 
     const expected = Math.min(flangeThicknessOf(molly), slotWidthOf(molly), coneThreadPitchOf(molly), narrowestGapAroundSpikesOf(molly));
     assert.ok(isAlmostEqual(thinnestHardwareDetail('mollyAnchor'), expected));
+  });
+
+  it('should give the thinnest of the head chamfer and the threaded shank details of a lag screw', () => {
+    const lagScrew = silhouetteOf('lagScrew');
+
+    const chamferWidth = extentOf(tallestPointsOf(lagScrew)).left - lagScrew.extent.left;
+    assert.ok(isAlmostEqual(thinnestHardwareDetail('lagScrew'), Math.min(chamferWidth, thinnestDetailOfThreadedShank(lagScrew))));
   });
 
   it('should give the width of the ring of a washer', () => {

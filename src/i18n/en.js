@@ -34,6 +34,7 @@ export const en = {
   'hardware.washer': 'Washer',
   'hardware.threadedRod': 'Threaded rod',
   'hardware.rivet': 'Rivet',
+  'hardware.lagScrew': 'Lag screw',
   'hardware.anchorBolt': 'Anchor bolt',
 
   'usage.metal': 'Metal',

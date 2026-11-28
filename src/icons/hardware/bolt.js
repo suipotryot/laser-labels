@@ -1,16 +1,9 @@
-import {
-  atSide,
-  hexagonFaceEdgeDistanceFromAxis,
-  mirroredHorizontalStrokes,
-  mirroredOutline,
-  straightThreadStrokes,
-  verticalStroke,
-} from './lyingPiece.js';
+import { atSide, mirroredOutline, straightThreadStrokes } from './lyingPiece.js';
+import { hexHeadEdge, hexHeadStrokes } from './hexHead.js';
 
 const BOLT = {
-  headRadius: 0.55,
+  head: { radius: 0.55, chamfer: 0.08, depth: 0.6 },
   chamfer: 0.08,
-  headDepth: 0.6,
   shankRadius: 0.3,
   threadOverhang: 0.07,
   threadPitch: 0.15,
@@ -19,32 +12,18 @@ const BOLT = {
 
 function boltEdge(side) {
   return [
-    atSide(0, BOLT.headRadius - BOLT.chamfer, side),
-    atSide(BOLT.chamfer, BOLT.headRadius, side),
-    atSide(BOLT.headDepth, BOLT.headRadius, side),
-    atSide(BOLT.headDepth, BOLT.shankRadius, side),
+    ...hexHeadEdge(BOLT.head, BOLT.shankRadius, side),
     atSide(BOLT.end - BOLT.chamfer, BOLT.shankRadius, side),
     atSide(BOLT.end, BOLT.shankRadius - BOLT.chamfer, side),
   ];
 }
 
-function hexHeadStrokes() {
-  const chamferLine = verticalStroke(BOLT.chamfer, BOLT.headRadius);
-  const faceEdges = mirroredHorizontalStrokes({
-    from: BOLT.chamfer,
-    to: BOLT.headDepth,
-    distanceFromAxis: hexagonFaceEdgeDistanceFromAxis(BOLT.headRadius),
-  });
-  const headEndLine = verticalStroke(BOLT.headDepth, BOLT.shankRadius);
-  return [...chamferLine, ...faceEdges, ...headEndLine];
-}
-
 function shankThreadStrokes() {
-  return straightThreadStrokes(BOLT, { from: BOLT.headDepth + BOLT.threadPitch, to: BOLT.end - BOLT.chamfer });
+  return straightThreadStrokes(BOLT, { from: BOLT.head.depth + BOLT.threadPitch, to: BOLT.end - BOLT.chamfer });
 }
 
 function drawBolt() {
-  return { outline: mirroredOutline(boltEdge), strokes: [...hexHeadStrokes(), ...shankThreadStrokes()] };
+  return { outline: mirroredOutline(boltEdge), strokes: [...hexHeadStrokes(BOLT.head, BOLT.shankRadius), ...shankThreadStrokes()] };
 }
 
-export const bolt = { draw: drawBolt, thinnestDetail: BOLT.chamfer };
+export const bolt = { draw: drawBolt, thinnestDetail: BOLT.head.chamfer };
