@@ -518,9 +518,10 @@ describe('drawHardwareIcon', () => {
   it('should draw straight threads along the rod of the square hook but not along its leg', () => {
     const hook = silhouetteOf('squareHook');
 
+    const wireRadius = -hook.extent.top;
     const threads = hook.strokes.filter(isVertical);
     const threadSpan = extentOf(threads.flat());
-    assert.ok(threads.every((thread) => crossesEdges(thread, -hook.extent.top)), 'threads do not cross the rod edges');
+    assert.ok(threads.every((thread) => crossesEdges(thread, wireRadius)), 'threads do not cross the rod edges');
     assert.ok(threadSpan.left > fractionAlong(hook.extent, 1 / 10), 'threads start on the leg');
     assert.ok(threadSpan.right > fractionAlong(hook.extent, 9 / 10), 'threads do not reach the end of the rod');
   });
@@ -528,12 +529,13 @@ describe('drawHardwareIcon', () => {
   it('should draw a hammer plug with a flat collar on the left, wider than the body, and a flat end', () => {
     const plug = silhouetteOf('hammerPlug');
 
-    const collar = firstStepAlongTopEdge(plug.points);
+    const collarToBody = firstStepAlongTopEdge(plug.points);
+    const bodyRadius = collarToBody.narrowerRadius;
     assert.ok(hasFlatStart(plug), 'the collar is not flat on the left');
-    assert.ok(collar.x < fractionAlong(plug.extent, 1 / 10), 'the collar is not thin');
-    assert.ok(collar.narrowerRadius < 0.8 * halfHeightOf(plug.extent), 'the body is not narrower than the collar');
+    assert.ok(collarToBody.x < fractionAlong(plug.extent, 1 / 10), 'the collar is not thin');
+    assert.ok(bodyRadius < 0.8 * halfHeightOf(plug.extent), 'the body is not narrower than the collar');
     assert.ok(hasFlatEnd(plug), 'the end is not flat');
-    assert.ok(heightOf(extentOf(pointsAt(plug.points, plug.extent.right))) < 2 * collar.narrowerRadius, 'the end is wider than the body');
+    assert.ok(heightOf(extentOf(pointsAt(plug.points, plug.extent.right))) < 2 * bodyRadius, 'the end is wider than the body');
   });
 
   it('should draw the pin of a hammer plug as two lines along the axis closed by a line across, and slits reaching the end', () => {
@@ -543,10 +545,18 @@ describe('drawHardwareIcon', () => {
     assert.ok(pinTip, 'the pin has no tip line');
     const pinRadius = Math.abs(pinTip[0].y);
     const horizontals = plug.strokes.filter(isHorizontal);
-    assert.ok(horizontals.filter((stroke) => isAlmostEqual(Math.abs(stroke[0].y), pinRadius)).length === 2, 'the pin does not have two side lines');
+    assert.equal(horizontals.filter((stroke) => isAlmostEqual(Math.abs(stroke[0].y), pinRadius)).length, 2, 'the pin does not have two side lines');
     const slits = horizontals.filter((stroke) => Math.abs(stroke[0].y) > pinRadius);
     assert.equal(slits.length, 2);
     assert.ok(slits.every((slit) => slit[1].x > fractionAlong(plug.extent, 9 / 10)), 'the slits do not reach the end');
+  });
+
+  it('should keep the last thread of the square hook away from its end chamfer by at least the thinnest detail', () => {
+    const hook = silhouetteOf('squareHook');
+
+    const lastThread = Math.max(...hook.strokes.filter(isVertical).map((thread) => thread[0].x));
+    const chamferStart = Math.max(...hook.points.filter((point) => isAlmostEqual(point.y, hook.extent.top)).map(({ x }) => x));
+    assert.ok(chamferStart - lastThread >= thinnestHardwareDetail('squareHook') - 1e-9, 'the last thread is too close to the chamfer');
   });
 
   it('should draw a blind rivet with a thin mandrel on the left, then the flange, then a body wider than the mandrel up to near its flat end', () => {
@@ -813,7 +823,8 @@ describe('thinnestHardwareDetail', () => {
     const slitRadius = Math.max(...plug.strokes.filter(isHorizontal).map((stroke) => distanceFromAxisOf(stroke[0])));
     const bodyRadius = firstStepAlongTopEdge(plug.points).narrowerRadius;
     const collarStep = halfHeightOf(plug.extent) - bodyRadius;
-    const expected = Math.min(slitRadius - pinRadius, bodyRadius - slitRadius, collarStep);
+    const collarFlat = firstStepAlongTopEdge(plug.points).x - 2 * 0.05;
+    const expected = Math.min(slitRadius - pinRadius, bodyRadius - slitRadius, collarStep, collarFlat);
     assert.ok(isAlmostEqual(thinnestHardwareDetail('hammerPlug'), expected));
   });
 

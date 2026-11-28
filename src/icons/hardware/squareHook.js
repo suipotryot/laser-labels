@@ -27,10 +27,12 @@ function squareHookCorners() {
   ];
 }
 
+const ROD = { shankRadius: SQUARE_HOOK.wireRadius, threadOverhang: SQUARE_HOOK.threadOverhang, threadPitch: SQUARE_HOOK.threadPitch };
+
 function rodThreadStrokes() {
   return straightThreadStrokes(
-    { shankRadius: SQUARE_HOOK.wireRadius, threadOverhang: SQUARE_HOOK.threadOverhang, threadPitch: SQUARE_HOOK.threadPitch },
-    { from: LEG_WIDTH + SQUARE_HOOK.threadPitch, to: SQUARE_HOOK.end - SQUARE_HOOK.chamfer },
+    ROD,
+    { from: LEG_WIDTH + SQUARE_HOOK.threadPitch, to: SQUARE_HOOK.end - 2 * SQUARE_HOOK.chamfer },
   );
 }
 
