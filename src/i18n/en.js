@@ -12,7 +12,6 @@ export const en = {
   'ui.driveType': 'Drive type',
   'ui.driveSize': 'Drive size',
   'ui.thread': 'Thread',
-  'ui.threadLength': 'Thread length',
   'ui.download': 'Download',
   'ui.copyUrl': 'Copy URL',
   'ui.urlCopied': 'URL copied!',
