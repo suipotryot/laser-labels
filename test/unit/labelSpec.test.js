@@ -13,6 +13,7 @@ const validFields = {
   hardwareType: 'screw',
   driveType: 'pozidriv',
   driveSize: 'PZ2',
+  thread: NO_THREAD_CHOICE,
   dimensions: '3,5x50',
   hasFrame: false,
   usages: [],
@@ -137,13 +138,13 @@ describe('readLabelSpec', () => {
     assert.equal(boltSpec.thread, 'full');
   });
 
-  it('should have no thread length for a hardware type without a threaded shank of variable length', () => {
+  it('should have no thread length for a hardware type without a choice of thread', () => {
     const spec = readLabelSpec({ ...validFields, hardwareType: 'nut', driveType: NO_DRIVE, driveSize: '', thread: NO_THREAD_CHOICE }, font);
 
     assert.equal(spec.thread, null);
   });
 
-  it('should reject a thread length given for a hardware type without a variable thread length', () => {
+  it('should reject a thread length given for a hardware type without a choice of thread', () => {
     assert.throws(
       () => readLabelSpec({ ...validFields, hardwareType: 'nut', driveType: NO_DRIVE, driveSize: '', thread: 'full' }, font),
       { name: 'LabelSpecError', field: 'thread', reason: 'notApplicable' },

@@ -370,6 +370,16 @@ test.describe('thread select', () => {
     expect(await hardwareStrokeCountOf(page)).toBeGreaterThan(partialCount);
   });
 
+  test('should leave the label valid once a nut replaces a fully threaded screw', async ({ page }) => {
+    await fillScrewLabel(page);
+    await page.getByLabel('Longueur du filetage').selectOption({ label: 'Total' });
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Écrou' });
+
+    await expect(page.locator('#error-message')).toBeEmpty();
+    await expect(previewSvgOf(page).locator('path[data-hardware-outline="nut"]')).toHaveCount(1);
+  });
+
   test('should be kept in the image URL', async ({ page }) => {
     await fillScrewLabel(page);
 

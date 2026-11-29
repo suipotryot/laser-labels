@@ -82,8 +82,7 @@ function readChosenThread(fields) {
 }
 
 function readThread(fields, hardwareType) {
-  const thread = fields.thread ?? NO_THREAD_CHOICE;
-  if (thread === NO_THREAD_CHOICE) {
+  if (fields.thread === NO_THREAD_CHOICE) {
     return hardwareType.defaultThread ?? null;
   }
   if (!hasVariableThreadLength(hardwareType)) {
