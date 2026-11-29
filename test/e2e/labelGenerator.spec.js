@@ -343,8 +343,8 @@ test.describe('thread length buttons', () => {
     return pathData.match(/M/g).length;
   }
 
-  test('should offer a partial and a full thread for a screw, a lag screw and a bolt', async ({ page }) => {
-    for (const hardwareName of ['Vis', 'Tire-fond', 'Boulon']) {
+  test('should offer a partial and a full thread for a screw, a lag screw, a bolt and the hooks', async ({ page }) => {
+    for (const hardwareName of ['Vis', 'Tire-fond', 'Boulon', 'Crochet', 'Crochet droit']) {
       await page.getByLabel('Type de quincaillerie').selectOption({ label: hardwareName });
 
       await expect(threadButtonOf(page, 'Partiel')).toBeVisible();

@@ -615,11 +615,11 @@ describe('drawHardwareIcon', () => {
     assert.ok(zigzag.at(-1).x > fractionAlong(plug.extent, 9 / 10), 'the slit does not reach the end');
   });
 
-  it('should thread half of the threaded length of a screw, a lag screw and a bolt when partially threaded', () => {
+  it('should thread half of the threaded length of a screw, a lag screw, a bolt and the hooks when partially threaded', () => {
     const shankThreadsOf = (silhouette, isThread) => extentOf(silhouette.strokes
       .filter((stroke) => isThread(stroke) && stroke[0].x > tallestSpanOf(silhouette).end).flat());
 
-    for (const [key, isThread] of [['screw', isDiagonal], ['lagScrew', isDiagonal], ['bolt', isVertical]]) {
+    for (const [key, isThread] of [['screw', isDiagonal], ['lagScrew', isDiagonal], ['bolt', isVertical], ['hook', isDiagonal], ['squareHook', isVertical]]) {
       const fullLength = lengthOf(shankThreadsOf(silhouetteOf(key, 'full'), isThread));
       const partialLength = lengthOf(shankThreadsOf(silhouetteOf(key, 'partial'), isThread));
       assert.ok(Math.abs(partialLength / fullLength - 1 / 2) < 0.06, `${key}: the partial thread is not half of the full thread`);
@@ -635,7 +635,7 @@ describe('drawHardwareIcon', () => {
   });
 
   it('should refuse to draw a thread length it does not know', () => {
-    for (const key of ['screw', 'lagScrew', 'bolt']) {
+    for (const key of ['screw', 'lagScrew', 'bolt', 'hook', 'squareHook']) {
       assert.throws(() => drawHardwareIcon(key, 'half'), /Unknown thread length: half/, key);
     }
   });

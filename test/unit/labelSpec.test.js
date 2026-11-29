@@ -136,6 +136,11 @@ describe('readLabelSpec', () => {
 
     assert.equal(screwSpec.thread, 'partial');
     assert.equal(boltSpec.thread, 'full');
+    for (const hardwareType of ['hook', 'squareHook']) {
+      const hookSpec = readLabelSpec({ ...validFields, hardwareType, driveType: NO_DRIVE, driveSize: '', thread: NO_THREAD_CHOICE }, font);
+
+      assert.equal(hookSpec.thread, 'full', hardwareType);
+    }
   });
 
   it('should have no thread length for a hardware type without a choice of thread', () => {
