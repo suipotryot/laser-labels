@@ -17,14 +17,14 @@ const LEG_WIDTH = 2 * SQUARE_HOOK.wireRadius;
 function squareHookCorners() {
   const { wireRadius, legLength, outerBendRounding, legTipRounding, chamfer, end } = SQUARE_HOOK;
   return [
-    { x: 0, y: -wireRadius, rounding: outerBendRounding },
-    { x: end - chamfer, y: -wireRadius },
-    { x: end, y: -wireRadius + chamfer },
-    { x: end, y: wireRadius - chamfer },
+    { x: 0, y: wireRadius, rounding: outerBendRounding },
     { x: end - chamfer, y: wireRadius },
-    { x: LEG_WIDTH, y: wireRadius },
-    { x: LEG_WIDTH, y: legLength, rounding: legTipRounding },
-    { x: 0, y: legLength, rounding: legTipRounding },
+    { x: end, y: wireRadius - chamfer },
+    { x: end, y: -wireRadius + chamfer },
+    { x: end - chamfer, y: -wireRadius },
+    { x: LEG_WIDTH, y: -wireRadius },
+    { x: LEG_WIDTH, y: -legLength, rounding: legTipRounding },
+    { x: 0, y: -legLength, rounding: legTipRounding },
   ];
 }
 

@@ -50,6 +50,10 @@ function tallestPointsOf({ points, extent }) {
   return points.filter(({ y }) => isAlmostEqual(y, extent.top));
 }
 
+function lowestPointsOf({ points, extent }) {
+  return points.filter(({ y }) => isAlmostEqual(y, extent.bottom));
+}
+
 function tallestSpanOf(silhouette) {
   const { left, right } = extentOf(tallestPointsOf(silhouette));
   return { start: left, end: right };
@@ -505,13 +509,14 @@ describe('drawHardwareIcon', () => {
     assert.ok(lagScrew.strokes.some((stroke) => isHorizontal(stroke) && !isAlmostEqual(stroke[0].y, 0)), 'the head has no hexagon face edges');
   });
 
-  it('should draw a square hook as a rod bent at a right angle at its left end, the leg going below the rod', () => {
+  it('should draw a square hook as a rod bent at a right angle at its left end, the leg going above the rod', () => {
     const hook = silhouetteOf('squareHook');
 
     const leg = extentOf(pointsAt(hook.points, hook.extent.left));
     assert.ok(hasFlatStart(hook), 'the leg is not flat on the left');
     assert.ok(hasFlatEnd(hook), 'the rod end is not flat');
-    assert.ok(tallestPointsOf(hook).some(({ x }) => x < 0.2), 'the top of the rod does not start at the bend');
+    assert.ok(hook.extent.top < -3 * hook.extent.bottom, 'the leg does not go above the rod');
+    assert.ok(lowestPointsOf(hook).some(({ x }) => x < 0.2), 'the bottom of the rod does not start at the bend');
     assert.ok(heightOf(leg) > 3 * heightOf(extentOf(pointsAt(hook.points, hook.extent.right))), 'the leg is not much longer than the rod is thick');
   });
 
@@ -520,16 +525,16 @@ describe('drawHardwareIcon', () => {
 
     const roundedCorners = hook.body.filter(({ type }) => type === 'Q');
     assert.equal(roundedCorners.length, 3, 'the outer corners are not all rounded');
-    const outerBendCorner = { x: hook.extent.left, y: hook.extent.top };
+    const outerBendCorner = { x: hook.extent.left, y: hook.extent.bottom };
     assert.ok(!hook.points.some((point) => isAlmostEqual(point.x, outerBendCorner.x) && isAlmostEqual(point.y, outerBendCorner.y)), 'the outer bend is still sharp');
-    const wireRadius = -hook.extent.top;
-    assert.ok(hook.points.some((point) => isAlmostEqual(point.y, wireRadius) && point.x > hook.extent.left + 0.1), 'the inner corner has no sharp point on the rod');
+    const wireRadius = hook.extent.bottom;
+    assert.ok(hook.points.some((point) => isAlmostEqual(point.y, -wireRadius) && point.x > hook.extent.left + 0.1), 'the inner corner has no sharp point on the rod');
   });
 
   it('should draw straight threads along the rod of the square hook but not along its leg', () => {
     const hook = silhouetteOf('squareHook');
 
-    const wireRadius = -hook.extent.top;
+    const wireRadius = hook.extent.bottom;
     const threads = hook.strokes.filter(isVertical);
     const threadSpan = extentOf(threads.flat());
     assert.ok(threads.every((thread) => crossesEdges(thread, wireRadius)), 'threads do not cross the rod edges');
@@ -541,7 +546,7 @@ describe('drawHardwareIcon', () => {
     const hook = silhouetteOf('squareHook');
 
     const lastThread = Math.max(...hook.strokes.filter(isVertical).map((thread) => thread[0].x));
-    const chamferStart = Math.max(...hook.points.filter((point) => isAlmostEqual(point.y, hook.extent.top)).map(({ x }) => x));
+    const chamferStart = Math.max(...lowestPointsOf(hook).map(({ x }) => x));
     assert.ok(chamferStart - lastThread >= thinnestHardwareDetail('squareHook') - 1e-9, 'the last thread is too close to the chamfer');
   });
 
@@ -555,7 +560,7 @@ describe('drawHardwareIcon', () => {
   it('should make the straight threads of the square hook overhang the rod by a small amount', () => {
     const hook = silhouetteOf('squareHook');
 
-    const wireRadius = -hook.extent.top;
+    const wireRadius = hook.extent.bottom;
     const [thread] = hook.strokes.filter(isVertical);
     const overhang = Math.abs(thread[0].y) - wireRadius;
     assert.ok(overhang > 0 && overhang < wireRadius / 2, 'the threads overhang too little or too much');
@@ -863,7 +868,7 @@ describe('thinnestHardwareDetail', () => {
   it('should give the width of the chamfers of a square hook', () => {
     const hook = silhouetteOf('squareHook');
 
-    const chamferWidth = hook.extent.right - Math.max(...hook.points.filter((point) => isAlmostEqual(point.y, hook.extent.top)).map(({ x }) => x));
+    const chamferWidth = hook.extent.right - Math.max(...lowestPointsOf(hook).map(({ x }) => x));
     assert.ok(isAlmostEqual(thinnestHardwareDetail('squareHook'), chamferWidth));
   });
 
