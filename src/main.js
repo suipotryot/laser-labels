@@ -8,7 +8,8 @@ import { describeLabelSpecError } from './label/errorMessages.js';
 import { renderLabel } from './label/renderLabel.js';
 import { hasDetailsTooSmallToEngrave } from './label/labelReadability.js';
 import { buildFileName } from './label/fileName.js';
-import { buildLabelFieldsQuery } from './label/labelFieldsQuery.js';
+import { buildLabelFieldsQuery, readLabelFieldsFromQuery } from './label/labelFieldsQuery.js';
+import { buildPageUrl } from './label/pageUrl.js';
 import { downloadSvg } from './download.js';
 import { loadEngravingFont } from './text/loadEngravingFont.js';
 import { languages, translate } from './i18n/translate.js';
@@ -242,9 +243,14 @@ function explainUnexpectedError(error) {
   throw error;
 }
 
+function rememberLabelInPageUrl(formFields) {
+  history.replaceState(null, '', buildPageUrl(location.href, formFields));
+}
+
 function refreshPreview() {
   try {
     const formFields = readFormFields();
+    rememberLabelInPageUrl(formFields);
     previewLabel(readLabelSpec(formFields, engravingFont), formFields);
   } catch (error) {
     if (error instanceof LabelSpecError) {
@@ -281,10 +287,52 @@ async function copyImageUrl() {
   showCopyConfirmation();
 }
 
+function fillFormWith(fields) {
+  widthInput.value = fields.width;
+  heightInput.value = fields.height;
+  hasFrameCheckbox.checked = fields.hasFrame;
+  dimensionsInput.value = fields.dimensions;
+  hardwareTypeSelect.value = fields.hardwareType;
+  showDriveFieldsOnlyForHardwareWithDrive();
+  showPartialThreadSwitchOnlyForHardwareWithThreadLength();
+  showWrenchFieldOnlyForHardwareWithWrench();
+  driveTypeSelect.value = fields.driveType;
+  populateDriveSizes();
+  driveSizeSelect.value = fields.driveSize;
+  if (fields.threadLength !== USUAL_THREAD_LENGTH) {
+    partialThreadSwitch.checked = fields.threadLength === PARTIAL_THREAD;
+  }
+  wrenchSelect.value = fields.wrenchSize;
+  for (const checkbox of usageFields.querySelectorAll('input')) {
+    checkbox.checked = fields.usages.includes(checkbox.value);
+  }
+}
+
+function fillFormFromPageUrl() {
+  if (location.search === '') {
+    return null;
+  }
+  try {
+    const fields = readLabelFieldsFromQuery(location.search);
+    readLabelSpec(fields, engravingFont);
+    fillFormWith(fields);
+    return null;
+  } catch (error) {
+    if (error instanceof LabelSpecError) {
+      return error;
+    }
+    throw error;
+  }
+}
+
 function startPreviewingWith(font) {
   engravingFont = font;
+  const pageUrlError = fillFormFromPageUrl();
   form.addEventListener('input', refreshPreview);
   refreshPreview();
+  if (pageUrlError) {
+    showMessages({ error: describeLabelSpecError(language, pageUrlError) });
+  }
 }
 
 function explainFontLoadingFailure(error) {

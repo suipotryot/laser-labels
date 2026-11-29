@@ -734,3 +734,78 @@ test.describe('language select', () => {
     await expect(page.getByLabel('Width (mm)')).toBeVisible();
   });
 });
+
+test.describe('page URL', () => {
+  test('should describe the label being edited without leaving the page', async ({ page }) => {
+    await fillScrewLabel(page);
+
+    const pageUrl = new URL(page.url());
+
+    expect(Object.fromEntries(pageUrl.searchParams)).toMatchObject({
+      width: '60',
+      height: '20',
+      hardwareType: 'screw',
+      driveType: 'pozidriv',
+      driveSize: 'PZ2',
+      dimensions: '3,5x50',
+    });
+    expect(pageUrl.searchParams.has('mode')).toBe(false);
+  });
+
+  test('should keep following the label while a field is invalid', async ({ page }) => {
+    await fillScrewLabel(page);
+
+    await page.getByLabel('Largeur (mm)').fill('abc');
+
+    expect(new URL(page.url()).searchParams.get('width')).toBe('abc');
+  });
+
+  test('should bring back the same label when the page is reloaded', async ({ page }) => {
+    await fillScrewLabel(page);
+    await page.getByLabel('Métal').check();
+    await page.getByRole('switch', { name: 'Filetage partiel' }).check();
+    await page.getByLabel('Cadre').check();
+    const labelBefore = await previewSvgOf(page).evaluate((svg) => svg.outerHTML);
+
+    await page.reload();
+
+    await expect(previewSvgOf(page)).toHaveCount(1);
+    expect(await previewSvgOf(page).evaluate((svg) => svg.outerHTML)).toBe(labelBefore);
+    await expect(page.getByLabel('Dimensions de la pièce')).toHaveValue('3,5x50');
+    await expect(page.getByLabel('Métal')).toBeChecked();
+  });
+
+  test('should open the label described by the URL', async ({ page }) => {
+    await page.goto('/?width=80&height=25&hardwareType=nut&wrenchSize=13&usages=metal&hasFrame=true&dimensions=M8');
+
+    await expect(page.getByLabel('Largeur (mm)')).toHaveValue('80');
+    await expect(page.getByLabel('Type de quincaillerie')).toHaveValue('nut');
+    await expect(page.getByLabel('Clé plate (mm)')).toHaveValue('13');
+    await expect(previewSvgOf(page).locator('path[data-wrench-icon]')).toHaveCount(1);
+    await expect(previewSvgOf(page).locator('path[aria-label="M8"]')).toHaveCount(1);
+  });
+
+  test('should explain a URL that does not describe a valid label and keep the usual form', async ({ page }) => {
+    await page.goto('/?width=80&height=25&hardwareType=spaceship');
+
+    await expect(page.locator('#error-message')).toHaveText(translate('fr', 'error.hardwareType.unknown'));
+    await expect(page.getByLabel('Largeur (mm)')).toHaveValue('60');
+    await expect(downloadButtonOf(page)).toBeEnabled();
+    await expect(page.locator('#preview')).not.toHaveClass(/is-outdated/);
+  });
+
+  test('should explain a URL that lacks a required field', async ({ page }) => {
+    await page.goto('/?width=80&hardwareType=nut');
+
+    await expect(page.locator('#error-message')).toHaveText(translate('fr', 'error.height.missing'));
+  });
+
+  test('should not change the image URL given to boxes.js', async ({ page }) => {
+    await page.goto('/?width=80&height=25&hardwareType=nut');
+
+    const imageUrl = new URL(await page.getByLabel("URL de l'image").inputValue());
+
+    expect(imageUrl.searchParams.get('mode')).toBe('image');
+    expect(imageUrl.searchParams.get('width')).toBe('80');
+  });
+});
