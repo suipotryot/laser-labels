@@ -243,8 +243,21 @@ function explainUnexpectedError(error) {
   throw error;
 }
 
+const PAGE_URL_UPDATE_DELAY_MS = 250;
+let pageUrlUpdateTimer = null;
+let isOpeningUrlRejected = false;
+
 function rememberLabelInPageUrl(formFields) {
-  history.replaceState(null, '', buildPageUrl(location.href, formFields));
+  if (isOpeningUrlRejected) {
+    return;
+  }
+  clearTimeout(pageUrlUpdateTimer);
+  pageUrlUpdateTimer = setTimeout(() => history.replaceState(null, '', buildPageUrl(location.href, formFields)), PAGE_URL_UPDATE_DELAY_MS);
+}
+
+function refreshPreviewOfEditedForm() {
+  isOpeningUrlRejected = false;
+  refreshPreview();
 }
 
 function refreshPreview() {
@@ -328,7 +341,8 @@ function fillFormFromPageUrl() {
 function startPreviewingWith(font) {
   engravingFont = font;
   const pageUrlError = fillFormFromPageUrl();
-  form.addEventListener('input', refreshPreview);
+  isOpeningUrlRejected = pageUrlError !== null;
+  form.addEventListener('input', refreshPreviewOfEditedForm);
   refreshPreview();
   if (pageUrlError) {
     showMessages({ error: describeLabelSpecError(language, pageUrlError) });

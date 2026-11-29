@@ -738,6 +738,7 @@ test.describe('language select', () => {
 test.describe('page URL', () => {
   test('should describe the label being edited without leaving the page', async ({ page }) => {
     await fillScrewLabel(page);
+    await expect(page).toHaveURL(/dimensions=3%2C5x50/);
 
     const pageUrl = new URL(page.url());
 
@@ -757,7 +758,7 @@ test.describe('page URL', () => {
 
     await page.getByLabel('Largeur (mm)').fill('abc');
 
-    expect(new URL(page.url()).searchParams.get('width')).toBe('abc');
+    await expect(page).toHaveURL(/width=abc/);
   });
 
   test('should bring back the same label when the page is reloaded', async ({ page }) => {
@@ -766,6 +767,7 @@ test.describe('page URL', () => {
     await page.getByRole('switch', { name: 'Filetage partiel' }).check();
     await page.getByLabel('Cadre').check();
     const labelBefore = await previewSvgOf(page).evaluate((svg) => svg.outerHTML);
+    await expect(page).toHaveURL(/hasFrame=true.*usages=metal|usages=metal.*hasFrame=true/);
 
     await page.reload();
 
@@ -792,6 +794,32 @@ test.describe('page URL', () => {
     await expect(page.getByLabel('Largeur (mm)')).toHaveValue('60');
     await expect(downloadButtonOf(page)).toBeEnabled();
     await expect(page.locator('#preview')).not.toHaveClass(/is-outdated/);
+  });
+
+  test('should leave an invalid URL as it is until the label is edited', async ({ page }) => {
+    await page.goto('/?width=80&height=25&hardwareType=spaceship');
+    await expect(page.locator('#error-message')).toHaveText(translate('fr', 'error.hardwareType.unknown'));
+
+    expect(page.url()).toContain('hardwareType=spaceship');
+
+    await page.getByLabel('Largeur (mm)').fill('70');
+    await expect(page).toHaveURL(/width=70.*hardwareType=screw/);
+  });
+
+  test('should not rewrite the URL at every keystroke', async ({ page }) => {
+    await page.evaluate(() => {
+      window.replaceStateCalls = 0;
+      const replaceState = history.replaceState.bind(history);
+      history.replaceState = (...parameters) => {
+        window.replaceStateCalls += 1;
+        return replaceState(...parameters);
+      };
+    });
+
+    await page.getByLabel('Dimensions de la pièce').pressSequentially('12345678', { delay: 0 });
+
+    await expect(page).toHaveURL(/dimensions=12345678/);
+    expect(await page.evaluate(() => window.replaceStateCalls)).toBeLessThanOrEqual(3);
   });
 
   test('should explain a URL that lacks a required field', async ({ page }) => {
