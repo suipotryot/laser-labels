@@ -34,6 +34,9 @@ export const fr = {
   'hardware.washer': 'Rondelle',
   'hardware.threadedRod': 'Tige filetée',
   'hardware.rivet': 'Rivet',
+  'hardware.lagScrew': 'Tire-fond',
+  'hardware.squareHook': 'Crochet droit',
+  'hardware.hammerPlug': 'Cheville à frapper',
   'hardware.anchorBolt': "Goujon d'ancrage",
 
   'usage.metal': 'Métal',

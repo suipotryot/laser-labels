@@ -50,6 +50,10 @@ function tallestPointsOf({ points, extent }) {
   return points.filter(({ y }) => isAlmostEqual(y, extent.top));
 }
 
+function lowestPointsOf({ points, extent }) {
+  return points.filter(({ y }) => isAlmostEqual(y, extent.bottom));
+}
+
 function tallestSpanOf(silhouette) {
   const { left, right } = extentOf(tallestPointsOf(silhouette));
   return { start: left, end: right };
@@ -495,6 +499,122 @@ describe('drawHardwareIcon', () => {
     assert.ok(isAlmostEqual(threadSpan.right, fullThickness.end), 'the threads do not end on the right chamfer corner');
   });
 
+  it('should draw a lag screw with a hexagonal head as tall as the drawing on the left, diagonal threads and a pointed tip', () => {
+    const lagScrew = silhouetteOf('lagScrew');
+
+    assert.ok(hasFlatStart(lagScrew), 'the head is not flat on the left');
+    assert.ok(hasPointedTipOnAxis(lagScrew), 'the tip is not pointed on the axis');
+    assert.ok(tallestSpanOf(lagScrew).end < fractionAlong(lagScrew.extent, 1 / 4), 'only the head should be as tall as the drawing');
+    assert.ok(lagScrew.strokes.filter(isDiagonal).length >= 5, 'the lag screw has no diagonal threads');
+    assert.ok(lagScrew.strokes.some((stroke) => isHorizontal(stroke) && !isAlmostEqual(stroke[0].y, 0)), 'the head has no hexagon face edges');
+  });
+
+  it('should draw a square hook as a rod bent at a right angle at its left end, the leg going above the rod', () => {
+    const hook = silhouetteOf('squareHook');
+
+    const leg = extentOf(pointsAt(hook.points, hook.extent.left));
+    assert.ok(hasFlatStart(hook), 'the leg is not flat on the left');
+    assert.ok(hasFlatEnd(hook), 'the rod end is not flat');
+    assert.ok(hook.extent.top < -3 * hook.extent.bottom, 'the leg does not go above the rod');
+    assert.ok(lowestPointsOf(hook).some(({ x }) => x < 0.2), 'the bottom of the rod does not start at the bend');
+    assert.ok(heightOf(leg) > 3 * heightOf(extentOf(pointsAt(hook.points, hook.extent.right))), 'the leg is not much longer than the rod is thick');
+  });
+
+  it('should round the three outer corners of the square hook, not its inner corner', () => {
+    const hook = silhouetteOf('squareHook');
+
+    const roundedCorners = hook.body.filter(({ type }) => type === 'Q');
+    assert.equal(roundedCorners.length, 3, 'the outer corners are not all rounded');
+    const outerBendCorner = { x: hook.extent.left, y: hook.extent.bottom };
+    assert.ok(!hook.points.some((point) => isAlmostEqual(point.x, outerBendCorner.x) && isAlmostEqual(point.y, outerBendCorner.y)), 'the outer bend is still sharp');
+    const wireRadius = hook.extent.bottom;
+    assert.ok(hook.points.some((point) => isAlmostEqual(point.y, -wireRadius) && point.x > hook.extent.left + 0.1), 'the inner corner has no sharp point on the rod');
+  });
+
+  it('should draw straight threads along the rod of the square hook but not along its leg', () => {
+    const hook = silhouetteOf('squareHook');
+
+    const wireRadius = hook.extent.bottom;
+    const threads = hook.strokes.filter(isVertical);
+    const threadSpan = extentOf(threads.flat());
+    assert.ok(threads.every((thread) => crossesEdges(thread, wireRadius)), 'threads do not cross the rod edges');
+    assert.ok(threadSpan.left > fractionAlong(hook.extent, 1 / 10), 'threads start on the leg');
+    assert.ok(threadSpan.right > fractionAlong(hook.extent, 9 / 10), 'threads do not reach the end of the rod');
+  });
+
+  it('should keep the last thread of the square hook away from its end chamfer by at least the thinnest detail', () => {
+    const hook = silhouetteOf('squareHook');
+
+    const lastThread = Math.max(...hook.strokes.filter(isVertical).map((thread) => thread[0].x));
+    const chamferStart = Math.max(...lowestPointsOf(hook).map(({ x }) => x));
+    assert.ok(chamferStart - lastThread >= thinnestHardwareDetail('squareHook') - 1e-9, 'the last thread is too close to the chamfer');
+  });
+
+  it('should space the diagonal threads of the lag screw by less than the width of its head', () => {
+    const lagScrew = silhouetteOf('lagScrew');
+
+    const [firstThread, secondThread] = lagScrew.strokes.filter(isDiagonal);
+    assert.ok(secondThread[0].x - firstThread[0].x < 0.3, 'the threads are too far apart');
+  });
+
+  it('should make the straight threads of the square hook overhang the rod by a small amount', () => {
+    const hook = silhouetteOf('squareHook');
+
+    const wireRadius = hook.extent.bottom;
+    const [thread] = hook.strokes.filter(isVertical);
+    const overhang = Math.abs(thread[0].y) - wireRadius;
+    assert.ok(overhang > 0 && overhang < wireRadius / 2, 'the threads overhang too little or too much');
+  });
+
+  it('should draw a hammer plug with a countersunk screw head on the left, then a thin shank, then a collar taller than the head', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const head = extentOf(pointsAt(plug.points, plug.extent.left));
+    const shankRadius = shankRadiusOf(plug.points);
+    assert.ok(hasFlatStart(plug), 'the head is not flat on the left');
+    assert.ok(halfHeightOf(head) > 1.5 * shankRadius, 'the head is not wider than the shank');
+    assert.ok(halfHeightOf(plug.extent) > 1.5 * halfHeightOf(head), 'the collar is not taller than the head');
+    assert.ok(tallestSpanOf(plug).start > fractionAlong(plug.extent, 1 / 3), 'the collar does not come after the screw shank');
+  });
+
+  it('should draw diagonal threads on the screw of the hammer plug, all before its collar', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const threads = plug.strokes.filter(isDiagonal);
+    assert.ok(threads.length >= 5, 'the screw has no threads');
+    assert.ok(threads.every((thread) => thread[1].x < tallestSpanOf(plug).start), 'a thread reaches the collar');
+  });
+
+  it('should draw a line across the screw where it meets the collar of the hammer plug', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const line = verticalLineAt(plug.strokes, shankEdgeOf(plug.points).right);
+    assert.ok(line, 'no line between the screw and the collar');
+    assert.ok(isAlmostEqual(verticalSpanOf(line), 2 * shankRadiusOf(plug.points)), 'the line does not span exactly the screw shank');
+  });
+
+  it('should round the collar of the hammer plug into a dome', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    assert.ok(plug.body.filter(({ type }) => type === 'Q').length >= 4, 'the collar is not rounded');
+  });
+
+  it('should draw the sleeve of the hammer plug straight, without steps on its right half', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const sleeveSteps = stepsAlongTopEdge(plug.points).filter(({ x }) => x > fractionAlong(plug.extent, 3 / 4));
+    assert.equal(sleeveSteps.length, 0, 'the sleeve has steps');
+  });
+
+  it('should draw a zigzag slit along the axis of the hammer plug, reaching its end', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const zigzag = plug.strokes.find((stroke) => stroke.length >= 6);
+    assert.ok(zigzag, 'there is no zigzag slit');
+    assert.ok(zigzag.some(({ y }) => y < 0) && zigzag.some(({ y }) => y > 0), 'the slit does not cross the axis');
+    assert.ok(zigzag.at(-1).x > fractionAlong(plug.extent, 9 / 10), 'the slit does not reach the end');
+  });
+
   it('should draw a blind rivet with a thin mandrel on the left, then the flange, then a body wider than the mandrel up to near its flat end', () => {
     const rivet = silhouetteOf('rivet');
 
@@ -736,6 +856,27 @@ describe('thinnestHardwareDetail', () => {
 
     const expected = Math.min(flangeThicknessOf(molly), slotWidthOf(molly), coneThreadPitchOf(molly), narrowestGapAroundSpikesOf(molly));
     assert.ok(isAlmostEqual(thinnestHardwareDetail('mollyAnchor'), expected));
+  });
+
+  it('should give the thinnest of the head chamfer and the threaded shank details of a lag screw', () => {
+    const lagScrew = silhouetteOf('lagScrew');
+
+    const chamferWidth = extentOf(tallestPointsOf(lagScrew)).left - lagScrew.extent.left;
+    assert.ok(isAlmostEqual(thinnestHardwareDetail('lagScrew'), Math.min(chamferWidth, thinnestDetailOfThreadedShank(lagScrew))));
+  });
+
+  it('should give the width of the chamfers of a square hook', () => {
+    const hook = silhouetteOf('squareHook');
+
+    const chamferWidth = hook.extent.right - Math.max(...lowestPointsOf(hook).map(({ x }) => x));
+    assert.ok(isAlmostEqual(thinnestHardwareDetail('squareHook'), chamferWidth));
+  });
+
+  it('should give the thinnest of the screw threads and the steps of the edge of a hammer plug', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const smallestStep = Math.min(...stepsAlongTopEdge(plug.points).map(({ stepHeight }) => stepHeight));
+    assert.ok(isAlmostEqual(thinnestHardwareDetail('hammerPlug'), Math.min(thinnestDetailOfThreadedShank(plug), smallestStep)));
   });
 
   it('should give the width of the ring of a washer', () => {

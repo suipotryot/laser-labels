@@ -11,6 +11,9 @@ export const hardwareTypes = [
   { key: 'threadedRod', hasDrive: false },
   { key: 'rivet', hasDrive: false },
   { key: 'anchorBolt', hasDrive: false },
+  { key: 'lagScrew', hasDrive: false },
+  { key: 'squareHook', hasDrive: false },
+  { key: 'hammerPlug', hasDrive: false },
 ];
 
 export function findHardwareType(key) {
