@@ -1,6 +1,7 @@
 import { hardwareTypes, findHardwareType } from './catalog/hardwareTypes.js';
 import { driveTypes, findDriveType, NO_DRIVE } from './catalog/driveTypes.js';
 import { usageTypes } from './catalog/usageTypes.js';
+import { FULL_THREAD, PARTIAL_THREAD, USUAL_THREAD_LENGTH } from './catalog/threadLengths.js';
 import { readLabelSpec, LabelSpecError } from './label/labelSpec.js';
 import { describeLabelSpecError } from './label/errorMessages.js';
 import { renderLabel } from './label/renderLabel.js';
@@ -24,6 +25,8 @@ const widthInput = document.getElementById('width');
 const heightInput = document.getElementById('height');
 const hasFrameCheckbox = document.getElementById('has-frame');
 const hardwareTypeSelect = document.getElementById('hardware-type');
+const partialThreadField = document.getElementById('partial-thread-field');
+const partialThreadSwitch = document.getElementById('partial-thread');
 const dimensionsInput = document.getElementById('dimensions');
 const usageFields = document.getElementById('usage-fields');
 const driveFields = document.getElementById('drive-fields');
@@ -60,6 +63,21 @@ function toTranslatedOption(prefix) {
 
 function populateHardwareTypes() {
   hardwareTypeSelect.replaceChildren(...hardwareTypes.map(toTranslatedOption('hardware')));
+}
+
+function showPartialThreadSwitchOnlyForHardwareWithThreadLength() {
+  const { usualThreadLength } = findHardwareType(hardwareTypeSelect.value);
+  partialThreadField.hidden = usualThreadLength === undefined;
+  if (!partialThreadField.hidden) {
+    partialThreadSwitch.checked = usualThreadLength === PARTIAL_THREAD;
+  }
+}
+
+function readThreadLengthIfShown() {
+  if (partialThreadField.hidden) {
+    return USUAL_THREAD_LENGTH;
+  }
+  return partialThreadSwitch.checked ? PARTIAL_THREAD : FULL_THREAD;
 }
 
 function toUsageCheckbox({ key }) {
@@ -119,6 +137,7 @@ function readFormFields() {
     hardwareType: hardwareTypeSelect.value,
     driveType: readDriveTypeIfShown(),
     driveSize: driveSizeSelect.value,
+    threadLength: readThreadLengthIfShown(),
     dimensions: dimensionsInput.value,
     hasFrame: hasFrameCheckbox.checked,
     usages: readTickedUsages(),
@@ -289,9 +308,11 @@ translateStaticTexts();
 populateChoices();
 populateDriveSizes();
 showDriveFieldsOnlyForHardwareWithDrive();
+showPartialThreadSwitchOnlyForHardwareWithThreadLength();
 showFontLoadingState();
 languageSelect.addEventListener('input', changeLanguage);
 hardwareTypeSelect.addEventListener('input', showDriveFieldsOnlyForHardwareWithDrive);
+hardwareTypeSelect.addEventListener('input', showPartialThreadSwitchOnlyForHardwareWithThreadLength);
 driveTypeSelect.addEventListener('input', populateDriveSizes);
 downloadButton.addEventListener('click', downloadPreviewedLabel);
 copyUrlButton.addEventListener('click', copyImageUrl);

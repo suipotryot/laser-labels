@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readLabelSpec } from '../../src/label/labelSpec.js';
 import { NO_DRIVE } from '../../src/catalog/driveTypes.js';
+import { USUAL_THREAD_LENGTH } from '../../src/catalog/threadLengths.js';
 import { loadTestFont } from './helpers/loadTestFont.js';
 
 const font = loadTestFont();
@@ -12,6 +13,7 @@ const validFields = {
   hardwareType: 'screw',
   driveType: 'pozidriv',
   driveSize: 'PZ2',
+  threadLength: USUAL_THREAD_LENGTH,
   dimensions: '3,5x50',
   hasFrame: false,
   usages: [],
@@ -119,6 +121,45 @@ describe('readLabelSpec', () => {
     assert.throws(
       () => readLabelSpec({ ...validFields, driveSize: 'T25' }, font),
       { name: 'LabelSpecError', field: 'driveSize', reason: 'unknown' },
+    );
+  });
+
+  it('should read the thread length chosen for a screw', () => {
+    const spec = readLabelSpec({ ...validFields, threadLength: 'full' }, font);
+
+    assert.equal(spec.threadLength, 'full');
+  });
+
+  it('should fall back to the usual thread length of the hardware type when none is chosen', () => {
+    const screwSpec = readLabelSpec({ ...validFields, threadLength: USUAL_THREAD_LENGTH }, font);
+    const boltSpec = readLabelSpec({ ...validFields, hardwareType: 'bolt', driveType: NO_DRIVE, driveSize: '', threadLength: USUAL_THREAD_LENGTH }, font);
+
+    assert.equal(screwSpec.threadLength, 'full');
+    assert.equal(boltSpec.threadLength, 'full');
+    for (const hardwareType of ['hook', 'squareHook']) {
+      const hookSpec = readLabelSpec({ ...validFields, hardwareType, driveType: NO_DRIVE, driveSize: '', threadLength: USUAL_THREAD_LENGTH }, font);
+
+      assert.equal(hookSpec.threadLength, 'full', hardwareType);
+    }
+  });
+
+  it('should have no thread length for a hardware type without a choice of thread', () => {
+    const spec = readLabelSpec({ ...validFields, hardwareType: 'nut', driveType: NO_DRIVE, driveSize: '', threadLength: USUAL_THREAD_LENGTH }, font);
+
+    assert.equal(spec.threadLength, null);
+  });
+
+  it('should reject a thread length given for a hardware type without a choice of thread', () => {
+    assert.throws(
+      () => readLabelSpec({ ...validFields, hardwareType: 'nut', driveType: NO_DRIVE, driveSize: '', threadLength: 'full' }, font),
+      { name: 'LabelSpecError', field: 'threadLength', reason: 'notApplicable' },
+    );
+  });
+
+  it('should reject a thread length unknown to the catalog', () => {
+    assert.throws(
+      () => readLabelSpec({ ...validFields, threadLength: 'half' }, font),
+      { name: 'LabelSpecError', field: 'threadLength', reason: 'unknown' },
     );
   });
 

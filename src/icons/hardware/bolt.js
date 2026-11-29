@@ -1,4 +1,4 @@
-import { atSide, mirroredOutline, straightThreadStrokes } from './lyingPiece.js';
+import { atSide, mirroredOutline, straightThreadStrokes, threadStartFor, threadStartsOf } from './lyingPiece.js';
 import { hexHeadEdge, hexHeadStrokes } from './hexHead.js';
 
 const BOLT = {
@@ -18,12 +18,18 @@ function boltEdge(side) {
   ];
 }
 
-function shankThreadStrokes() {
-  return straightThreadStrokes(BOLT, { from: BOLT.head.depth + BOLT.threadPitch, to: BOLT.end - BOLT.endChamfer });
+const THREAD_START = threadStartsOf({
+  fullStart: BOLT.head.depth + BOLT.threadPitch,
+  lastThread: BOLT.end - BOLT.endChamfer,
+  pitch: BOLT.threadPitch,
+});
+
+function shankThreadStrokes(threadLength) {
+  return straightThreadStrokes(BOLT, { from: threadStartFor(THREAD_START, threadLength), to: BOLT.end - BOLT.endChamfer });
 }
 
-function drawBolt() {
-  const strokes = [...hexHeadStrokes(BOLT.head, BOLT.shankRadius), ...shankThreadStrokes()];
+function drawBolt(threadLength = 'full') {
+  const strokes = [...hexHeadStrokes(BOLT.head, BOLT.shankRadius), ...shankThreadStrokes(threadLength)];
   return { outline: mirroredOutline(boltEdge), strokes };
 }
 

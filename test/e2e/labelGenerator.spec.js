@@ -333,6 +333,87 @@ test.describe('usage checkboxes', () => {
   });
 });
 
+test.describe('partial thread switch', () => {
+  function partialThreadSwitchOf(page, name = 'Filetage partiel') {
+    return page.getByRole('switch', { name });
+  }
+
+  async function strokeCountOf(page) {
+    const pathData = await previewSvgOf(page).locator('path[data-hardware-strokes]').getAttribute('d');
+    return pathData.match(/M/g).length;
+  }
+
+  test('should be offered for a screw, a lag screw, a bolt and the hooks', async ({ page }) => {
+    for (const hardwareName of ['Vis', 'Tire-fond', 'Boulon', 'Crochet', 'Crochet droit']) {
+      await page.getByLabel('Type de quincaillerie').selectOption({ label: hardwareName });
+
+      await expect(partialThreadSwitchOf(page)).toBeVisible();
+    }
+  });
+
+  test('should be hidden for hardware without a thread length', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Écrou' });
+
+    await expect(partialThreadSwitchOf(page)).toBeHidden();
+  });
+
+  test('should start unchecked, so that the thread is full', async ({ page }) => {
+    for (const hardwareName of ['Vis', 'Tire-fond', 'Boulon', 'Crochet', 'Crochet droit']) {
+      await page.getByLabel('Type de quincaillerie').selectOption({ label: hardwareName });
+
+      await expect(partialThreadSwitchOf(page)).not.toBeChecked();
+    }
+  });
+
+  test('should come before the usages and the drive in the form', async ({ page }) => {
+    await fillScrewLabel(page);
+
+    const switchBox = await partialThreadSwitchOf(page).boundingBox();
+    const firstUsageBox = await page.getByLabel('Métal').boundingBox();
+    const driveTypeBox = await page.getByLabel("Type d'empreinte").boundingBox();
+
+    expect(switchBox.y).toBeLessThan(firstUsageBox.y);
+    expect(switchBox.y).toBeLessThan(driveTypeBox.y);
+  });
+
+  test('should draw fewer threads when a screw is partially threaded', async ({ page }) => {
+    await fillScrewLabel(page);
+    const fullCount = await strokeCountOf(page);
+
+    await partialThreadSwitchOf(page).check();
+
+    expect(await strokeCountOf(page)).toBeLessThan(fullCount);
+  });
+
+  test('should leave the label valid once a nut replaces a partially threaded screw', async ({ page }) => {
+    await fillScrewLabel(page);
+    await partialThreadSwitchOf(page).check();
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Écrou' });
+
+    await expect(page.locator('#error-message')).toBeEmpty();
+    await expect(previewSvgOf(page).locator('path[data-hardware-outline="nut"]')).toHaveCount(1);
+  });
+
+  test('should keep its state when the language changes', async ({ page }) => {
+    await fillScrewLabel(page);
+    await partialThreadSwitchOf(page).check();
+
+    await page.getByLabel('Langue').selectOption('en');
+
+    await expect(partialThreadSwitchOf(page, 'Partial thread')).toBeChecked();
+  });
+
+  test('should be kept in the image URL', async ({ page }) => {
+    await fillScrewLabel(page);
+
+    await expect(page.getByLabel("URL de l'image")).toHaveValue(/threadLength=full/);
+
+    await partialThreadSwitchOf(page).check();
+    await expect(page.getByLabel("URL de l'image")).toHaveValue(/threadLength=partial/);
+  });
+});
+
 test.describe('drive type select', () => {
   test('should offer the sizes of the chosen drive type', async ({ page }) => {
     await page.getByLabel("Type d'empreinte").selectOption({ label: 'Torx' });

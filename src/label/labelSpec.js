@@ -1,5 +1,6 @@
 import { findHardwareType } from '../catalog/hardwareTypes.js';
 import { findDriveType, NO_DRIVE } from '../catalog/driveTypes.js';
+import { findThreadLength, USUAL_THREAD_LENGTH } from '../catalog/threadLengths.js';
 import { findUsageType } from '../catalog/usageTypes.js';
 
 export class LabelSpecError extends Error {
@@ -69,6 +70,27 @@ function readDrive(fields, hardwareType) {
   return { type: driveType.key, size: readDriveSize(fields, driveType) };
 }
 
+function hasThreadChoice(hardwareType) {
+  return hardwareType.usualThreadLength !== undefined;
+}
+
+function readChosenThreadLength(fields) {
+  if (!findThreadLength(fields.threadLength)) {
+    throw new LabelSpecError('threadLength', 'unknown');
+  }
+  return fields.threadLength;
+}
+
+function readThreadLength(fields, hardwareType) {
+  if (fields.threadLength === USUAL_THREAD_LENGTH) {
+    return hardwareType.usualThreadLength ?? null;
+  }
+  if (!hasThreadChoice(hardwareType)) {
+    throw new LabelSpecError('threadLength', 'notApplicable');
+  }
+  return readChosenThreadLength(fields);
+}
+
 const NON_PRINTABLE_CHARACTERS = /\p{C}/u;
 const STANDALONE_ACCENT = /\p{M}/u;
 
@@ -132,6 +154,7 @@ export function readLabelSpec(fields, font) {
     height: readLabelSide(fields, 'height'),
     hardwareType: hardwareType.key,
     drive: readDrive(fields, hardwareType),
+    threadLength: readThreadLength(fields, hardwareType),
     dimensions: readDimensions(fields, font),
     hasFrame: fields.hasFrame,
     usages: readUsages(fields),

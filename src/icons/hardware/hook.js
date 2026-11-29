@@ -7,6 +7,8 @@ import {
   mirroredCorners,
   onAxis,
   thinnestDetailOfThreadedShank,
+  threadStartFor,
+  threadStartsOf,
 } from './lyingPiece.js';
 
 const HOOK = {
@@ -20,11 +22,12 @@ const HOOK = {
   collarRadius: 0.17,
   shankRadius: 0.12,
   threadOverhang: 0.05,
-  threadStart: 2.35,
   threadPitch: 0.16,
   shankEnd: 3.8,
   end: 4.2,
 };
+
+const THREAD_START = threadStartsOf({ fullStart: 2.35, lastThread: HOOK.shankEnd - HOOK.threadPitch / 2, pitch: HOOK.threadPitch });
 
 const LOOP_TOP = HOOK.loopCenter.y - HOOK.loopRadius;
 const LOOP_TOP_ANGLE = QUARTER_TURN;
@@ -79,8 +82,9 @@ function hookBody() {
   ]);
 }
 
-function drawHook() {
-  return { outline: solid(hookBody()), strokes: diagonalThreadStrokes(HOOK) };
+function drawHook(threadLength = 'full') {
+  const threadedShank = { ...HOOK, threadStart: threadStartFor(THREAD_START, threadLength) };
+  return { outline: solid(hookBody()), strokes: diagonalThreadStrokes(threadedShank) };
 }
 
 export const hook = {

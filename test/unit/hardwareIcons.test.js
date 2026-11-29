@@ -7,8 +7,8 @@ import { contoursOf, cornersOf, extentOf, isAlmostEqual, onCurvePointsOf, windin
 const HARDWARE_SEEN_FROM_THE_FRONT = ['nut', 'washer'];
 const HARDWARE_WITH_HOLES = ['nut', 'washer', 'eyeScrew', 'mollyAnchor'];
 
-function silhouetteOf(hardwareTypeKey) {
-  const { outline, strokes } = drawHardwareIcon(hardwareTypeKey);
+function silhouetteOf(hardwareTypeKey, threadLength) {
+  const { outline, strokes } = drawHardwareIcon(hardwareTypeKey, threadLength);
   const [body, ...holes] = contoursOf(outline);
   const points = onCurvePointsOf(body);
   return { body, holes, points, corners: cornersOf(body), extent: extentOf(points), strokes: contoursOf(strokes) };
@@ -613,6 +613,55 @@ describe('drawHardwareIcon', () => {
     assert.ok(zigzag, 'there is no zigzag slit');
     assert.ok(zigzag.some(({ y }) => y < 0) && zigzag.some(({ y }) => y > 0), 'the slit does not cross the axis');
     assert.ok(zigzag.at(-1).x > fractionAlong(plug.extent, 9 / 10), 'the slit does not reach the end');
+  });
+
+  it('should thread half of the threaded length of a screw, a lag screw, a bolt and the hooks when partially threaded', () => {
+    const shankThreadsOf = (silhouette, isThread) => extentOf(silhouette.strokes
+      .filter((stroke) => isThread(stroke) && stroke[0].x > tallestSpanOf(silhouette).end).flat());
+
+    for (const [key, isThread] of [['screw', isDiagonal], ['lagScrew', isDiagonal], ['bolt', isVertical], ['hook', isDiagonal], ['squareHook', isVertical]]) {
+      const fullLength = lengthOf(shankThreadsOf(silhouetteOf(key, 'full'), isThread));
+      const partialLength = lengthOf(shankThreadsOf(silhouetteOf(key, 'partial'), isThread));
+      assert.ok(Math.abs(partialLength / fullLength - 1 / 2) < 0.06, `${key}: the partial thread is not half of the full thread`);
+    }
+  });
+
+  it('should keep the first thread of a fully threaded screw away from the end of its head by at least the thinnest detail', () => {
+    const screw = silhouetteOf('screw', 'full');
+
+    const headEnd = verticalLineAt(screw.strokes, extentOf(screw.strokes.filter(isVertical).flat()).left)[0].x;
+    const firstThread = Math.min(...screw.strokes.filter(isDiagonal).map((thread) => thread[0].x));
+    assert.ok(firstThread - headEnd >= thinnestHardwareDetail('screw') - 1e-9, 'the first thread is too close to the head');
+  });
+
+  it('should refuse to draw a thread length it does not know', () => {
+    for (const key of ['screw', 'lagScrew', 'bolt', 'hook', 'squareHook']) {
+      assert.throws(() => drawHardwareIcon(key, 'half'), /Unknown thread length: half/, key);
+    }
+  });
+
+  it('should draw the threads of a screw and a lag screw along their whole shank when fully threaded, and only near their tip when partially threaded', () => {
+    for (const key of ['screw', 'lagScrew']) {
+      const fullyThreaded = silhouetteOf(key, 'full');
+      const partiallyThreaded = silhouetteOf(key, 'partial');
+
+      const fullSpan = extentOf(fullyThreaded.strokes.filter(isDiagonal).flat());
+      const partialSpan = extentOf(partiallyThreaded.strokes.filter(isDiagonal).flat());
+      assert.ok(fullSpan.left < fractionAlong(fullyThreaded.extent, 1 / 4), `${key}: the full thread does not start near the head`);
+      assert.ok(partialSpan.left > fractionAlong(partiallyThreaded.extent, 1 / 4), `${key}: the partial thread starts near the head`);
+      assert.ok(isAlmostEqual(fullSpan.right, partialSpan.right), `${key}: the threads do not end at the same place`);
+    }
+  });
+
+  it('should draw the threads of a bolt along its whole shank when fully threaded, and only near its end when partially threaded', () => {
+    const fullyThreaded = silhouetteOf('bolt', 'full');
+    const partiallyThreaded = silhouetteOf('bolt', 'partial');
+
+    const isOnShank = (stroke) => stroke[0].x > fractionAlong(fullyThreaded.extent, 1 / 6);
+    const fullSpan = extentOf(fullyThreaded.strokes.filter((stroke) => isVertical(stroke) && isOnShank(stroke)).flat());
+    const partialSpan = extentOf(partiallyThreaded.strokes.filter((stroke) => isVertical(stroke) && isOnShank(stroke)).flat());
+    assert.ok(partialSpan.left > fullSpan.left + 0.5, 'the partial thread starts as early as the full thread');
+    assert.ok(isAlmostEqual(fullSpan.right, partialSpan.right), 'the threads do not end at the same place');
   });
 
   it('should draw a blind rivet with a thin mandrel on the left, then the flange, then a body wider than the mandrel up to near its flat end', () => {

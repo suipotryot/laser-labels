@@ -180,6 +180,15 @@ describe('renderLabel', () => {
     assert.ok(right - left > 3 * (bottom - top), 'the silhouette is not lying');
   });
 
+  it('should draw more threads on a fully threaded screw than on a partially threaded one', () => {
+    const threadPointCountOf = (threadLength) => {
+      const svg = parseSvg(renderLabel({ ...screwSpec, threadLength }, font));
+      return pathsWithAttribute(svg, 'data-hardware-strokes').flatMap(onCurvePointsOf).length;
+    };
+
+    assert.ok(threadPointCountOf('full') > threadPointCountOf('partial'));
+  });
+
   it('should draw no strokes path for hardware without strokes', () => {
     const svg = parseSvg(renderLabel({ ...screwSpec, hardwareType: 'nut', drive: null }, font));
 
