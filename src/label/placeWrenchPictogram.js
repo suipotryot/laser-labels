@@ -21,5 +21,5 @@ export function placeWrenchPictogram(spec, font) {
   const { wrenchBox } = splitIconZoneFor(spec, iconZone);
   const iconCircle = wrenchIconCircleIn(wrenchBox);
   const [sizeLine] = fitTextLines(font, [{ text: spec.wrenchSize }], sizeZoneIn(wrenchBox), { centered: true });
-  return { outline: placeInCircle(drawWrenchIcon(), iconCircle), radius: iconCircle.radius, sizeLine };
+  return { outline: placeInCircle(drawWrenchIcon(), iconCircle), sizeLine };
 }

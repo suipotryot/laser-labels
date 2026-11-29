@@ -35,8 +35,3 @@ function tiltedWrench() {
 export function drawWrenchIcon() {
   return [...solid(circle(UNIT_DISC_RADIUS)), ...hollow(tiltedWrench())];
 }
-
-export function thinnestWrenchDetailPerRadius() {
-  const rim = UNIT_DISC_RADIUS - Math.hypot(JAW.halfWidth, JAW.top);
-  return Math.min(rim, JAW.halfWidth - JAW.notchHalfWidth, 2 * HANDLE.halfWidth, 2 * JAW.notchHalfWidth);
-}

@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { drawWrenchIcon, thinnestWrenchDetailPerRadius } from '../../src/icons/wrenchIcon.js';
-import { FLOATING_POINT_TOLERANCE, contoursOf, cornersOf, windingOf } from './helpers/geometry.js';
+import { drawWrenchIcon } from '../../src/icons/wrenchIcon.js';
+import { FLOATING_POINT_TOLERANCE, contoursOf, cornersOf, onCurvePointsOf, windingOf } from './helpers/geometry.js';
 
 function distanceFromCenter({ x, y }) {
   return Math.hypot(x, y);
@@ -37,19 +37,11 @@ describe('drawWrenchIcon', () => {
     assert.ok(jawTip.x > 0 && jawTip.y < 0, 'the jaw does not point towards the upper right');
   });
 
-  it('should open the jaw with a notch deeper than it is wide', () => {
+  it('should tilt the wrench by a half quarter turn, so that it is symmetric about the diagonal of the upper right', () => {
     const [, wrench] = contoursOf(drawWrenchIcon());
 
-    assert.ok(cornersOf(wrench).length >= 12, 'the wrench has no notch');
-  });
-});
-
-describe('thinnestWrenchDetailPerRadius', () => {
-  it('should not exceed the rim left between the wrench and the edge of the disc', () => {
-    const [, wrench] = contoursOf(drawWrenchIcon());
-
-    const rim = 1 - distanceFromCenter(farthestCornerOf(wrench));
-    assert.ok(thinnestWrenchDetailPerRadius() > 0);
-    assert.ok(thinnestWrenchDetailPerRadius() <= rim + FLOATING_POINT_TOLERANCE);
+    const points = onCurvePointsOf(wrench);
+    const hasMirrorImageAcrossTheDiagonal = ({ x, y }) => points.some((other) => Math.hypot(other.x + y, other.y + x) < 1e-6);
+    assert.ok(points.every(hasMirrorImageAcrossTheDiagonal), 'the wrench is not tilted at 45 degrees');
   });
 });

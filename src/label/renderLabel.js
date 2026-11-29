@@ -84,6 +84,16 @@ function renderSvg({ width, height }, content) {
   return svgMarkup`<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="0 0 ${width} ${height}" fill="none" stroke="#000" stroke-width="${STROKE_WIDTH}">${content}</svg>`;
 }
 
+function renderLabelContent(spec, font) {
+  return [
+    renderOptionalFrame(spec),
+    renderHardwareIcon(spec, font),
+    renderUsageIcons(spec, font),
+    renderWrenchPictogram(spec, font),
+    renderLines(spec, font),
+  ].join('');
+}
+
 export function renderLabel(spec, font) {
-  return renderSvg(spec, renderOptionalFrame(spec) + renderHardwareIcon(spec, font) + renderUsageIcons(spec, font) + renderWrenchPictogram(spec, font) + renderLines(spec, font));
+  return renderSvg(spec, renderLabelContent(spec, font));
 }

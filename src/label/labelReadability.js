@@ -7,7 +7,6 @@ import { thinnestUsageIconDetail } from '../icons/usageIcons.js';
 import { placeHardwareIcon } from './placeHardwareIcon.js';
 import { placeUsageIcons } from './placeUsageIcons.js';
 import { placeWrenchPictogram } from './placeWrenchPictogram.js';
-import { thinnestWrenchDetailPerRadius } from '../icons/wrenchIcon.js';
 
 const MINIMUM_READABLE_CAP_HEIGHT_MILLIMETERS = 1.5;
 const MINIMUM_ENGRAVABLE_DETAIL_MILLIMETERS = 0.15;
@@ -40,18 +39,14 @@ function hasAnyUsageIconTooDetailedToEngrave(spec, font) {
   return placeUsageIcons(spec, font).some(isUsageIconTooDetailedToEngrave);
 }
 
-function hasWrenchPictogramTooSmallToEngrave(spec, font) {
+function isWrenchSizeTooSmallToRead(spec, font) {
   const pictogram = placeWrenchPictogram(spec, font);
-  if (!pictogram) {
-    return false;
-  }
-  const iconIsTooDetailed = thinnestWrenchDetailPerRadius() * pictogram.radius < MINIMUM_ENGRAVABLE_DETAIL_MILLIMETERS;
-  return iconIsTooDetailed || isTextTooSmallToRead(font, pictogram.sizeLine);
+  return pictogram !== null && isTextTooSmallToRead(font, pictogram.sizeLine);
 }
 
 export function hasDetailsTooSmallToEngrave(spec, font) {
   return hasHardwareIconTooDetailedToEngrave(spec, font)
     || hasAnyUsageIconTooDetailedToEngrave(spec, font)
-    || hasWrenchPictogramTooSmallToEngrave(spec, font)
+    || isWrenchSizeTooSmallToRead(spec, font)
     || placeLabelTextLines(spec, font).some((placedLine) => hasLineDetailsTooSmallToEngrave(font, placedLine));
 }

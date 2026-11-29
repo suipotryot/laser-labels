@@ -55,7 +55,7 @@ describe('hasDetailsTooSmallToEngrave', () => {
     assert.equal(hasDetailsTooSmallToEngrave(tinyNailSpec, font), true);
   });
 
-  it('should find the wrench pictogram too small to engrave on a small label, even when everything else is readable', () => {
+  it('should find the wrench size too small to read on a small label, even when everything else is readable', () => {
     const smallNutSpec = { ...screwSpec, width: 20, height: 7, hardwareType: 'nut', drive: null, dimensions: '' };
 
     assert.equal(hasDetailsTooSmallToEngrave(smallNutSpec, font), false);

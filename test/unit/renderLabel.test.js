@@ -245,7 +245,7 @@ describe('renderLabel', () => {
     assert.ok(Math.min(...onCurvePointsOf(size).map(({ x }) => x)) > Math.max(...onCurvePointsOf(wrench).map(({ x }) => x)), 'the size is not right of the wrench');
   });
 
-  it('should give the wrench icon an attribute with a value so that the SVG stays valid XML', () => {
+  it('should render the wrench icon as valid XML', () => {
     const svgText = renderLabel({ ...screwSpec, hardwareType: 'nut', drive: null, wrenchSize: '13' }, font);
 
     assert.match(svgText, /data-wrench-icon="wrench"/);
