@@ -77,7 +77,7 @@ function renderWrenchPictogram(spec, font) {
   if (!pictogram) {
     return '';
   }
-  return `<path data-wrench-icon d="${toSvgPathData(pictogram.outline)}"/>` + renderLineText(font, pictogram.sizeLine);
+  return `<path data-wrench-icon="wrench" d="${toSvgPathData(pictogram.outline)}"/>` + renderLineText(font, pictogram.sizeLine);
 }
 
 function renderSvg({ width, height }, content) {

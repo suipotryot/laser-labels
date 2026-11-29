@@ -1,6 +1,7 @@
 import { hardwareTypes, findHardwareType } from './catalog/hardwareTypes.js';
 import { driveTypes, findDriveType, NO_DRIVE } from './catalog/driveTypes.js';
 import { usageTypes } from './catalog/usageTypes.js';
+import { NO_WRENCH, wrenchSizes } from './catalog/wrenchSizes.js';
 import { FULL_THREAD, PARTIAL_THREAD, USUAL_THREAD_LENGTH } from './catalog/threadLengths.js';
 import { readLabelSpec, LabelSpecError } from './label/labelSpec.js';
 import { describeLabelSpecError } from './label/errorMessages.js';
@@ -25,6 +26,8 @@ const widthInput = document.getElementById('width');
 const heightInput = document.getElementById('height');
 const hasFrameCheckbox = document.getElementById('has-frame');
 const hardwareTypeSelect = document.getElementById('hardware-type');
+const wrenchField = document.getElementById('wrench-field');
+const wrenchSelect = document.getElementById('wrench');
 const partialThreadField = document.getElementById('partial-thread-field');
 const partialThreadSwitch = document.getElementById('partial-thread');
 const dimensionsInput = document.getElementById('dimensions');
@@ -63,6 +66,22 @@ function toTranslatedOption(prefix) {
 
 function populateHardwareTypes() {
   hardwareTypeSelect.replaceChildren(...hardwareTypes.map(toTranslatedOption('hardware')));
+}
+
+function populateWrenchSizes() {
+  const noWrench = new Option(textFor('wrench.none'), NO_WRENCH);
+  wrenchSelect.replaceChildren(noWrench, ...wrenchSizes.map((size) => new Option(size, size)));
+}
+
+function showWrenchFieldOnlyForHardwareWithWrench() {
+  wrenchField.hidden = !findHardwareType(hardwareTypeSelect.value).hasWrench;
+  if (wrenchField.hidden) {
+    wrenchSelect.value = NO_WRENCH;
+  }
+}
+
+function readWrenchSizeIfShown() {
+  return wrenchField.hidden ? NO_WRENCH : wrenchSelect.value;
 }
 
 function showPartialThreadSwitchOnlyForHardwareWithThreadLength() {
@@ -138,6 +157,7 @@ function readFormFields() {
     driveType: readDriveTypeIfShown(),
     driveSize: driveSizeSelect.value,
     threadLength: readThreadLengthIfShown(),
+    wrenchSize: readWrenchSizeIfShown(),
     dimensions: dimensionsInput.value,
     hasFrame: hasFrameCheckbox.checked,
     usages: readTickedUsages(),
@@ -293,6 +313,7 @@ function populateChoices() {
   repopulateKeepingChoice(hardwareTypeSelect, populateHardwareTypes);
   populateUsages();
   repopulateKeepingChoice(driveTypeSelect, populateDriveTypes);
+  repopulateKeepingChoice(wrenchSelect, populateWrenchSizes);
 }
 
 function changeLanguage() {
@@ -309,10 +330,12 @@ populateChoices();
 populateDriveSizes();
 showDriveFieldsOnlyForHardwareWithDrive();
 showPartialThreadSwitchOnlyForHardwareWithThreadLength();
+showWrenchFieldOnlyForHardwareWithWrench();
 showFontLoadingState();
 languageSelect.addEventListener('input', changeLanguage);
 hardwareTypeSelect.addEventListener('input', showDriveFieldsOnlyForHardwareWithDrive);
 hardwareTypeSelect.addEventListener('input', showPartialThreadSwitchOnlyForHardwareWithThreadLength);
+hardwareTypeSelect.addEventListener('input', showWrenchFieldOnlyForHardwareWithWrench);
 driveTypeSelect.addEventListener('input', populateDriveSizes);
 downloadButton.addEventListener('click', downloadPreviewedLabel);
 copyUrlButton.addEventListener('click', copyImageUrl);

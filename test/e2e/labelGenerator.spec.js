@@ -414,6 +414,63 @@ test.describe('partial thread switch', () => {
   });
 });
 
+test.describe('flat wrench select', () => {
+  async function chooseNutWithWrench(page, size) {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Écrou' });
+    await page.getByLabel('Clé plate (mm)').selectOption(size);
+  }
+
+  test('should offer no wrench and the usual wrench sizes for a nut, a bolt and a lag screw', async ({ page }) => {
+    for (const hardwareName of ['Écrou', 'Boulon', 'Tire-fond']) {
+      await page.getByLabel('Type de quincaillerie').selectOption({ label: hardwareName });
+
+      await expect(page.getByLabel('Clé plate (mm)').locator('option')).toHaveText(['Aucune', '7', '8', '10', '13', '17', '19', '24']);
+    }
+  });
+
+  test('should be hidden for hardware without a wrench', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+
+    await expect(page.getByLabel('Clé plate (mm)')).toBeHidden();
+  });
+
+  test('should draw the wrench icon and its size in the preview', async ({ page }) => {
+    await chooseNutWithWrench(page, '13');
+
+    await expect(previewSvgOf(page).locator('path[data-wrench-icon]')).toHaveCount(1);
+    await expect(previewSvgOf(page).locator('path[aria-label="13"]')).toHaveCount(1);
+  });
+
+  test('should draw no wrench icon while no wrench is chosen', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Écrou' });
+
+    await expect(previewSvgOf(page).locator('path[data-wrench-icon]')).toHaveCount(0);
+  });
+
+  test('should be kept in the image URL', async ({ page }) => {
+    await chooseNutWithWrench(page, '17');
+
+    await expect(page.getByLabel("URL de l'image")).toHaveValue(/wrenchSize=17/);
+  });
+
+  test('should leave the label valid and without wrench once a screw replaces a nut with a wrench', async ({ page }) => {
+    await chooseNutWithWrench(page, '13');
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+
+    await expect(page.locator('#error-message')).toBeEmpty();
+    await expect(previewSvgOf(page).locator('path[data-wrench-icon]')).toHaveCount(0);
+  });
+
+  test('should keep the chosen size when the language changes', async ({ page }) => {
+    await chooseNutWithWrench(page, '19');
+
+    await page.getByLabel('Langue').selectOption('en');
+
+    await expect(page.getByLabel('Flat wrench (mm)')).toHaveValue('19');
+  });
+});
+
 test.describe('drive type select', () => {
   test('should offer the sizes of the chosen drive type', async ({ page }) => {
     await page.getByLabel("Type d'empreinte").selectOption({ label: 'Torx' });
