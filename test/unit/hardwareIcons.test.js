@@ -615,6 +615,17 @@ describe('drawHardwareIcon', () => {
     assert.ok(zigzag.at(-1).x > fractionAlong(plug.extent, 9 / 10), 'the slit does not reach the end');
   });
 
+  it('should thread half of the threaded length of a screw, a lag screw and a bolt when partially threaded', () => {
+    const shankThreadsOf = (silhouette, isThread) => extentOf(silhouette.strokes
+      .filter((stroke) => isThread(stroke) && stroke[0].x > tallestSpanOf(silhouette).end).flat());
+
+    for (const [key, isThread] of [['screw', isDiagonal], ['lagScrew', isDiagonal], ['bolt', isVertical]]) {
+      const fullLength = lengthOf(shankThreadsOf(silhouetteOf(key, 'full'), isThread));
+      const partialLength = lengthOf(shankThreadsOf(silhouetteOf(key, 'partial'), isThread));
+      assert.ok(Math.abs(partialLength / fullLength - 1 / 2) < 0.06, `${key}: the partial thread is not half of the full thread`);
+    }
+  });
+
   it('should keep the first thread of a fully threaded screw away from the end of its head by at least the thinnest detail', () => {
     const screw = silhouetteOf('screw', 'full');
 

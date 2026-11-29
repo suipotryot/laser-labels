@@ -5,10 +5,9 @@ import {
   onAxis,
   thinnestDetailOfThreadedShank,
   threadStartFor,
+  threadStartsOf,
   verticalStroke,
 } from './lyingPiece.js';
-
-const THREAD_START = { partial: 1.2, full: 0.6 };
 
 const SCREW = {
   headRadius: 0.5,
@@ -19,6 +18,8 @@ const SCREW = {
   shankEnd: 3.5,
   end: 4,
 };
+
+const THREAD_START = threadStartsOf({ fullStart: 0.6, lastThread: SCREW.shankEnd - SCREW.threadPitch / 2, pitch: SCREW.threadPitch });
 
 function screwEdge(side) {
   return [

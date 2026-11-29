@@ -1,7 +1,5 @@
-import { atSide, diagonalThreadStrokes, mirroredOutline, onAxis, threadStartFor, thinnestDetailOfThreadedShank } from './lyingPiece.js';
+import { atSide, diagonalThreadStrokes, mirroredOutline, onAxis, threadStartFor, threadStartsOf, thinnestDetailOfThreadedShank } from './lyingPiece.js';
 import { hexHeadEdge, hexHeadStrokes } from './hexHead.js';
-
-const THREAD_START = { partial: 1.1, full: 0.7 };
 
 const LAG_SCREW = {
   head: { radius: 0.55, chamfer: 0.08, depth: 0.5 },
@@ -11,6 +9,12 @@ const LAG_SCREW = {
   shankEnd: 3.7,
   end: 4.3,
 };
+
+const THREAD_START = threadStartsOf({
+  fullStart: 0.7,
+  lastThread: LAG_SCREW.shankEnd - LAG_SCREW.threadPitch / 2,
+  pitch: LAG_SCREW.threadPitch,
+});
 
 function lagScrewEdge(side) {
   return [
