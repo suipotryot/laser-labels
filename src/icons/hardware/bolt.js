@@ -18,12 +18,14 @@ function boltEdge(side) {
   ];
 }
 
-function shankThreadStrokes() {
-  return straightThreadStrokes(BOLT, { from: BOLT.head.depth + BOLT.threadPitch, to: BOLT.end - BOLT.endChamfer });
+const THREAD_START = { partial: 2.1, full: BOLT.head.depth + BOLT.threadPitch };
+
+function shankThreadStrokes(thread) {
+  return straightThreadStrokes(BOLT, { from: THREAD_START[thread], to: BOLT.end - BOLT.endChamfer });
 }
 
-function drawBolt() {
-  const strokes = [...hexHeadStrokes(BOLT.head, BOLT.shankRadius), ...shankThreadStrokes()];
+function drawBolt(thread = 'full') {
+  const strokes = [...hexHeadStrokes(BOLT.head, BOLT.shankRadius), ...shankThreadStrokes(thread)];
   return { outline: mirroredOutline(boltEdge), strokes };
 }
 

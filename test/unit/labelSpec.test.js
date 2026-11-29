@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readLabelSpec } from '../../src/label/labelSpec.js';
 import { NO_DRIVE } from '../../src/catalog/driveTypes.js';
+import { NO_THREAD_CHOICE } from '../../src/catalog/threadLengths.js';
 import { loadTestFont } from './helpers/loadTestFont.js';
 
 const font = loadTestFont();
@@ -119,6 +120,40 @@ describe('readLabelSpec', () => {
     assert.throws(
       () => readLabelSpec({ ...validFields, driveSize: 'T25' }, font),
       { name: 'LabelSpecError', field: 'driveSize', reason: 'unknown' },
+    );
+  });
+
+  it('should read the thread length chosen for a screw', () => {
+    const spec = readLabelSpec({ ...validFields, thread: 'full' }, font);
+
+    assert.equal(spec.thread, 'full');
+  });
+
+  it('should fall back to the usual thread length of the hardware type when none is chosen', () => {
+    const screwSpec = readLabelSpec({ ...validFields, thread: NO_THREAD_CHOICE }, font);
+    const boltSpec = readLabelSpec({ ...validFields, hardwareType: 'bolt', driveType: NO_DRIVE, driveSize: '', thread: NO_THREAD_CHOICE }, font);
+
+    assert.equal(screwSpec.thread, 'partial');
+    assert.equal(boltSpec.thread, 'full');
+  });
+
+  it('should have no thread length for a hardware type without a threaded shank of variable length', () => {
+    const spec = readLabelSpec({ ...validFields, hardwareType: 'nut', driveType: NO_DRIVE, driveSize: '', thread: NO_THREAD_CHOICE }, font);
+
+    assert.equal(spec.thread, null);
+  });
+
+  it('should reject a thread length given for a hardware type without a variable thread length', () => {
+    assert.throws(
+      () => readLabelSpec({ ...validFields, hardwareType: 'nut', driveType: NO_DRIVE, driveSize: '', thread: 'full' }, font),
+      { name: 'LabelSpecError', field: 'thread', reason: 'notApplicable' },
+    );
+  });
+
+  it('should reject a thread length unknown to the catalog', () => {
+    assert.throws(
+      () => readLabelSpec({ ...validFields, thread: 'half' }, font),
+      { name: 'LabelSpecError', field: 'thread', reason: 'unknown' },
     );
   });
 

@@ -7,12 +7,13 @@ import {
   verticalStroke,
 } from './lyingPiece.js';
 
+const THREAD_START = { partial: 1.2, full: 0.4 };
+
 const SCREW = {
   headRadius: 0.5,
   headDepth: 0.32,
   shankRadius: 0.22,
   threadOverhang: 0.07,
-  threadStart: 1.2,
   threadPitch: 0.2,
   shankEnd: 3.5,
   end: 4,
@@ -26,10 +27,10 @@ function screwEdge(side) {
   ];
 }
 
-function drawScrew() {
+function drawScrew(thread = 'partial') {
   return {
     outline: mirroredOutline(screwEdge, onAxis(SCREW.end)),
-    strokes: [...verticalStroke(SCREW.headDepth, SCREW.shankRadius), ...diagonalThreadStrokes(SCREW)],
+    strokes: [...verticalStroke(SCREW.headDepth, SCREW.shankRadius), ...diagonalThreadStrokes({ ...SCREW, threadStart: THREAD_START[thread] })],
   };
 }
 

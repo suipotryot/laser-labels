@@ -333,6 +333,52 @@ test.describe('usage checkboxes', () => {
   });
 });
 
+test.describe('thread select', () => {
+  async function hardwareStrokeCountOf(page) {
+    const pathData = await previewSvgOf(page).locator('path[data-hardware-strokes]').getAttribute('d');
+    return pathData.match(/M/g).length;
+  }
+
+  test('should offer a partial or a full thread for a screw, a lag screw and a bolt', async ({ page }) => {
+    for (const hardwareName of ['Vis', 'Tire-fond', 'Boulon']) {
+      await page.getByLabel('Type de quincaillerie').selectOption({ label: hardwareName });
+
+      await expect(page.getByLabel('Longueur du filetage').locator('option')).toHaveText(['Partiel', 'Total']);
+    }
+  });
+
+  test('should be hidden for hardware without a thread length', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Écrou' });
+
+    await expect(page.getByLabel('Longueur du filetage')).toBeHidden();
+  });
+
+  test('should start on the usual thread of the hardware type', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Boulon' });
+    await expect(page.getByLabel('Longueur du filetage')).toHaveValue('full');
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+    await expect(page.getByLabel('Longueur du filetage')).toHaveValue('partial');
+  });
+
+  test('should draw more threads when a screw is fully threaded', async ({ page }) => {
+    await fillScrewLabel(page);
+    const partialCount = await hardwareStrokeCountOf(page);
+
+    await page.getByLabel('Longueur du filetage').selectOption({ label: 'Total' });
+
+    expect(await hardwareStrokeCountOf(page)).toBeGreaterThan(partialCount);
+  });
+
+  test('should be kept in the image URL', async ({ page }) => {
+    await fillScrewLabel(page);
+
+    await page.getByLabel('Longueur du filetage').selectOption({ label: 'Total' });
+
+    await expect(page.getByLabel("URL de l'image")).toHaveValue(/thread=full/);
+  });
+});
+
 test.describe('drive type select', () => {
   test('should offer the sizes of the chosen drive type', async ({ page }) => {
     await page.getByLabel("Type d'empreinte").selectOption({ label: 'Torx' });

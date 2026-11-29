@@ -1,4 +1,5 @@
 import { NO_DRIVE } from '../catalog/driveTypes.js';
+import { NO_THREAD_CHOICE } from '../catalog/threadLengths.js';
 import { LabelSpecError } from './labelSpec.js';
 
 function readRequired(searchParams, field) {
@@ -37,6 +38,7 @@ export function readLabelFieldsFromQuery(queryString) {
     hardwareType: readRequired(searchParams, 'hardwareType'),
     driveType: readDriveType(searchParams),
     driveSize: searchParams.get('driveSize') ?? '',
+    thread: searchParams.get('thread') ?? NO_THREAD_CHOICE,
     dimensions: searchParams.get('dimensions') ?? '',
     hasFrame: readHasFrame(searchParams),
     usages: readUsages(searchParams),

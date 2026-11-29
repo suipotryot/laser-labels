@@ -1,6 +1,7 @@
 import { hardwareTypes, findHardwareType } from './catalog/hardwareTypes.js';
 import { driveTypes, findDriveType, NO_DRIVE } from './catalog/driveTypes.js';
 import { usageTypes } from './catalog/usageTypes.js';
+import { threadLengths, NO_THREAD_CHOICE } from './catalog/threadLengths.js';
 import { readLabelSpec, LabelSpecError } from './label/labelSpec.js';
 import { describeLabelSpecError } from './label/errorMessages.js';
 import { renderLabel } from './label/renderLabel.js';
@@ -24,6 +25,8 @@ const widthInput = document.getElementById('width');
 const heightInput = document.getElementById('height');
 const hasFrameCheckbox = document.getElementById('has-frame');
 const hardwareTypeSelect = document.getElementById('hardware-type');
+const threadField = document.getElementById('thread-field');
+const threadSelect = document.getElementById('thread');
 const dimensionsInput = document.getElementById('dimensions');
 const usageFields = document.getElementById('usage-fields');
 const driveFields = document.getElementById('drive-fields');
@@ -60,6 +63,22 @@ function toTranslatedOption(prefix) {
 
 function populateHardwareTypes() {
   hardwareTypeSelect.replaceChildren(...hardwareTypes.map(toTranslatedOption('hardware')));
+}
+
+function populateThreadLengths() {
+  threadSelect.replaceChildren(...threadLengths.map(toTranslatedOption('thread')));
+}
+
+function showThreadFieldOnlyForHardwareWithThreadLength() {
+  const { defaultThread } = findHardwareType(hardwareTypeSelect.value);
+  threadField.hidden = defaultThread === undefined;
+  if (!threadField.hidden) {
+    threadSelect.value = defaultThread;
+  }
+}
+
+function readThreadIfShown() {
+  return threadField.hidden ? NO_THREAD_CHOICE : threadSelect.value;
 }
 
 function toUsageCheckbox({ key }) {
@@ -119,6 +138,7 @@ function readFormFields() {
     hardwareType: hardwareTypeSelect.value,
     driveType: readDriveTypeIfShown(),
     driveSize: driveSizeSelect.value,
+    thread: readThreadIfShown(),
     dimensions: dimensionsInput.value,
     hasFrame: hasFrameCheckbox.checked,
     usages: readTickedUsages(),
@@ -274,6 +294,7 @@ function populateChoices() {
   repopulateKeepingChoice(hardwareTypeSelect, populateHardwareTypes);
   populateUsages();
   repopulateKeepingChoice(driveTypeSelect, populateDriveTypes);
+  repopulateKeepingChoice(threadSelect, populateThreadLengths);
 }
 
 function changeLanguage() {
@@ -289,9 +310,11 @@ translateStaticTexts();
 populateChoices();
 populateDriveSizes();
 showDriveFieldsOnlyForHardwareWithDrive();
+showThreadFieldOnlyForHardwareWithThreadLength();
 showFontLoadingState();
 languageSelect.addEventListener('input', changeLanguage);
 hardwareTypeSelect.addEventListener('input', showDriveFieldsOnlyForHardwareWithDrive);
+hardwareTypeSelect.addEventListener('input', showThreadFieldOnlyForHardwareWithThreadLength);
 driveTypeSelect.addEventListener('input', populateDriveSizes);
 downloadButton.addEventListener('click', downloadPreviewedLabel);
 copyUrlButton.addEventListener('click', copyImageUrl);
