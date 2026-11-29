@@ -101,6 +101,7 @@ function drawHammerPlug() {
     strokes: [
       ...verticalStroke(HAMMER_PLUG.headDepth, HAMMER_PLUG.shankRadius),
       ...diagonalThreadStrokes(HAMMER_PLUG),
+      ...verticalStroke(HAMMER_PLUG.collarStart, HAMMER_PLUG.shankRadius),
       ...verticalStroke(HAMMER_PLUG.collarEnd, HAMMER_PLUG.sleeveRadius),
       ...zigzagSlit(),
     ],

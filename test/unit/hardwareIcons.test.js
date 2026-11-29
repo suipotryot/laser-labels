@@ -580,6 +580,14 @@ describe('drawHardwareIcon', () => {
     assert.ok(threads.every((thread) => thread[1].x < tallestSpanOf(plug).start), 'a thread reaches the collar');
   });
 
+  it('should draw a line across the screw where it meets the collar of the hammer plug', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const line = verticalLineAt(plug.strokes, shankEdgeOf(plug.points).right);
+    assert.ok(line, 'no line between the screw and the collar');
+    assert.ok(isAlmostEqual(verticalSpanOf(line), 2 * shankRadiusOf(plug.points)), 'the line does not span exactly the screw shank');
+  });
+
   it('should round the collar of the hammer plug into a dome', () => {
     const plug = silhouetteOf('hammerPlug');
 
