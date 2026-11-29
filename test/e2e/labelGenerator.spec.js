@@ -333,8 +333,8 @@ test.describe('usage checkboxes', () => {
   });
 });
 
-test.describe('full thread switch', () => {
-  function fullThreadSwitchOf(page, name = 'Filetage total') {
+test.describe('partial thread switch', () => {
+  function partialThreadSwitchOf(page, name = 'Filetage partiel') {
     return page.getByRole('switch', { name });
   }
 
@@ -347,28 +347,28 @@ test.describe('full thread switch', () => {
     for (const hardwareName of ['Vis', 'Tire-fond', 'Boulon', 'Crochet', 'Crochet droit']) {
       await page.getByLabel('Type de quincaillerie').selectOption({ label: hardwareName });
 
-      await expect(fullThreadSwitchOf(page)).toBeVisible();
+      await expect(partialThreadSwitchOf(page)).toBeVisible();
     }
   });
 
   test('should be hidden for hardware without a thread length', async ({ page }) => {
     await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Écrou' });
 
-    await expect(fullThreadSwitchOf(page)).toBeHidden();
+    await expect(partialThreadSwitchOf(page)).toBeHidden();
   });
 
-  test('should start on the usual thread of the hardware type', async ({ page }) => {
-    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Boulon' });
-    await expect(fullThreadSwitchOf(page)).toBeChecked();
+  test('should start unchecked, so that the thread is full', async ({ page }) => {
+    for (const hardwareName of ['Vis', 'Tire-fond', 'Boulon', 'Crochet', 'Crochet droit']) {
+      await page.getByLabel('Type de quincaillerie').selectOption({ label: hardwareName });
 
-    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
-    await expect(fullThreadSwitchOf(page)).not.toBeChecked();
+      await expect(partialThreadSwitchOf(page)).not.toBeChecked();
+    }
   });
 
   test('should come before the usages and the drive in the form', async ({ page }) => {
     await fillScrewLabel(page);
 
-    const switchBox = await fullThreadSwitchOf(page).boundingBox();
+    const switchBox = await partialThreadSwitchOf(page).boundingBox();
     const firstUsageBox = await page.getByLabel('Métal').boundingBox();
     const driveTypeBox = await page.getByLabel("Type d'empreinte").boundingBox();
 
@@ -376,18 +376,18 @@ test.describe('full thread switch', () => {
     expect(switchBox.y).toBeLessThan(driveTypeBox.y);
   });
 
-  test('should draw more threads when a screw is fully threaded', async ({ page }) => {
+  test('should draw fewer threads when a screw is partially threaded', async ({ page }) => {
     await fillScrewLabel(page);
-    const partialCount = await strokeCountOf(page);
+    const fullCount = await strokeCountOf(page);
 
-    await fullThreadSwitchOf(page).check();
+    await partialThreadSwitchOf(page).check();
 
-    expect(await strokeCountOf(page)).toBeGreaterThan(partialCount);
+    expect(await strokeCountOf(page)).toBeLessThan(fullCount);
   });
 
-  test('should leave the label valid once a nut replaces a fully threaded screw', async ({ page }) => {
+  test('should leave the label valid once a nut replaces a partially threaded screw', async ({ page }) => {
     await fillScrewLabel(page);
-    await fullThreadSwitchOf(page).check();
+    await partialThreadSwitchOf(page).check();
 
     await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Écrou' });
 
@@ -397,20 +397,19 @@ test.describe('full thread switch', () => {
 
   test('should keep its state when the language changes', async ({ page }) => {
     await fillScrewLabel(page);
-    await fullThreadSwitchOf(page).check();
+    await partialThreadSwitchOf(page).check();
 
     await page.getByLabel('Langue').selectOption('en');
 
-    await expect(fullThreadSwitchOf(page, 'Full thread')).toBeChecked();
+    await expect(partialThreadSwitchOf(page, 'Partial thread')).toBeChecked();
   });
 
   test('should be kept in the image URL', async ({ page }) => {
     await fillScrewLabel(page);
 
-    await fullThreadSwitchOf(page).check();
     await expect(page.getByLabel("URL de l'image")).toHaveValue(/threadLength=full/);
 
-    await fullThreadSwitchOf(page).uncheck();
+    await partialThreadSwitchOf(page).check();
     await expect(page.getByLabel("URL de l'image")).toHaveValue(/threadLength=partial/);
   });
 });

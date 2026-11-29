@@ -11,7 +11,7 @@ export const fr = {
   'ui.drive': 'Empreinte',
   'ui.driveType': "Type d'empreinte",
   'ui.driveSize': "Taille d'empreinte",
-  'ui.fullThread': 'Filetage total',
+  'ui.partialThread': 'Filetage partiel',
   'ui.download': 'Télécharger',
   'ui.copyUrl': "Copier l'URL",
   'ui.urlCopied': 'URL copiée !',

@@ -11,7 +11,7 @@ export const en = {
   'ui.drive': 'Drive',
   'ui.driveType': 'Drive type',
   'ui.driveSize': 'Drive size',
-  'ui.fullThread': 'Full thread',
+  'ui.partialThread': 'Partial thread',
   'ui.download': 'Download',
   'ui.copyUrl': 'Copy URL',
   'ui.urlCopied': 'URL copied!',

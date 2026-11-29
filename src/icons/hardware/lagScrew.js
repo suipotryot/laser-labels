@@ -27,7 +27,7 @@ function threadedShankOf(threadLength) {
   return { ...LAG_SCREW, threadStart: threadStartFor(THREAD_START, threadLength) };
 }
 
-function drawLagScrew(threadLength = 'partial') {
+function drawLagScrew(threadLength = 'full') {
   return {
     outline: mirroredOutline(lagScrewEdge, onAxis(LAG_SCREW.end)),
     strokes: [...hexHeadStrokes(LAG_SCREW.head, LAG_SCREW.shankRadius), ...diagonalThreadStrokes(threadedShankOf(threadLength))],

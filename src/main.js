@@ -25,8 +25,8 @@ const widthInput = document.getElementById('width');
 const heightInput = document.getElementById('height');
 const hasFrameCheckbox = document.getElementById('has-frame');
 const hardwareTypeSelect = document.getElementById('hardware-type');
-const fullThreadField = document.getElementById('full-thread-field');
-const fullThreadSwitch = document.getElementById('full-thread');
+const partialThreadField = document.getElementById('partial-thread-field');
+const partialThreadSwitch = document.getElementById('partial-thread');
 const dimensionsInput = document.getElementById('dimensions');
 const usageFields = document.getElementById('usage-fields');
 const driveFields = document.getElementById('drive-fields');
@@ -65,19 +65,19 @@ function populateHardwareTypes() {
   hardwareTypeSelect.replaceChildren(...hardwareTypes.map(toTranslatedOption('hardware')));
 }
 
-function showFullThreadSwitchOnlyForHardwareWithThreadLength() {
+function showPartialThreadSwitchOnlyForHardwareWithThreadLength() {
   const { usualThreadLength } = findHardwareType(hardwareTypeSelect.value);
-  fullThreadField.hidden = usualThreadLength === undefined;
-  if (!fullThreadField.hidden) {
-    fullThreadSwitch.checked = usualThreadLength === FULL_THREAD;
+  partialThreadField.hidden = usualThreadLength === undefined;
+  if (!partialThreadField.hidden) {
+    partialThreadSwitch.checked = usualThreadLength === PARTIAL_THREAD;
   }
 }
 
 function readThreadLengthIfShown() {
-  if (fullThreadField.hidden) {
+  if (partialThreadField.hidden) {
     return USUAL_THREAD_LENGTH;
   }
-  return fullThreadSwitch.checked ? FULL_THREAD : PARTIAL_THREAD;
+  return partialThreadSwitch.checked ? PARTIAL_THREAD : FULL_THREAD;
 }
 
 function toUsageCheckbox({ key }) {
@@ -308,11 +308,11 @@ translateStaticTexts();
 populateChoices();
 populateDriveSizes();
 showDriveFieldsOnlyForHardwareWithDrive();
-showFullThreadSwitchOnlyForHardwareWithThreadLength();
+showPartialThreadSwitchOnlyForHardwareWithThreadLength();
 showFontLoadingState();
 languageSelect.addEventListener('input', changeLanguage);
 hardwareTypeSelect.addEventListener('input', showDriveFieldsOnlyForHardwareWithDrive);
-hardwareTypeSelect.addEventListener('input', showFullThreadSwitchOnlyForHardwareWithThreadLength);
+hardwareTypeSelect.addEventListener('input', showPartialThreadSwitchOnlyForHardwareWithThreadLength);
 driveTypeSelect.addEventListener('input', populateDriveSizes);
 downloadButton.addEventListener('click', downloadPreviewedLabel);
 copyUrlButton.addEventListener('click', copyImageUrl);

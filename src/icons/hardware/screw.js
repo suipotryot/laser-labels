@@ -33,7 +33,7 @@ function threadedShankOf(threadLength) {
   return { ...SCREW, threadStart: threadStartFor(THREAD_START, threadLength) };
 }
 
-function drawScrew(threadLength = 'partial') {
+function drawScrew(threadLength = 'full') {
   return {
     outline: mirroredOutline(screwEdge, onAxis(SCREW.end)),
     strokes: [...verticalStroke(SCREW.headDepth, SCREW.shankRadius), ...diagonalThreadStrokes(threadedShankOf(threadLength))],

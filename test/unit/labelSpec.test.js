@@ -134,7 +134,7 @@ describe('readLabelSpec', () => {
     const screwSpec = readLabelSpec({ ...validFields, threadLength: USUAL_THREAD_LENGTH }, font);
     const boltSpec = readLabelSpec({ ...validFields, hardwareType: 'bolt', driveType: NO_DRIVE, driveSize: '', threadLength: USUAL_THREAD_LENGTH }, font);
 
-    assert.equal(screwSpec.threadLength, 'partial');
+    assert.equal(screwSpec.threadLength, 'full');
     assert.equal(boltSpec.threadLength, 'full');
     for (const hardwareType of ['hook', 'squareHook']) {
       const hookSpec = readLabelSpec({ ...validFields, hardwareType, driveType: NO_DRIVE, driveSize: '', threadLength: USUAL_THREAD_LENGTH }, font);

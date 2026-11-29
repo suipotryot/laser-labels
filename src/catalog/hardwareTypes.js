@@ -1,5 +1,5 @@
 export const hardwareTypes = [
-  { key: 'screw', hasDrive: true, usualThreadLength: 'partial' },
+  { key: 'screw', hasDrive: true, usualThreadLength: 'full' },
   { key: 'nail', hasDrive: false },
   { key: 'bolt', hasDrive: false, usualThreadLength: 'full' },
   { key: 'nut', hasDrive: false },
@@ -11,7 +11,7 @@ export const hardwareTypes = [
   { key: 'threadedRod', hasDrive: false },
   { key: 'rivet', hasDrive: false },
   { key: 'anchorBolt', hasDrive: false },
-  { key: 'lagScrew', hasDrive: false, usualThreadLength: 'partial' },
+  { key: 'lagScrew', hasDrive: false, usualThreadLength: 'full' },
   { key: 'squareHook', hasDrive: false, usualThreadLength: 'full' },
   { key: 'hammerPlug', hasDrive: false },
 ];
