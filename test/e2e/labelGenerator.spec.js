@@ -333,9 +333,9 @@ test.describe('usage checkboxes', () => {
   });
 });
 
-test.describe('thread length buttons', () => {
-  function threadButtonOf(page, name) {
-    return page.getByRole('radio', { name });
+test.describe('full thread switch', () => {
+  function fullThreadSwitchOf(page, name = 'Filetage total') {
+    return page.getByRole('switch', { name });
   }
 
   async function hardwareStrokeCountOf(page) {
@@ -343,42 +343,40 @@ test.describe('thread length buttons', () => {
     return pathData.match(/M/g).length;
   }
 
-  test('should offer a partial and a full thread for a screw, a lag screw, a bolt and the hooks', async ({ page }) => {
+  test('should be offered for a screw, a lag screw, a bolt and the hooks', async ({ page }) => {
     for (const hardwareName of ['Vis', 'Tire-fond', 'Boulon', 'Crochet', 'Crochet droit']) {
       await page.getByLabel('Type de quincaillerie').selectOption({ label: hardwareName });
 
-      await expect(threadButtonOf(page, 'Partiel')).toBeVisible();
-      await expect(threadButtonOf(page, 'Total')).toBeVisible();
+      await expect(fullThreadSwitchOf(page)).toBeVisible();
     }
   });
 
   test('should be hidden for hardware without a thread length', async ({ page }) => {
     await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Écrou' });
 
-    await expect(threadButtonOf(page, 'Partiel')).toBeHidden();
-    await expect(threadButtonOf(page, 'Total')).toBeHidden();
+    await expect(fullThreadSwitchOf(page)).toBeHidden();
   });
 
   test('should start on the usual thread of the hardware type', async ({ page }) => {
     await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Boulon' });
-    await expect(threadButtonOf(page, 'Total')).toBeChecked();
+    await expect(fullThreadSwitchOf(page)).toBeChecked();
 
     await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
-    await expect(threadButtonOf(page, 'Partiel')).toBeChecked();
+    await expect(fullThreadSwitchOf(page)).not.toBeChecked();
   });
 
   test('should draw more threads when a screw is fully threaded', async ({ page }) => {
     await fillScrewLabel(page);
     const partialCount = await hardwareStrokeCountOf(page);
 
-    await threadButtonOf(page, 'Total').check();
+    await fullThreadSwitchOf(page).check();
 
     expect(await hardwareStrokeCountOf(page)).toBeGreaterThan(partialCount);
   });
 
   test('should leave the label valid once a nut replaces a fully threaded screw', async ({ page }) => {
     await fillScrewLabel(page);
-    await threadButtonOf(page, 'Total').check();
+    await fullThreadSwitchOf(page).check();
 
     await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Écrou' });
 
@@ -386,21 +384,23 @@ test.describe('thread length buttons', () => {
     await expect(previewSvgOf(page).locator('path[data-hardware-outline="nut"]')).toHaveCount(1);
   });
 
-  test('should keep the chosen thread when the language changes', async ({ page }) => {
+  test('should keep its state when the language changes', async ({ page }) => {
     await fillScrewLabel(page);
-    await threadButtonOf(page, 'Total').check();
+    await fullThreadSwitchOf(page).check();
 
     await page.getByLabel('Langue').selectOption('en');
 
-    await expect(page.getByRole('radio', { name: 'Full' })).toBeChecked();
+    await expect(fullThreadSwitchOf(page, 'Full thread')).toBeChecked();
   });
 
   test('should be kept in the image URL', async ({ page }) => {
     await fillScrewLabel(page);
 
-    await threadButtonOf(page, 'Total').check();
-
+    await fullThreadSwitchOf(page).check();
     await expect(page.getByLabel("URL de l'image")).toHaveValue(/thread=full/);
+
+    await fullThreadSwitchOf(page).uncheck();
+    await expect(page.getByLabel("URL de l'image")).toHaveValue(/thread=partial/);
   });
 });
 

@@ -11,7 +11,7 @@ export const fr = {
   'ui.drive': 'Empreinte',
   'ui.driveType': "Type d'empreinte",
   'ui.driveSize': "Taille d'empreinte",
-  'ui.thread': 'Filetage',
+  'ui.fullThread': 'Filetage total',
   'ui.download': 'Télécharger',
   'ui.copyUrl': "Copier l'URL",
   'ui.urlCopied': 'URL copiée !',
@@ -52,8 +52,6 @@ export const fr = {
   'drive.hexSocket': 'Six pans creux',
   'drive.slotted': 'Fente',
   'drive.square': 'Carré',
-  'thread.partial': 'Partiel',
-  'thread.full': 'Total',
 
   'error.width.notAPositiveNumber': 'La largeur doit être un nombre positif (en mm).',
   'error.width.tooSmall': 'La largeur doit faire au moins 5 mm.',

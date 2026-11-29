@@ -1,7 +1,7 @@
 import { hardwareTypes, findHardwareType } from './catalog/hardwareTypes.js';
 import { driveTypes, findDriveType, NO_DRIVE } from './catalog/driveTypes.js';
 import { usageTypes } from './catalog/usageTypes.js';
-import { threadLengths, NO_THREAD_CHOICE } from './catalog/threadLengths.js';
+import { FULL_THREAD, PARTIAL_THREAD, NO_THREAD_CHOICE } from './catalog/threadLengths.js';
 import { readLabelSpec, LabelSpecError } from './label/labelSpec.js';
 import { describeLabelSpecError } from './label/errorMessages.js';
 import { renderLabel } from './label/renderLabel.js';
@@ -25,7 +25,8 @@ const widthInput = document.getElementById('width');
 const heightInput = document.getElementById('height');
 const hasFrameCheckbox = document.getElementById('has-frame');
 const hardwareTypeSelect = document.getElementById('hardware-type');
-const threadFields = document.getElementById('thread-fields');
+const fullThreadField = document.getElementById('full-thread-field');
+const fullThreadSwitch = document.getElementById('full-thread');
 const dimensionsInput = document.getElementById('dimensions');
 const usageFields = document.getElementById('usage-fields');
 const driveFields = document.getElementById('drive-fields');
@@ -64,43 +65,19 @@ function populateHardwareTypes() {
   hardwareTypeSelect.replaceChildren(...hardwareTypes.map(toTranslatedOption('hardware')));
 }
 
-function toThreadRadio({ key }) {
-  const radio = document.createElement('input');
-  radio.type = 'radio';
-  radio.name = 'thread';
-  radio.value = key;
-  const label = document.createElement('label');
-  label.append(radio, ` ${textFor(`thread.${key}`)}`);
-  return label;
-}
-
-function readChosenThread() {
-  return threadFields.querySelector('input:checked')?.value;
-}
-
-function populateThreadLengths() {
-  const chosenThread = readChosenThread();
-  threadFields.querySelectorAll('label').forEach((label) => label.remove());
-  threadFields.append(...threadLengths.map(toThreadRadio));
-  chooseThread(chosenThread);
-}
-
-function chooseThread(thread) {
-  for (const radio of threadFields.querySelectorAll('input')) {
-    radio.checked = radio.value === thread;
-  }
-}
-
-function showThreadFieldsOnlyForHardwareWithThreadLength() {
+function showFullThreadSwitchOnlyForHardwareWithThreadLength() {
   const { defaultThread } = findHardwareType(hardwareTypeSelect.value);
-  threadFields.hidden = defaultThread === undefined;
-  if (!threadFields.hidden) {
-    chooseThread(defaultThread);
+  fullThreadField.hidden = defaultThread === undefined;
+  if (!fullThreadField.hidden) {
+    fullThreadSwitch.checked = defaultThread === FULL_THREAD;
   }
 }
 
 function readThreadIfShown() {
-  return threadFields.hidden ? NO_THREAD_CHOICE : readChosenThread();
+  if (fullThreadField.hidden) {
+    return NO_THREAD_CHOICE;
+  }
+  return fullThreadSwitch.checked ? FULL_THREAD : PARTIAL_THREAD;
 }
 
 function toUsageCheckbox({ key }) {
@@ -316,7 +293,6 @@ function populateChoices() {
   repopulateKeepingChoice(hardwareTypeSelect, populateHardwareTypes);
   populateUsages();
   repopulateKeepingChoice(driveTypeSelect, populateDriveTypes);
-  populateThreadLengths();
 }
 
 function changeLanguage() {
@@ -332,11 +308,11 @@ translateStaticTexts();
 populateChoices();
 populateDriveSizes();
 showDriveFieldsOnlyForHardwareWithDrive();
-showThreadFieldsOnlyForHardwareWithThreadLength();
+showFullThreadSwitchOnlyForHardwareWithThreadLength();
 showFontLoadingState();
 languageSelect.addEventListener('input', changeLanguage);
 hardwareTypeSelect.addEventListener('input', showDriveFieldsOnlyForHardwareWithDrive);
-hardwareTypeSelect.addEventListener('input', showThreadFieldsOnlyForHardwareWithThreadLength);
+hardwareTypeSelect.addEventListener('input', showFullThreadSwitchOnlyForHardwareWithThreadLength);
 driveTypeSelect.addEventListener('input', populateDriveSizes);
 downloadButton.addEventListener('click', downloadPreviewedLabel);
 copyUrlButton.addEventListener('click', copyImageUrl);

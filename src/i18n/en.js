@@ -11,7 +11,7 @@ export const en = {
   'ui.drive': 'Drive',
   'ui.driveType': 'Drive type',
   'ui.driveSize': 'Drive size',
-  'ui.thread': 'Thread',
+  'ui.fullThread': 'Full thread',
   'ui.download': 'Download',
   'ui.copyUrl': 'Copy URL',
   'ui.urlCopied': 'URL copied!',
@@ -52,8 +52,6 @@ export const en = {
   'drive.hexSocket': 'Hex socket',
   'drive.slotted': 'Slotted',
   'drive.square': 'Square',
-  'thread.partial': 'Partial',
-  'thread.full': 'Full',
 
   'error.width.notAPositiveNumber': 'The width must be a positive number (in mm).',
   'error.width.tooSmall': 'The width must be at least 5 mm.',

@@ -1,8 +1,10 @@
 export const NO_THREAD_CHOICE = '';
+export const PARTIAL_THREAD = 'partial';
+export const FULL_THREAD = 'full';
 
 export const threadLengths = [
-  { key: 'partial' },
-  { key: 'full' },
+  { key: PARTIAL_THREAD },
+  { key: FULL_THREAD },
 ];
 
 export function findThreadLength(key) {
