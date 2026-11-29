@@ -43,3 +43,7 @@ export function splitIconZone(iconZone, usageCount, { hasWrench = false } = {}) 
     wrenchBox: hasWrench ? boxes.at(-1) : null,
   };
 }
+
+export function splitIconZoneFor(spec, iconZone) {
+  return splitIconZone(iconZone, spec.usages.length, { hasWrench: Boolean(spec.wrenchSize) });
+}
