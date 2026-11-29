@@ -22,19 +22,9 @@ const HAMMER_PLUG = {
   collarFrontRounding: 0.15,
   collarBackRounding: 0.08,
   sleeveRadius: 0.27,
-  bulgeStart: 2.78,
-  bulgeEnd: 3.68,
-  bulgeRise: 0.06,
-  firstRibStart: 4.2,
-  ribPitch: 0.2,
-  ribLength: 0.14,
-  ribCount: 3,
-  ribRise: 0.08,
   endRounding: 0.05,
   end: 4.9,
 };
-
-const FLAT_BETWEEN_RIBS = HAMMER_PLUG.ribPitch - HAMMER_PLUG.ribLength;
 
 const ZIGZAG = { start: 2.84, firstTooth: 3.1, toothWidth: 0.15, toothHeight: 0.1, toothCount: 4, end: 4.85 };
 
@@ -54,33 +44,10 @@ function collarEdge(side) {
   ];
 }
 
-function bulgeEdge(side) {
-  const raisedRadius = HAMMER_PLUG.sleeveRadius + HAMMER_PLUG.bulgeRise;
-  return [
-    atSide(HAMMER_PLUG.bulgeStart, HAMMER_PLUG.sleeveRadius, side),
-    atSide(HAMMER_PLUG.bulgeStart, raisedRadius, side),
-    atSide(HAMMER_PLUG.bulgeEnd, raisedRadius, side),
-    atSide(HAMMER_PLUG.bulgeEnd, HAMMER_PLUG.sleeveRadius, side),
-  ];
-}
-
-function ribsEdge(side) {
-  const raisedRadius = HAMMER_PLUG.sleeveRadius + HAMMER_PLUG.ribRise;
-  return repeatedPositions({ from: HAMMER_PLUG.firstRibStart, pitch: HAMMER_PLUG.ribPitch, count: HAMMER_PLUG.ribCount })
-    .flatMap((ribStart) => [
-      atSide(ribStart, HAMMER_PLUG.sleeveRadius, side),
-      atSide(ribStart, raisedRadius, side),
-      atSide(ribStart + HAMMER_PLUG.ribLength, raisedRadius, side),
-      atSide(ribStart + HAMMER_PLUG.ribLength, HAMMER_PLUG.sleeveRadius, side),
-    ]);
-}
-
 function hammerPlugEdge(side) {
   return [
     ...screwEdge(side),
     ...collarEdge(side),
-    ...bulgeEdge(side),
-    ...ribsEdge(side),
     { ...atSide(HAMMER_PLUG.end, HAMMER_PLUG.sleeveRadius, side), rounding: HAMMER_PLUG.endRounding },
   ];
 }
@@ -109,7 +76,8 @@ function drawHammerPlug() {
 }
 
 function thinnestDetailOfHammerPlug() {
-  return Math.min(thinnestDetailOfThreadedShank(HAMMER_PLUG), HAMMER_PLUG.bulgeRise, HAMMER_PLUG.ribRise, FLAT_BETWEEN_RIBS);
+  const collarStep = HAMMER_PLUG.collarRadius - HAMMER_PLUG.sleeveRadius;
+  return Math.min(thinnestDetailOfThreadedShank(HAMMER_PLUG), collarStep);
 }
 
 export const hammerPlug = { draw: drawHammerPlug, thinnestDetail: thinnestDetailOfHammerPlug() };

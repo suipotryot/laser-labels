@@ -594,11 +594,11 @@ describe('drawHardwareIcon', () => {
     assert.ok(plug.body.filter(({ type }) => type === 'Q').length >= 4, 'the collar is not rounded');
   });
 
-  it('should draw small ribs at the end of the hammer plug', () => {
+  it('should draw the sleeve of the hammer plug straight, without steps on its right half', () => {
     const plug = silhouetteOf('hammerPlug');
 
-    const ribSteps = stepsAlongTopEdge(plug.points).filter(({ x }) => x > fractionAlong(plug.extent, 17 / 20));
-    assert.ok(ribSteps.length >= 6, 'there are not three ribs at the end');
+    const sleeveSteps = stepsAlongTopEdge(plug.points).filter(({ x }) => x > fractionAlong(plug.extent, 3 / 4));
+    assert.equal(sleeveSteps.length, 0, 'the sleeve has steps');
   });
 
   it('should draw a zigzag slit along the axis of the hammer plug, reaching its end', () => {
@@ -867,14 +867,11 @@ describe('thinnestHardwareDetail', () => {
     assert.ok(isAlmostEqual(thinnestHardwareDetail('squareHook'), chamferWidth));
   });
 
-  it('should give the thinnest of the screw threads, the steps of the edge and the flats between the ribs of a hammer plug', () => {
+  it('should give the thinnest of the screw threads and the steps of the edge of a hammer plug', () => {
     const plug = silhouetteOf('hammerPlug');
 
     const smallestStep = Math.min(...stepsAlongTopEdge(plug.points).map(({ stepHeight }) => stepHeight));
-    const ribCorners = plug.corners.filter((corner) => isAboveAxis(corner) && corner.x > fractionAlong(plug.extent, 17 / 20));
-    const flatBetweenRibs = smallestGapBetween(sortedDistinctValues(ribCorners.map(({ x }) => x)));
-    const expected = Math.min(thinnestDetailOfThreadedShank(plug), smallestStep, flatBetweenRibs);
-    assert.ok(isAlmostEqual(thinnestHardwareDetail('hammerPlug'), expected));
+    assert.ok(isAlmostEqual(thinnestHardwareDetail('hammerPlug'), Math.min(thinnestDetailOfThreadedShank(plug), smallestStep)));
   });
 
   it('should give the width of the ring of a washer', () => {
