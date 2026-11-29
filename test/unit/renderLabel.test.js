@@ -245,6 +245,17 @@ describe('renderLabel', () => {
     assert.ok(Math.min(...onCurvePointsOf(size).map(({ x }) => x)) > Math.max(...onCurvePointsOf(wrench).map(({ x }) => x)), 'the size is not right of the wrench');
   });
 
+  it('should draw the wrench size right next to the wrench icon', () => {
+    const nutSpec = { ...screwSpec, hardwareType: 'nut', drive: null, dimensions: '', wrenchSize: '13' };
+    const svg = parseSvg(renderLabel(nutSpec, font));
+
+    const [wrench] = pathsWithAttribute(svg, 'data-wrench-icon');
+    const wrenchXs = onCurvePointsOf(wrench).map(({ x }) => x);
+    const iconDiameter = Math.max(...wrenchXs) - Math.min(...wrenchXs);
+    const gap = Math.min(...onCurvePointsOf(textPathOf(svg, '13')).map(({ x }) => x)) - Math.max(...wrenchXs);
+    assert.ok(gap > 0 && gap <= 0.08 * iconDiameter, `the size is ${gap / iconDiameter} icon diameters from the wrench`);
+  });
+
   it('should render the wrench icon as valid XML', () => {
     const svgText = renderLabel({ ...screwSpec, hardwareType: 'nut', drive: null, wrenchSize: '13' }, font);
 
