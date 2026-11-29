@@ -63,6 +63,8 @@ export const en = {
   'error.driveSize.unknown': 'This size does not match the chosen drive type.',
   'error.threadLength.notApplicable': 'This hardware type has no thread length to choose.',
   'error.threadLength.unknown': 'Unknown thread length.',
+  'error.wrenchSize.notApplicable': 'This hardware type has no flat wrench.',
+  'error.wrenchSize.unknown': 'Unknown flat wrench size.',
   'error.usages.unknown': 'This usage does not exist.',
   'error.usages.duplicated': 'A usage can only be ticked once.',
   'error.dimensions.tooLong': 'The dimensions must not exceed 40 characters.',

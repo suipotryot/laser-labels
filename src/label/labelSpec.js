@@ -1,6 +1,7 @@
 import { findHardwareType } from '../catalog/hardwareTypes.js';
 import { findDriveType, NO_DRIVE } from '../catalog/driveTypes.js';
 import { findThreadLength, USUAL_THREAD_LENGTH } from '../catalog/threadLengths.js';
+import { NO_WRENCH, wrenchSizes } from '../catalog/wrenchSizes.js';
 import { findUsageType } from '../catalog/usageTypes.js';
 
 export class LabelSpecError extends Error {
@@ -91,6 +92,19 @@ function readThreadLength(fields, hardwareType) {
   return readChosenThreadLength(fields);
 }
 
+function readWrenchSize(fields, hardwareType) {
+  if (fields.wrenchSize === NO_WRENCH) {
+    return null;
+  }
+  if (!hardwareType.hasWrench) {
+    throw new LabelSpecError('wrenchSize', 'notApplicable');
+  }
+  if (!wrenchSizes.includes(fields.wrenchSize)) {
+    throw new LabelSpecError('wrenchSize', 'unknown');
+  }
+  return fields.wrenchSize;
+}
+
 const NON_PRINTABLE_CHARACTERS = /\p{C}/u;
 const STANDALONE_ACCENT = /\p{M}/u;
 
@@ -155,6 +169,7 @@ export function readLabelSpec(fields, font) {
     hardwareType: hardwareType.key,
     drive: readDrive(fields, hardwareType),
     threadLength: readThreadLength(fields, hardwareType),
+    wrenchSize: readWrenchSize(fields, hardwareType),
     dimensions: readDimensions(fields, font),
     hasFrame: fields.hasFrame,
     usages: readUsages(fields),

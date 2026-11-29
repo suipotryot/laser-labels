@@ -1,13 +1,14 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { NO_DRIVE } from '../../src/catalog/driveTypes.js';
+import { NO_WRENCH } from '../../src/catalog/wrenchSizes.js';
 import { USUAL_THREAD_LENGTH } from '../../src/catalog/threadLengths.js';
 import { LabelSpecError } from '../../src/label/labelSpec.js';
 import { buildLabelFieldsQuery, readLabelFieldsFromQuery } from '../../src/label/labelFieldsQuery.js';
 
 describe('readLabelFieldsFromQuery', () => {
   it('should read every form field from the query string', () => {
-    const queryString = '?width=60&height=20&hardwareType=screw&driveType=pozidriv&driveSize=PZ2&threadLength=full&dimensions=3%2C5x50&hasFrame=true&usages=metal,outdoor';
+    const queryString = '?width=60&height=20&hardwareType=screw&driveType=pozidriv&driveSize=PZ2&threadLength=full&wrenchSize=13&dimensions=3%2C5x50&hasFrame=true&usages=metal,outdoor';
 
     assert.deepEqual(readLabelFieldsFromQuery(queryString), {
       width: '60',
@@ -16,6 +17,7 @@ describe('readLabelFieldsFromQuery', () => {
       driveType: 'pozidriv',
       driveSize: 'PZ2',
       threadLength: 'full',
+      wrenchSize: '13',
       dimensions: '3,5x50',
       hasFrame: true,
       usages: ['metal', 'outdoor'],
@@ -30,6 +32,7 @@ describe('readLabelFieldsFromQuery', () => {
       driveType: NO_DRIVE,
       driveSize: '',
       threadLength: USUAL_THREAD_LENGTH,
+      wrenchSize: NO_WRENCH,
       dimensions: '',
       hasFrame: false,
       usages: [],
@@ -72,6 +75,7 @@ describe('buildLabelFieldsQuery', () => {
       driveType: 'pozidriv',
       driveSize: 'PZ2',
       threadLength: 'partial',
+      wrenchSize: '17',
       dimensions: '3,5x50 & plus',
       hasFrame: true,
       usages: ['metal', 'outdoor'],

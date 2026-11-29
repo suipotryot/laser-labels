@@ -63,6 +63,8 @@ export const fr = {
   'error.driveSize.unknown': "Cette taille ne correspond pas au type d'empreinte choisi.",
   'error.threadLength.notApplicable': "Cette pièce n'a pas de longueur de filetage à choisir.",
   'error.threadLength.unknown': 'Longueur de filetage inconnue.',
+  'error.wrenchSize.notApplicable': "Cette pièce n'a pas de clé plate.",
+  'error.wrenchSize.unknown': 'Taille de clé plate inconnue.',
   'error.usages.unknown': "Cet usage n'existe pas.",
   'error.usages.duplicated': "Un usage ne peut être coché qu'une fois.",
   'error.dimensions.tooLong': 'Les dimensions ne doivent pas dépasser 40 caractères.',

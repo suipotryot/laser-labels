@@ -1,4 +1,5 @@
 import { NO_DRIVE } from '../catalog/driveTypes.js';
+import { NO_WRENCH } from '../catalog/wrenchSizes.js';
 import { USUAL_THREAD_LENGTH } from '../catalog/threadLengths.js';
 import { LabelSpecError } from './labelSpec.js';
 
@@ -39,6 +40,7 @@ export function readLabelFieldsFromQuery(queryString) {
     driveType: readDriveType(searchParams),
     driveSize: searchParams.get('driveSize') ?? '',
     threadLength: searchParams.get('threadLength') ?? USUAL_THREAD_LENGTH,
+    wrenchSize: searchParams.get('wrenchSize') ?? NO_WRENCH,
     dimensions: searchParams.get('dimensions') ?? '',
     hasFrame: readHasFrame(searchParams),
     usages: readUsages(searchParams),
