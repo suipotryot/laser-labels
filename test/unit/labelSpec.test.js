@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readLabelSpec } from '../../src/label/labelSpec.js';
 import { NO_DRIVE } from '../../src/catalog/driveTypes.js';
+import { NO_WRENCH } from '../../src/catalog/wrenchSizes.js';
 import { USUAL_THREAD_LENGTH } from '../../src/catalog/threadLengths.js';
 import { loadTestFont } from './helpers/loadTestFont.js';
 
@@ -14,6 +15,7 @@ const validFields = {
   driveType: 'pozidriv',
   driveSize: 'PZ2',
   threadLength: USUAL_THREAD_LENGTH,
+  wrenchSize: NO_WRENCH,
   dimensions: '3,5x50',
   hasFrame: false,
   usages: [],
@@ -160,6 +162,32 @@ describe('readLabelSpec', () => {
     assert.throws(
       () => readLabelSpec({ ...validFields, threadLength: 'half' }, font),
       { name: 'LabelSpecError', field: 'threadLength', reason: 'unknown' },
+    );
+  });
+
+  it('should read the wrench size chosen for a nut', () => {
+    const spec = readLabelSpec({ ...validFields, hardwareType: 'nut', driveType: NO_DRIVE, driveSize: '', wrenchSize: '13' }, font);
+
+    assert.equal(spec.wrenchSize, '13');
+  });
+
+  it('should have no wrench when the wrench size is left empty', () => {
+    const spec = readLabelSpec({ ...validFields, hardwareType: 'nut', driveType: NO_DRIVE, driveSize: '' }, font);
+
+    assert.equal(spec.wrenchSize, null);
+  });
+
+  it('should reject a wrench given for a hardware type without wrench', () => {
+    assert.throws(
+      () => readLabelSpec({ ...validFields, wrenchSize: '13' }, font),
+      { name: 'LabelSpecError', field: 'wrenchSize', reason: 'notApplicable' },
+    );
+  });
+
+  it('should reject a wrench size unknown to the catalog', () => {
+    assert.throws(
+      () => readLabelSpec({ ...validFields, hardwareType: 'nut', driveType: NO_DRIVE, driveSize: '', wrenchSize: '99' }, font),
+      { name: 'LabelSpecError', field: 'wrenchSize', reason: 'unknown' },
     );
   });
 

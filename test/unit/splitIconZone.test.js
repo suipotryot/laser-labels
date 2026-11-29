@@ -7,7 +7,7 @@ const iconZone = { x: 10, y: 20, width: 40, height: 20 };
 
 describe('splitIconZone', () => {
   it('should keep the whole icon zone for the drawing when there is no usage', () => {
-    assert.deepEqual(splitIconZone(iconZone, 0), { drawingZone: iconZone, usageBoxes: [] });
+    assert.deepEqual(splitIconZone(iconZone, 0), { drawingZone: iconZone, usageBoxes: [], wrenchBox: null });
   });
 
   it('should give one square box per usage along the bottom of the icon zone', () => {
@@ -45,5 +45,42 @@ describe('splitIconZone', () => {
 
     const last = usageBoxes.at(-1);
     assert.ok(usageBoxes[0].x >= narrowZone.x && last.x + last.width <= narrowZone.x + narrowZone.width + FLOATING_POINT_TOLERANCE, 'the usages overflow the zone');
+  });
+
+  it('should give no wrench box when there is no wrench', () => {
+    assert.equal(splitIconZone(iconZone, 2).wrenchBox, null);
+  });
+
+  it('should give the wrench a box as tall as a usage and twice as wide, after the usages and on the same line', () => {
+    const { usageBoxes, wrenchBox } = splitIconZone(iconZone, 2, { hasWrench: true });
+
+    assert.ok(isAlmostEqual(wrenchBox.height, usageBoxes[0].height), 'the wrench is not as tall as a usage');
+    assert.ok(isAlmostEqual(wrenchBox.width, 2 * usageBoxes[0].width), 'the wrench is not twice as wide as a usage');
+    assert.ok(isAlmostEqual(wrenchBox.y, usageBoxes[0].y), 'the wrench is not on the line of the usages');
+    assert.ok(wrenchBox.x > usageBoxes[1].x + usageBoxes[1].width, 'the wrench does not come after the usages');
+  });
+
+  it('should reserve the bottom row for a wrench alone and center it in the icon zone', () => {
+    const { drawingZone, usageBoxes, wrenchBox } = splitIconZone(iconZone, 0, { hasWrench: true });
+
+    assert.deepEqual(usageBoxes, []);
+    assert.ok(drawingZone.y + drawingZone.height < wrenchBox.y, 'the drawing touches the wrench');
+    assert.ok(isAlmostEqual(wrenchBox.x - iconZone.x, iconZone.x + iconZone.width - (wrenchBox.x + wrenchBox.width)), 'the wrench is not centered');
+  });
+
+  it('should center the usages and the wrench together, with equal gaps', () => {
+    const { usageBoxes, wrenchBox } = splitIconZone(iconZone, 2, { hasWrench: true });
+
+    const [first, second] = usageBoxes;
+    assert.ok(isAlmostEqual(first.x - iconZone.x, iconZone.x + iconZone.width - (wrenchBox.x + wrenchBox.width)), 'the row is not centered');
+    assert.ok(isAlmostEqual(second.x - (first.x + first.width), wrenchBox.x - (second.x + second.width)), 'the gaps are not equal');
+  });
+
+  it('should shrink the usages and the wrench to fit the width of a narrow icon zone', () => {
+    const narrowZone = { x: 0, y: 0, width: 6, height: 20 };
+
+    const { usageBoxes, wrenchBox } = splitIconZone(narrowZone, 2, { hasWrench: true });
+
+    assert.ok(usageBoxes[0].x >= narrowZone.x && wrenchBox.x + wrenchBox.width <= narrowZone.x + narrowZone.width + FLOATING_POINT_TOLERANCE, 'the row overflows the zone');
   });
 });

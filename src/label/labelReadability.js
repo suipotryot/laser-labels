@@ -6,6 +6,7 @@ import { thinnestHardwareDetail } from '../icons/hardwareIcons.js';
 import { thinnestUsageIconDetail } from '../icons/usageIcons.js';
 import { placeHardwareIcon } from './placeHardwareIcon.js';
 import { placeUsageIcons } from './placeUsageIcons.js';
+import { placeWrenchPictogram } from './placeWrenchPictogram.js';
 
 const MINIMUM_READABLE_CAP_HEIGHT_MILLIMETERS = 1.5;
 const MINIMUM_ENGRAVABLE_DETAIL_MILLIMETERS = 0.15;
@@ -38,8 +39,14 @@ function hasAnyUsageIconTooDetailedToEngrave(spec, font) {
   return placeUsageIcons(spec, font).some(isUsageIconTooDetailedToEngrave);
 }
 
+function isWrenchSizeTooSmallToRead(spec, font) {
+  const pictogram = placeWrenchPictogram(spec, font);
+  return pictogram !== null && isTextTooSmallToRead(font, pictogram.sizeLine);
+}
+
 export function hasDetailsTooSmallToEngrave(spec, font) {
   return hasHardwareIconTooDetailedToEngrave(spec, font)
     || hasAnyUsageIconTooDetailedToEngrave(spec, font)
+    || isWrenchSizeTooSmallToRead(spec, font)
     || placeLabelTextLines(spec, font).some((placedLine) => hasLineDetailsTooSmallToEngrave(font, placedLine));
 }

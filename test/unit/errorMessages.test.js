@@ -41,6 +41,8 @@ describe('describeLabelSpecError', () => {
       ['driveSize', 'unknown'],
       ['threadLength', 'notApplicable'],
       ['threadLength', 'unknown'],
+      ['wrenchSize', 'notApplicable'],
+      ['wrenchSize', 'unknown'],
       ['dimensions', 'tooLong'],
       ['dimensions', 'nonPrintableCharacters'],
       ['dimensions', 'unengravableCharacters', { characters: ['→'] }],

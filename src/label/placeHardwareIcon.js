@@ -1,9 +1,9 @@
 import { chooseLayout } from './chooseLayout.js';
-import { splitIconZone } from './splitIconZone.js';
+import { splitIconZoneFor } from './splitIconZone.js';
 import { drawHardwareIconInBox } from '../icons/hardwareIcons.js';
 
 export function placeHardwareIcon(spec, font) {
   const { iconZone } = chooseLayout(spec, font);
-  const { drawingZone } = splitIconZone(iconZone, spec.usages.length);
+  const { drawingZone } = splitIconZoneFor(spec, iconZone);
   return drawHardwareIconInBox(spec.hardwareType, drawingZone, spec.threadLength);
 }

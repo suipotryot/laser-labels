@@ -228,6 +228,47 @@ describe('renderLabel', () => {
     }
   });
 
+  it('should draw the wrench icon and its size side by side in the usage row, below the silhouette and inside the icon zone', () => {
+    const nutSpec = { ...screwSpec, hardwareType: 'nut', drive: null, dimensions: '', usages: ['metal'], wrenchSize: '13' };
+    const { iconZone } = chooseLayout(nutSpec, font);
+    const svg = parseSvg(renderLabel(nutSpec, font));
+
+    const [wrench] = pathsWithAttribute(svg, 'data-wrench-icon');
+    const [silhouette] = pathsWithAttribute(svg, 'data-hardware-outline');
+    const [usage] = pathsWithAttribute(svg, 'data-usage-icon');
+    const size = textPathOf(svg, '13');
+    for (const point of [...onCurvePointsOf(wrench), ...onCurvePointsOf(size)]) {
+      assert.ok(isInsideZone(point, iconZone), `(${point.x}, ${point.y}) is outside the icon zone`);
+      assert.ok(point.y >= verticalSpanOf(silhouette).bottom, 'the wrench is not below the silhouette');
+    }
+    assert.ok(Math.min(...onCurvePointsOf(wrench).map(({ x }) => x)) > Math.max(...onCurvePointsOf(usage).map(({ x }) => x)), 'the wrench does not come after the usage');
+    assert.ok(Math.min(...onCurvePointsOf(size).map(({ x }) => x)) > Math.max(...onCurvePointsOf(wrench).map(({ x }) => x)), 'the size is not right of the wrench');
+  });
+
+  it('should draw the wrench size right next to the wrench icon', () => {
+    const nutSpec = { ...screwSpec, hardwareType: 'nut', drive: null, dimensions: '', wrenchSize: '13' };
+    const svg = parseSvg(renderLabel(nutSpec, font));
+
+    const [wrench] = pathsWithAttribute(svg, 'data-wrench-icon');
+    const wrenchXs = onCurvePointsOf(wrench).map(({ x }) => x);
+    const iconDiameter = Math.max(...wrenchXs) - Math.min(...wrenchXs);
+    const gap = Math.min(...onCurvePointsOf(textPathOf(svg, '13')).map(({ x }) => x)) - Math.max(...wrenchXs);
+    assert.ok(gap > 0 && gap <= 0.08 * iconDiameter, `the size is ${gap / iconDiameter} icon diameters from the wrench`);
+  });
+
+  it('should render the wrench icon as valid XML', () => {
+    const svgText = renderLabel({ ...screwSpec, hardwareType: 'nut', drive: null, wrenchSize: '13' }, font);
+
+    assert.match(svgText, /data-wrench-icon="wrench"/);
+  });
+
+  it('should draw no wrench icon and no size when there is no wrench', () => {
+    const svg = parseSvg(renderLabel({ ...screwSpec, hardwareType: 'nut', drive: null, wrenchSize: null }, font));
+
+    assert.equal(pathsWithAttribute(svg, 'data-wrench-icon').length, 0);
+    assert.deepEqual(textLinesOf(svg), ['3,5x50']);
+  });
+
   it('should draw no usage icon when no usage is ticked', () => {
     const svg = parseSvg(renderLabel(screwSpec, font));
 

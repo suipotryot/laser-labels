@@ -7,6 +7,7 @@ import { hasLeadingIcon } from '../text/fitTextLines.js';
 import { drawDriveIconInCircle } from '../icons/driveIcons.js';
 import { placeHardwareIcon } from './placeHardwareIcon.js';
 import { placeUsageIcons } from './placeUsageIcons.js';
+import { placeWrenchPictogram } from './placeWrenchPictogram.js';
 
 const STROKE_WIDTH = 0.1;
 const FRAME_CORNER_RATIO = 0.1;
@@ -71,10 +72,28 @@ function renderUsageIcons(spec, font) {
   return placeUsageIcons(spec, font).map(renderUsageIcon).join('');
 }
 
+function renderWrenchPictogram(spec, font) {
+  const pictogram = placeWrenchPictogram(spec, font);
+  if (!pictogram) {
+    return '';
+  }
+  return `<path data-wrench-icon="wrench" d="${toSvgPathData(pictogram.outline)}"/>` + renderLineText(font, pictogram.sizeLine);
+}
+
 function renderSvg({ width, height }, content) {
   return svgMarkup`<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="0 0 ${width} ${height}" fill="none" stroke="#000" stroke-width="${STROKE_WIDTH}">${content}</svg>`;
 }
 
+function renderLabelContent(spec, font) {
+  return [
+    renderOptionalFrame(spec),
+    renderHardwareIcon(spec, font),
+    renderUsageIcons(spec, font),
+    renderWrenchPictogram(spec, font),
+    renderLines(spec, font),
+  ].join('');
+}
+
 export function renderLabel(spec, font) {
-  return renderSvg(spec, renderOptionalFrame(spec) + renderHardwareIcon(spec, font) + renderUsageIcons(spec, font) + renderLines(spec, font));
+  return renderSvg(spec, renderLabelContent(spec, font));
 }
