@@ -46,6 +46,11 @@ describe('describeLabelSpecError', () => {
       ['dimensions', 'tooLong'],
       ['dimensions', 'nonPrintableCharacters'],
       ['dimensions', 'unengravableCharacters', { characters: ['→'] }],
+      ['width', 'missing'],
+      ['height', 'missing'],
+      ['hardwareType', 'missing'],
+      ['driveType', 'missing'],
+      ['hasFrame', 'invalid'],
       ['usages', 'unknown'],
       ['usages', 'duplicated'],
     ];
