@@ -511,8 +511,19 @@ describe('drawHardwareIcon', () => {
     const leg = extentOf(pointsAt(hook.points, hook.extent.left));
     assert.ok(hasFlatStart(hook), 'the leg is not flat on the left');
     assert.ok(hasFlatEnd(hook), 'the rod end is not flat');
-    assert.ok(isAlmostEqual(leg.top, hook.extent.top), 'the leg does not start at the top of the rod');
+    assert.ok(tallestPointsOf(hook).some(({ x }) => x < 0.2), 'the top of the rod does not start at the bend');
     assert.ok(heightOf(leg) > 3 * heightOf(extentOf(pointsAt(hook.points, hook.extent.right))), 'the leg is not much longer than the rod is thick');
+  });
+
+  it('should round the three outer corners of the square hook, not its inner corner', () => {
+    const hook = silhouetteOf('squareHook');
+
+    const roundedCorners = hook.body.filter(({ type }) => type === 'Q');
+    assert.equal(roundedCorners.length, 3, 'the outer corners are not all rounded');
+    const outerBendCorner = { x: hook.extent.left, y: hook.extent.top };
+    assert.ok(!hook.points.some((point) => isAlmostEqual(point.x, outerBendCorner.x) && isAlmostEqual(point.y, outerBendCorner.y)), 'the outer bend is still sharp');
+    const wireRadius = -hook.extent.top;
+    assert.ok(hook.points.some((point) => isAlmostEqual(point.y, wireRadius) && point.x > hook.extent.left + 0.1), 'the inner corner has no sharp point on the rod');
   });
 
   it('should draw straight threads along the rod of the square hook but not along its leg', () => {
@@ -524,31 +535,6 @@ describe('drawHardwareIcon', () => {
     assert.ok(threads.every((thread) => crossesEdges(thread, wireRadius)), 'threads do not cross the rod edges');
     assert.ok(threadSpan.left > fractionAlong(hook.extent, 1 / 10), 'threads start on the leg');
     assert.ok(threadSpan.right > fractionAlong(hook.extent, 9 / 10), 'threads do not reach the end of the rod');
-  });
-
-  it('should draw a hammer plug with a flat collar on the left, wider than the body, and a flat end', () => {
-    const plug = silhouetteOf('hammerPlug');
-
-    const collarToBody = firstStepAlongTopEdge(plug.points);
-    const bodyRadius = collarToBody.narrowerRadius;
-    assert.ok(hasFlatStart(plug), 'the collar is not flat on the left');
-    assert.ok(collarToBody.x < fractionAlong(plug.extent, 1 / 10), 'the collar is not thin');
-    assert.ok(bodyRadius < 0.8 * halfHeightOf(plug.extent), 'the body is not narrower than the collar');
-    assert.ok(hasFlatEnd(plug), 'the end is not flat');
-    assert.ok(heightOf(extentOf(pointsAt(plug.points, plug.extent.right))) < 2 * bodyRadius, 'the end is wider than the body');
-  });
-
-  it('should draw the pin of a hammer plug as two lines along the axis closed by a line across, and slits reaching the end', () => {
-    const plug = silhouetteOf('hammerPlug');
-
-    const pinTip = plug.strokes.find((stroke) => isVertical(stroke) && stroke[0].x > plug.extent.left + 0.5 && !crossesEdges(stroke, halfHeightOf(plug.extent)));
-    assert.ok(pinTip, 'the pin has no tip line');
-    const pinRadius = Math.abs(pinTip[0].y);
-    const horizontals = plug.strokes.filter(isHorizontal);
-    assert.equal(horizontals.filter((stroke) => isAlmostEqual(Math.abs(stroke[0].y), pinRadius)).length, 2, 'the pin does not have two side lines');
-    const slits = horizontals.filter((stroke) => Math.abs(stroke[0].y) > pinRadius);
-    assert.equal(slits.length, 2);
-    assert.ok(slits.every((slit) => slit[1].x > fractionAlong(plug.extent, 9 / 10)), 'the slits do not reach the end');
   });
 
   it('should keep the last thread of the square hook away from its end chamfer by at least the thinnest detail', () => {
@@ -573,6 +559,47 @@ describe('drawHardwareIcon', () => {
     const [thread] = hook.strokes.filter(isVertical);
     const overhang = Math.abs(thread[0].y) - wireRadius;
     assert.ok(overhang > 0 && overhang < wireRadius / 2, 'the threads overhang too little or too much');
+  });
+
+  it('should draw a hammer plug with a countersunk screw head on the left, then a thin shank, then a collar taller than the head', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const head = extentOf(pointsAt(plug.points, plug.extent.left));
+    const shankRadius = shankRadiusOf(plug.points);
+    assert.ok(hasFlatStart(plug), 'the head is not flat on the left');
+    assert.ok(halfHeightOf(head) > 1.5 * shankRadius, 'the head is not wider than the shank');
+    assert.ok(halfHeightOf(plug.extent) > 1.5 * halfHeightOf(head), 'the collar is not taller than the head');
+    assert.ok(tallestSpanOf(plug).start > fractionAlong(plug.extent, 1 / 3), 'the collar does not come after the screw shank');
+  });
+
+  it('should draw diagonal threads on the screw of the hammer plug, all before its collar', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const threads = plug.strokes.filter(isDiagonal);
+    assert.ok(threads.length >= 5, 'the screw has no threads');
+    assert.ok(threads.every((thread) => thread[1].x < tallestSpanOf(plug).start), 'a thread reaches the collar');
+  });
+
+  it('should round the collar of the hammer plug into a dome', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    assert.ok(plug.body.filter(({ type }) => type === 'Q').length >= 4, 'the collar is not rounded');
+  });
+
+  it('should draw small ribs at the end of the hammer plug', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const ribSteps = stepsAlongTopEdge(plug.points).filter(({ x }) => x > fractionAlong(plug.extent, 17 / 20));
+    assert.ok(ribSteps.length >= 6, 'there are not three ribs at the end');
+  });
+
+  it('should draw a zigzag slit along the axis of the hammer plug, reaching its end', () => {
+    const plug = silhouetteOf('hammerPlug');
+
+    const zigzag = plug.strokes.find((stroke) => stroke.length >= 6);
+    assert.ok(zigzag, 'there is no zigzag slit');
+    assert.ok(zigzag.some(({ y }) => y < 0) && zigzag.some(({ y }) => y > 0), 'the slit does not cross the axis');
+    assert.ok(zigzag.at(-1).x > fractionAlong(plug.extent, 9 / 10), 'the slit does not reach the end');
   });
 
   it('should draw a blind rivet with a thin mandrel on the left, then the flange, then a body wider than the mandrel up to near its flat end', () => {
@@ -832,15 +859,13 @@ describe('thinnestHardwareDetail', () => {
     assert.ok(isAlmostEqual(thinnestHardwareDetail('squareHook'), chamferWidth));
   });
 
-  it('should give the thinnest gap around the pin and the slits, the wall outside the slits and the collar step of a hammer plug', () => {
+  it('should give the thinnest of the screw threads, the steps of the edge and the flats between the ribs of a hammer plug', () => {
     const plug = silhouetteOf('hammerPlug');
 
-    const pinRadius = Math.min(...plug.strokes.filter(isHorizontal).map((stroke) => distanceFromAxisOf(stroke[0])));
-    const slitRadius = Math.max(...plug.strokes.filter(isHorizontal).map((stroke) => distanceFromAxisOf(stroke[0])));
-    const bodyRadius = firstStepAlongTopEdge(plug.points).narrowerRadius;
-    const collarStep = halfHeightOf(plug.extent) - bodyRadius;
-    const collarFlat = firstStepAlongTopEdge(plug.points).x - 2 * 0.05;
-    const expected = Math.min(slitRadius - pinRadius, bodyRadius - slitRadius, collarStep, collarFlat);
+    const smallestStep = Math.min(...stepsAlongTopEdge(plug.points).map(({ stepHeight }) => stepHeight));
+    const ribCorners = plug.corners.filter((corner) => isAboveAxis(corner) && corner.x > fractionAlong(plug.extent, 17 / 20));
+    const flatBetweenRibs = smallestGapBetween(sortedDistinctValues(ribCorners.map(({ x }) => x)));
+    const expected = Math.min(thinnestDetailOfThreadedShank(plug), smallestStep, flatBetweenRibs);
     assert.ok(isAlmostEqual(thinnestHardwareDetail('hammerPlug'), expected));
   });
 

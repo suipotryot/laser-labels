@@ -4,6 +4,7 @@ import { straightThreadStrokes } from './lyingPiece.js';
 const SQUARE_HOOK = {
   wireRadius: 0.15,
   legLength: 1,
+  outerBendRounding: 0.1,
   legTipRounding: 0.05,
   chamfer: 0.06,
   threadOverhang: 0.05,
@@ -14,15 +15,15 @@ const SQUARE_HOOK = {
 const LEG_WIDTH = 2 * SQUARE_HOOK.wireRadius;
 
 function squareHookCorners() {
-  const { wireRadius, legLength, legTipRounding, chamfer, end } = SQUARE_HOOK;
+  const { wireRadius, legLength, outerBendRounding, legTipRounding, chamfer, end } = SQUARE_HOOK;
   return [
-    { x: 0, y: -wireRadius },
+    { x: 0, y: -wireRadius, rounding: outerBendRounding },
     { x: end - chamfer, y: -wireRadius },
     { x: end, y: -wireRadius + chamfer },
     { x: end, y: wireRadius - chamfer },
     { x: end - chamfer, y: wireRadius },
     { x: LEG_WIDTH, y: wireRadius },
-    { x: LEG_WIDTH, y: legLength },
+    { x: LEG_WIDTH, y: legLength, rounding: legTipRounding },
     { x: 0, y: legLength, rounding: legTipRounding },
   ];
 }
