@@ -1,7 +1,7 @@
 import { hardwareTypes, findHardwareType } from './catalog/hardwareTypes.js';
 import { driveTypes, findDriveType, NO_DRIVE } from './catalog/driveTypes.js';
 import { usageTypes } from './catalog/usageTypes.js';
-import { FULL_THREAD, PARTIAL_THREAD, NO_THREAD_CHOICE } from './catalog/threadLengths.js';
+import { FULL_THREAD, PARTIAL_THREAD, USUAL_THREAD_LENGTH } from './catalog/threadLengths.js';
 import { readLabelSpec, LabelSpecError } from './label/labelSpec.js';
 import { describeLabelSpecError } from './label/errorMessages.js';
 import { renderLabel } from './label/renderLabel.js';
@@ -66,16 +66,16 @@ function populateHardwareTypes() {
 }
 
 function showFullThreadSwitchOnlyForHardwareWithThreadLength() {
-  const { defaultThread } = findHardwareType(hardwareTypeSelect.value);
-  fullThreadField.hidden = defaultThread === undefined;
+  const { usualThreadLength } = findHardwareType(hardwareTypeSelect.value);
+  fullThreadField.hidden = usualThreadLength === undefined;
   if (!fullThreadField.hidden) {
-    fullThreadSwitch.checked = defaultThread === FULL_THREAD;
+    fullThreadSwitch.checked = usualThreadLength === FULL_THREAD;
   }
 }
 
-function readThreadIfShown() {
+function readThreadLengthIfShown() {
   if (fullThreadField.hidden) {
-    return NO_THREAD_CHOICE;
+    return USUAL_THREAD_LENGTH;
   }
   return fullThreadSwitch.checked ? FULL_THREAD : PARTIAL_THREAD;
 }
@@ -137,7 +137,7 @@ function readFormFields() {
     hardwareType: hardwareTypeSelect.value,
     driveType: readDriveTypeIfShown(),
     driveSize: driveSizeSelect.value,
-    thread: readThreadIfShown(),
+    threadLength: readThreadLengthIfShown(),
     dimensions: dimensionsInput.value,
     hasFrame: hasFrameCheckbox.checked,
     usages: readTickedUsages(),

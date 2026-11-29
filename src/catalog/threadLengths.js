@@ -1,4 +1,4 @@
-export const NO_THREAD_CHOICE = '';
+export const USUAL_THREAD_LENGTH = '';
 export const PARTIAL_THREAD = 'partial';
 export const FULL_THREAD = 'full';
 

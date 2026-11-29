@@ -7,8 +7,8 @@ import { contoursOf, cornersOf, extentOf, isAlmostEqual, onCurvePointsOf, windin
 const HARDWARE_SEEN_FROM_THE_FRONT = ['nut', 'washer'];
 const HARDWARE_WITH_HOLES = ['nut', 'washer', 'eyeScrew', 'mollyAnchor'];
 
-function silhouetteOf(hardwareTypeKey, thread) {
-  const { outline, strokes } = drawHardwareIcon(hardwareTypeKey, thread);
+function silhouetteOf(hardwareTypeKey, threadLength) {
+  const { outline, strokes } = drawHardwareIcon(hardwareTypeKey, threadLength);
   const [body, ...holes] = contoursOf(outline);
   const points = onCurvePointsOf(body);
   return { body, holes, points, corners: cornersOf(body), extent: extentOf(points), strokes: contoursOf(strokes) };

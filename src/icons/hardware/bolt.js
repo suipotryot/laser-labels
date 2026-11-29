@@ -24,12 +24,12 @@ const THREAD_START = threadStartsOf({
   pitch: BOLT.threadPitch,
 });
 
-function shankThreadStrokes(thread) {
-  return straightThreadStrokes(BOLT, { from: threadStartFor(THREAD_START, thread), to: BOLT.end - BOLT.endChamfer });
+function shankThreadStrokes(threadLength) {
+  return straightThreadStrokes(BOLT, { from: threadStartFor(THREAD_START, threadLength), to: BOLT.end - BOLT.endChamfer });
 }
 
-function drawBolt(thread = 'full') {
-  const strokes = [...hexHeadStrokes(BOLT.head, BOLT.shankRadius), ...shankThreadStrokes(thread)];
+function drawBolt(threadLength = 'full') {
+  const strokes = [...hexHeadStrokes(BOLT.head, BOLT.shankRadius), ...shankThreadStrokes(threadLength)];
   return { outline: mirroredOutline(boltEdge), strokes };
 }
 

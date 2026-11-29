@@ -23,10 +23,14 @@ function lagScrewEdge(side) {
   ];
 }
 
-function drawLagScrew(thread = 'partial') {
+function threadedShankOf(threadLength) {
+  return { ...LAG_SCREW, threadStart: threadStartFor(THREAD_START, threadLength) };
+}
+
+function drawLagScrew(threadLength = 'partial') {
   return {
     outline: mirroredOutline(lagScrewEdge, onAxis(LAG_SCREW.end)),
-    strokes: [...hexHeadStrokes(LAG_SCREW.head, LAG_SCREW.shankRadius), ...diagonalThreadStrokes({ ...LAG_SCREW, threadStart: threadStartFor(THREAD_START, thread) })],
+    strokes: [...hexHeadStrokes(LAG_SCREW.head, LAG_SCREW.shankRadius), ...diagonalThreadStrokes(threadedShankOf(threadLength))],
   };
 }
 

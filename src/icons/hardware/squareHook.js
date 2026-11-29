@@ -38,12 +38,12 @@ const THREAD_START = threadStartsOf({
   pitch: SQUARE_HOOK.threadPitch,
 });
 
-function rodThreadStrokes(thread) {
-  return straightThreadStrokes(ROD, { from: threadStartFor(THREAD_START, thread), to: LAST_THREAD });
+function rodThreadStrokes(threadLength) {
+  return straightThreadStrokes(ROD, { from: threadStartFor(THREAD_START, threadLength), to: LAST_THREAD });
 }
 
-function drawSquareHook(thread = 'full') {
-  return { outline: solid(polygonWithRoundedCorners(squareHookCorners())), strokes: rodThreadStrokes(thread) };
+function drawSquareHook(threadLength = 'full') {
+  return { outline: solid(polygonWithRoundedCorners(squareHookCorners())), strokes: rodThreadStrokes(threadLength) };
 }
 
 export const squareHook = { draw: drawSquareHook, thinnestDetail: SQUARE_HOOK.chamfer };

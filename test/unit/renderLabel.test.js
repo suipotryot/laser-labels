@@ -181,12 +181,12 @@ describe('renderLabel', () => {
   });
 
   it('should draw more threads on a fully threaded screw than on a partially threaded one', () => {
-    const threadCountOf = (thread) => {
-      const svg = parseSvg(renderLabel({ ...screwSpec, thread }, font));
+    const threadPointCountOf = (threadLength) => {
+      const svg = parseSvg(renderLabel({ ...screwSpec, threadLength }, font));
       return pathsWithAttribute(svg, 'data-hardware-strokes').flatMap(onCurvePointsOf).length;
     };
 
-    assert.ok(threadCountOf('full') > threadCountOf('partial'));
+    assert.ok(threadPointCountOf('full') > threadPointCountOf('partial'));
   });
 
   it('should draw no strokes path for hardware without strokes', () => {

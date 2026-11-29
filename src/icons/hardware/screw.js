@@ -29,10 +29,14 @@ function screwEdge(side) {
   ];
 }
 
-function drawScrew(thread = 'partial') {
+function threadedShankOf(threadLength) {
+  return { ...SCREW, threadStart: threadStartFor(THREAD_START, threadLength) };
+}
+
+function drawScrew(threadLength = 'partial') {
   return {
     outline: mirroredOutline(screwEdge, onAxis(SCREW.end)),
-    strokes: [...verticalStroke(SCREW.headDepth, SCREW.shankRadius), ...diagonalThreadStrokes({ ...SCREW, threadStart: threadStartFor(THREAD_START, thread) })],
+    strokes: [...verticalStroke(SCREW.headDepth, SCREW.shankRadius), ...diagonalThreadStrokes(threadedShankOf(threadLength))],
   };
 }
 

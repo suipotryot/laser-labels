@@ -1,13 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { NO_DRIVE } from '../../src/catalog/driveTypes.js';
-import { NO_THREAD_CHOICE } from '../../src/catalog/threadLengths.js';
+import { USUAL_THREAD_LENGTH } from '../../src/catalog/threadLengths.js';
 import { LabelSpecError } from '../../src/label/labelSpec.js';
 import { buildLabelFieldsQuery, readLabelFieldsFromQuery } from '../../src/label/labelFieldsQuery.js';
 
 describe('readLabelFieldsFromQuery', () => {
   it('should read every form field from the query string', () => {
-    const queryString = '?width=60&height=20&hardwareType=screw&driveType=pozidriv&driveSize=PZ2&thread=full&dimensions=3%2C5x50&hasFrame=true&usages=metal,outdoor';
+    const queryString = '?width=60&height=20&hardwareType=screw&driveType=pozidriv&driveSize=PZ2&threadLength=full&dimensions=3%2C5x50&hasFrame=true&usages=metal,outdoor';
 
     assert.deepEqual(readLabelFieldsFromQuery(queryString), {
       width: '60',
@@ -15,7 +15,7 @@ describe('readLabelFieldsFromQuery', () => {
       hardwareType: 'screw',
       driveType: 'pozidriv',
       driveSize: 'PZ2',
-      thread: 'full',
+      threadLength: 'full',
       dimensions: '3,5x50',
       hasFrame: true,
       usages: ['metal', 'outdoor'],
@@ -29,7 +29,7 @@ describe('readLabelFieldsFromQuery', () => {
       hardwareType: 'washer',
       driveType: NO_DRIVE,
       driveSize: '',
-      thread: NO_THREAD_CHOICE,
+      threadLength: USUAL_THREAD_LENGTH,
       dimensions: '',
       hasFrame: false,
       usages: [],
@@ -71,7 +71,7 @@ describe('buildLabelFieldsQuery', () => {
       hardwareType: 'screw',
       driveType: 'pozidriv',
       driveSize: 'PZ2',
-      thread: 'partial',
+      threadLength: 'partial',
       dimensions: '3,5x50 & plus',
       hasFrame: true,
       usages: ['metal', 'outdoor'],

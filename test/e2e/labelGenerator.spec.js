@@ -338,7 +338,7 @@ test.describe('full thread switch', () => {
     return page.getByRole('switch', { name });
   }
 
-  async function hardwareStrokeCountOf(page) {
+  async function strokeCountOf(page) {
     const pathData = await previewSvgOf(page).locator('path[data-hardware-strokes]').getAttribute('d');
     return pathData.match(/M/g).length;
   }
@@ -367,11 +367,11 @@ test.describe('full thread switch', () => {
 
   test('should draw more threads when a screw is fully threaded', async ({ page }) => {
     await fillScrewLabel(page);
-    const partialCount = await hardwareStrokeCountOf(page);
+    const partialCount = await strokeCountOf(page);
 
     await fullThreadSwitchOf(page).check();
 
-    expect(await hardwareStrokeCountOf(page)).toBeGreaterThan(partialCount);
+    expect(await strokeCountOf(page)).toBeGreaterThan(partialCount);
   });
 
   test('should leave the label valid once a nut replaces a fully threaded screw', async ({ page }) => {
@@ -397,10 +397,10 @@ test.describe('full thread switch', () => {
     await fillScrewLabel(page);
 
     await fullThreadSwitchOf(page).check();
-    await expect(page.getByLabel("URL de l'image")).toHaveValue(/thread=full/);
+    await expect(page.getByLabel("URL de l'image")).toHaveValue(/threadLength=full/);
 
     await fullThreadSwitchOf(page).uncheck();
-    await expect(page.getByLabel("URL de l'image")).toHaveValue(/thread=partial/);
+    await expect(page.getByLabel("URL de l'image")).toHaveValue(/threadLength=partial/);
   });
 });
 
