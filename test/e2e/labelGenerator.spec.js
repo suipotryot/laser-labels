@@ -365,6 +365,17 @@ test.describe('full thread switch', () => {
     await expect(fullThreadSwitchOf(page)).not.toBeChecked();
   });
 
+  test('should come before the usages and the drive in the form', async ({ page }) => {
+    await fillScrewLabel(page);
+
+    const switchBox = await fullThreadSwitchOf(page).boundingBox();
+    const firstUsageBox = await page.getByLabel('Métal').boundingBox();
+    const driveTypeBox = await page.getByLabel("Type d'empreinte").boundingBox();
+
+    expect(switchBox.y).toBeLessThan(firstUsageBox.y);
+    expect(switchBox.y).toBeLessThan(driveTypeBox.y);
+  });
+
   test('should draw more threads when a screw is fully threaded', async ({ page }) => {
     await fillScrewLabel(page);
     const partialCount = await strokeCountOf(page);
