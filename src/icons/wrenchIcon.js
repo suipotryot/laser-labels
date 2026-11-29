@@ -1,11 +1,11 @@
-import { FULL_TURN, QUARTER_TURN, arc, circle, closed, hollow, pointOnCircle, polyline, solid } from './contours.js';
+import { FULL_TURN, QUARTER_TURN, arc, closed, pointOnCircle, polyline, solid } from './contours.js';
 
 const UNIT_DISC_RADIUS = 1;
 const TILT = QUARTER_TURN / 2;
 const ALONG = { x: Math.sin(TILT), y: -Math.cos(TILT) };
 const ACROSS = { x: Math.cos(TILT), y: Math.sin(TILT) };
 const HEAD = { center: 0.45, radius: 0.42, notchHalfWidth: 0.17, notchBottom: 0.38 };
-const HANDLE = { halfWidth: 0.12, capCenter: -0.66 };
+const HANDLE = { halfWidth: 0.17 };
 
 function pointAt(across, along) {
   return { x: across * ACROSS.x + along * ALONG.x, y: across * ACROSS.y + along * ALONG.y };
@@ -44,25 +44,36 @@ function sideOfHead(side, from, to) {
   return arcBetween(head, from, to, pointAt(side * HEAD.radius, HEAD.center));
 }
 
-function roundedHandleEnd() {
-  const cap = { center: pointAt(0, HANDLE.capCenter), radius: HANDLE.halfWidth };
-  const bottom = pointAt(0, HANDLE.capCenter - HANDLE.halfWidth);
-  return arcBetween(cap, pointAt(-HANDLE.halfWidth, HANDLE.capCenter), pointAt(HANDLE.halfWidth, HANDLE.capCenter), bottom);
+function lineTo(point) {
+  return { type: 'L', ...point };
 }
 
-function wrench() {
+function notchBottom() {
+  return [pointAt(-HEAD.notchHalfWidth, HEAD.notchBottom), pointAt(HEAD.notchHalfWidth, HEAD.notchBottom), notchEdgeOnHead(1)];
+}
+
+function rimEnd(side) {
+  return pointAt(side * HANDLE.halfWidth, -Math.sqrt(UNIT_DISC_RADIUS ** 2 - HANDLE.halfWidth ** 2));
+}
+
+function rimAroundTheDisc() {
+  const disc = { center: { x: 0, y: 0 }, radius: UNIT_DISC_RADIUS };
+  return arcBetween(disc, rimEnd(1), rimEnd(-1), pointAt(0, UNIT_DISC_RADIUS));
+}
+
+function discWithTheWrenchHeadCutOut() {
   const left = -1;
   const right = 1;
   return closed([
-    ...polyline([notchEdgeOnHead(right), pointAt(HEAD.notchHalfWidth, HEAD.notchBottom), pointAt(-HEAD.notchHalfWidth, HEAD.notchBottom), notchEdgeOnHead(left)]),
-    ...sideOfHead(left, notchEdgeOnHead(left), handleRootOnHead(left)),
-    { type: 'L', ...pointAt(-HANDLE.halfWidth, HANDLE.capCenter) },
-    ...roundedHandleEnd(),
-    { type: 'L', ...handleRootOnHead(right) },
-    ...sideOfHead(right, handleRootOnHead(right), notchEdgeOnHead(right)),
+    ...polyline([rimEnd(left), handleRootOnHead(left)]),
+    ...sideOfHead(left, handleRootOnHead(left), notchEdgeOnHead(left)),
+    ...notchBottom().map(lineTo),
+    ...sideOfHead(right, notchEdgeOnHead(right), handleRootOnHead(right)),
+    lineTo(rimEnd(right)),
+    ...rimAroundTheDisc(),
   ]);
 }
 
 export function drawWrenchIcon() {
-  return [...solid(circle(UNIT_DISC_RADIUS)), ...hollow(wrench())];
+  return solid(discWithTheWrenchHeadCutOut());
 }
