@@ -72,3 +72,10 @@ function gapBetweenDiagonalThreads(threadedShank) {
 export function thinnestDetailOfThreadedShank(threadedShank) {
   return Math.min(gapBetweenDiagonalThreads(threadedShank), 2 * threadedShank.shankRadius);
 }
+
+export function threadStartFor(threadStarts, threadLength) {
+  if (!Object.hasOwn(threadStarts, threadLength)) {
+    throw new Error(`Unknown thread length: ${threadLength}`);
+  }
+  return threadStarts[threadLength];
+}

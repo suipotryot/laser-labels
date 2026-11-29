@@ -4,10 +4,11 @@ import {
   mirroredOutline,
   onAxis,
   thinnestDetailOfThreadedShank,
+  threadStartFor,
   verticalStroke,
 } from './lyingPiece.js';
 
-const THREAD_START = { partial: 1.2, full: 0.4 };
+const THREAD_START = { partial: 1.2, full: 0.6 };
 
 const SCREW = {
   headRadius: 0.5,
@@ -30,7 +31,7 @@ function screwEdge(side) {
 function drawScrew(thread = 'partial') {
   return {
     outline: mirroredOutline(screwEdge, onAxis(SCREW.end)),
-    strokes: [...verticalStroke(SCREW.headDepth, SCREW.shankRadius), ...diagonalThreadStrokes({ ...SCREW, threadStart: THREAD_START[thread] })],
+    strokes: [...verticalStroke(SCREW.headDepth, SCREW.shankRadius), ...diagonalThreadStrokes({ ...SCREW, threadStart: threadStartFor(THREAD_START, thread) })],
   };
 }
 
