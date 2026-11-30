@@ -12,6 +12,7 @@ export const en = {
   'ui.driveType': 'Drive type',
   'ui.driveSize': 'Drive size',
   'ui.partialThread': 'Partial thread',
+  'ui.lostHead': 'Lost head',
   'ui.wrench': 'Flat wrench (mm)',
   'ui.download': 'Download',
   'ui.copyUrl': 'Copy URL',

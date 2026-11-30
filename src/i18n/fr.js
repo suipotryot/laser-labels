@@ -12,6 +12,7 @@ export const fr = {
   'ui.driveType': "Type d'empreinte",
   'ui.driveSize': "Taille d'empreinte",
   'ui.partialThread': 'Filetage partiel',
+  'ui.lostHead': "Tête d'homme",
   'ui.wrench': 'Clé plate (mm)',
   'ui.download': 'Télécharger',
   'ui.copyUrl': "Copier l'URL",

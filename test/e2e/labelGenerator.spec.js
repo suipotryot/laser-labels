@@ -471,6 +471,68 @@ test.describe('flat wrench select', () => {
   });
 });
 
+test.describe('lost head checkbox', () => {
+  function lostHeadCheckboxOf(page, name = "Tête d'homme") {
+    return page.getByLabel(name);
+  }
+
+  async function silhouetteHeightOf(page) {
+    const box = await previewSvgOf(page).locator('path[data-hardware-outline]').boundingBox();
+    return box.height;
+  }
+
+  test('should be offered for a nail only', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Clou' });
+    await expect(lostHeadCheckboxOf(page)).toBeVisible();
+    await expect(lostHeadCheckboxOf(page)).not.toBeChecked();
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+    await expect(lostHeadCheckboxOf(page)).toBeHidden();
+  });
+
+  test('should draw a narrower nail once ticked', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Clou' });
+    const usualHeight = await silhouetteHeightOf(page);
+
+    await lostHeadCheckboxOf(page).check();
+
+    await expect.poll(() => silhouetteHeightOf(page)).toBeLessThan(usualHeight);
+  });
+
+  test('should be kept in the page URL', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Clou' });
+
+    await lostHeadCheckboxOf(page).check();
+
+    await expect(page).toHaveURL(/lostHead=true/);
+  });
+
+  test('should leave the label valid and unticked once a screw replaces a lost head nail', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Clou' });
+    await lostHeadCheckboxOf(page).check();
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+
+    await expect(page.locator('#error-message')).toBeEmpty();
+    await expect(page).toHaveURL(/lostHead=false/);
+  });
+
+  test('should be ticked again when the page is opened from its URL', async ({ page }) => {
+    await page.goto('/?width=60&height=20&hardwareType=nail&lostHead=true');
+
+    await expect(lostHeadCheckboxOf(page)).toBeChecked();
+  });
+
+  test('should keep its state when the language changes', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Clou' });
+    await lostHeadCheckboxOf(page).check();
+
+    await page.getByLabel('Langue').selectOption('en');
+
+    await expect(lostHeadCheckboxOf(page, 'Lost head')).toBeChecked();
+  });
+});
+
 test.describe('drive type select', () => {
   test('should offer the sizes of the chosen drive type', async ({ page }) => {
     await page.getByLabel("Type d'empreinte").selectOption({ label: 'Torx' });
