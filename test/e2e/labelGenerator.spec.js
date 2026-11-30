@@ -25,6 +25,12 @@ function previewSvgOf(page) {
   return page.locator('#preview svg');
 }
 
+async function copiedImageUrlOf(page) {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: "Copier l'URL" }).click();
+  return page.evaluate(() => navigator.clipboard.readText());
+}
+
 function downloadButtonOf(page) {
   return page.locator('#download');
 }
@@ -420,10 +426,10 @@ test.describe('partial thread switch', () => {
   test('should be kept in the image URL', async ({ page }) => {
     await fillScrewLabel(page);
 
-    await expect(page.getByLabel("URL de l'image")).toHaveValue(/threadLength=full/);
+    expect(await copiedImageUrlOf(page)).toMatch(/threadLength=full/);
 
     await partialThreadSwitchOf(page).check();
-    await expect(page.getByLabel("URL de l'image")).toHaveValue(/threadLength=partial/);
+    expect(await copiedImageUrlOf(page)).toMatch(/threadLength=partial/);
   });
 });
 
@@ -463,7 +469,7 @@ test.describe('flat wrench select', () => {
   test('should be kept in the image URL', async ({ page }) => {
     await chooseNutWithWrench(page, '17');
 
-    await expect(page.getByLabel("URL de l'image")).toHaveValue(/wrenchSize=17/);
+    expect(await copiedImageUrlOf(page)).toMatch(/wrenchSize=17/);
   });
 
   test('should leave the label valid and without wrench once a screw replaces a nut with a wrench', async ({ page }) => {
@@ -722,8 +728,9 @@ test.describe('copy URL button', () => {
 
     await copyUrlButtonOf(page).click();
 
-    const imageUrl = await page.getByLabel("URL de l'image").inputValue();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(imageUrl);
+    const imageUrl = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+    expect(imageUrl.searchParams.get('mode')).toBe('image');
+    expect(imageUrl.searchParams.get('dimensions')).toBe('3,5x50');
   });
 
   test('should confirm the copy', async ({ page, context }) => {
@@ -783,15 +790,17 @@ test.describe('copy URL button', () => {
   });
 });
 
-test.describe('image URL field', () => {
-  function imageUrlOf(page) {
-    return page.getByLabel("URL de l'image");
-  }
-
-  test('should give the URL that generates the drawn label', async ({ page }) => {
+test.describe('image URL', () => {
+  test('should not be shown in a field of the page', async ({ page }) => {
     await fillScrewLabel(page);
 
-    const imageUrl = new URL(await imageUrlOf(page).inputValue());
+    await expect(page.getByLabel("URL de l'image")).toHaveCount(0);
+  });
+
+  test('should be the URL of the page in image mode, for the drawn label', async ({ page }) => {
+    await fillScrewLabel(page);
+
+    const imageUrl = new URL(await copiedImageUrlOf(page));
 
     expect(imageUrl.origin).toBe(new URL(page.url()).origin);
     expect(Object.fromEntries(imageUrl.searchParams)).toMatchObject({
@@ -803,14 +812,6 @@ test.describe('image URL field', () => {
       driveSize: 'PZ2',
       dimensions: '3,5x50',
     });
-  });
-
-  test('should be emptied while a field is invalid', async ({ page }) => {
-    await fillScrewLabel(page);
-
-    await page.getByLabel('Largeur (mm)').fill('abc');
-
-    await expect(imageUrlOf(page)).toHaveValue('');
   });
 });
 
@@ -993,7 +994,7 @@ test.describe('page URL', () => {
   test('should not change the image URL given to boxes.js', async ({ page }) => {
     await page.goto('/?width=80&height=25&hardwareType=nut');
 
-    const imageUrl = new URL(await page.getByLabel("URL de l'image").inputValue());
+    const imageUrl = new URL(await copiedImageUrlOf(page));
 
     expect(imageUrl.searchParams.get('mode')).toBe('image');
     expect(imageUrl.searchParams.get('width')).toBe('80');

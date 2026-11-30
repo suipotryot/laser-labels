@@ -47,7 +47,6 @@ const previewStatus = document.getElementById('preview-status');
 const preview = document.getElementById('preview');
 const downloadButton = document.getElementById('download');
 const copyUrlButton = document.getElementById('copy-url');
-const imageUrlInput = document.getElementById('image-url');
 
 function translateStaticTexts() {
   document.documentElement.lang = language;
@@ -211,14 +210,6 @@ function buildImageUrl(formFields) {
   return url.href;
 }
 
-function showImageUrl(formFields) {
-  imageUrlInput.value = buildImageUrl(formFields);
-}
-
-function hideImageUrl() {
-  imageUrlInput.value = '';
-}
-
 function showUsualCopyUrlText() {
   clearTimeout(copyConfirmationTimer);
   copyUrlButton.textContent = textFor('ui.copyUrl');
@@ -235,7 +226,6 @@ function forgetPreviewedLabel() {
   downloadButton.disabled = true;
   copyUrlButton.disabled = true;
   showUsualCopyUrlText();
-  hideImageUrl();
 }
 
 function updateText(element, text) {
@@ -254,8 +244,7 @@ function smallDetailsWarningFor(spec) {
 }
 
 function previewLabel(spec, formFields) {
-  rememberPreviewedLabel({ svg: renderLabel(spec, engravingFont), fileName: buildFileName(spec, language) });
-  showImageUrl(formFields);
+  rememberPreviewedLabel({ svg: renderLabel(spec, engravingFont), fileName: buildFileName(spec, language), imageUrl: buildImageUrl(formFields) });
   preview.innerHTML = previewedLabel.svg;
   preview.classList.remove('is-outdated');
   showMessages({ status: smallDetailsWarningFor(spec) });
@@ -328,7 +317,7 @@ function explainCopyFailure(error) {
 
 async function copyImageUrl() {
   try {
-    await navigator.clipboard.writeText(imageUrlInput.value);
+    await navigator.clipboard.writeText(previewedLabel.imageUrl);
   } catch (error) {
     explainCopyFailure(error);
   }

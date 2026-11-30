@@ -18,7 +18,6 @@ export const en = {
   'ui.download': 'Download',
   'ui.copyUrl': 'Copy URL',
   'ui.urlCopied': 'URL copied!',
-  'ui.imageUrl': 'Image URL',
   'ui.language': 'Language',
 
   'notice.copyFailure': 'Unable to copy the URL.',
