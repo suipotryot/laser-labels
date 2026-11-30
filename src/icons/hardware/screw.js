@@ -9,10 +9,8 @@ import {
   verticalStroke,
 } from './lyingPiece.js';
 
-const COUNTERSUNK_HEAD = { radius: 0.5, depth: 0.32 };
-const ROUND_HEAD = { radius: 0.5, depth: 0.4, rounding: 0.4 };
-
 const SCREW = {
+  headRadius: 0.5,
   shankRadius: 0.22,
   threadOverhang: 0.07,
   threadPitch: 0.2,
@@ -22,16 +20,29 @@ const SCREW = {
 
 const THREAD_START = threadStartsOf({ fullStart: 0.6, lastThread: SCREW.shankEnd - SCREW.threadPitch / 2, pitch: SCREW.threadPitch });
 
-function headEdge(head, side) {
+const COUNTERSUNK_HEAD_DEPTH = 0.32;
+const ROUND_HEAD_DEPTH = 0.4;
+
+function countersunkHeadEdge(side) {
   return [
-    { ...atSide(0, head.radius, side), rounding: head.rounding },
-    ...(head.rounding ? [atSide(head.depth, head.radius, side)] : []),
-    atSide(head.depth, SCREW.shankRadius, side),
+    atSide(0, SCREW.headRadius, side),
+    atSide(COUNTERSUNK_HEAD_DEPTH, SCREW.shankRadius, side),
   ];
 }
 
-function screwEdgeWithHeadOf(head) {
-  return (side) => [...headEdge(head, side), atSide(SCREW.shankEnd, SCREW.shankRadius, side)];
+function roundHeadEdge(side) {
+  return [
+    { ...atSide(0, SCREW.headRadius, side), rounding: ROUND_HEAD_DEPTH },
+    atSide(ROUND_HEAD_DEPTH, SCREW.headRadius, side),
+    atSide(ROUND_HEAD_DEPTH, SCREW.shankRadius, side),
+  ];
+}
+
+const COUNTERSUNK_HEAD = { depth: COUNTERSUNK_HEAD_DEPTH, edgeOf: countersunkHeadEdge };
+const ROUND_HEAD = { depth: ROUND_HEAD_DEPTH, edgeOf: roundHeadEdge };
+
+function screwEdgeFor(head) {
+  return (side) => [...head.edgeOf(side), atSide(SCREW.shankEnd, SCREW.shankRadius, side)];
 }
 
 function threadedShankOf(threadLength) {
@@ -41,7 +52,7 @@ function threadedShankOf(threadLength) {
 function drawScrew({ threadLength = 'full', roundHead = false } = {}) {
   const head = roundHead ? ROUND_HEAD : COUNTERSUNK_HEAD;
   return {
-    outline: mirroredOutline(screwEdgeWithHeadOf(head), onAxis(SCREW.end)),
+    outline: mirroredOutline(screwEdgeFor(head), onAxis(SCREW.end)),
     strokes: [...verticalStroke(head.depth, SCREW.shankRadius), ...diagonalThreadStrokes(threadedShankOf(threadLength))],
   };
 }

@@ -614,7 +614,7 @@ test.describe('round head checkbox', () => {
     await expect(roundHeadCheckboxOf(page)).not.toBeChecked();
   });
 
-  test('should be ticked again when the page is opened from its URL', async ({ page }) => {
+  test('should be ticked when the page is opened with a round head in its URL', async ({ page }) => {
     await page.goto('/?width=60&height=20&hardwareType=bolt&roundHead=true');
 
     await expect(roundHeadCheckboxOf(page)).toBeChecked();
@@ -722,7 +722,7 @@ test.describe('download button', () => {
 });
 
 test.describe('copy for boxes.js button', () => {
-  function copyUrlButtonOf(page) {
+  function copyForBoxesButtonOf(page) {
     return page.getByRole('button', { name: 'Copier pour boxes.js' });
   }
 
@@ -730,7 +730,7 @@ test.describe('copy for boxes.js button', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await fillScrewLabel(page);
 
-    await copyUrlButtonOf(page).click();
+    await copyForBoxesButtonOf(page).click();
 
     const imageUrl = new URL(await page.evaluate(() => navigator.clipboard.readText()));
     expect(imageUrl.searchParams.get('mode')).toBe('image');
@@ -740,7 +740,7 @@ test.describe('copy for boxes.js button', () => {
   test('should confirm the copy', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 
-    await copyUrlButtonOf(page).click();
+    await copyForBoxesButtonOf(page).click();
 
     await expect(page.getByRole('button', { name: 'URL copiée !' })).toBeVisible();
   });
@@ -750,7 +750,7 @@ test.describe('copy for boxes.js button', () => {
 
     await page.getByLabel('Largeur (mm)').fill('abc');
 
-    await expect(copyUrlButtonOf(page)).toBeDisabled();
+    await expect(copyForBoxesButtonOf(page)).toBeDisabled();
   });
 
   test('should report the failure when the clipboard refuses the copy', async ({ page }) => {
@@ -759,7 +759,7 @@ test.describe('copy for boxes.js button', () => {
     });
     const pageErrorPromise = page.waitForEvent('pageerror');
 
-    await copyUrlButtonOf(page).click();
+    await copyForBoxesButtonOf(page).click();
 
     expect((await pageErrorPromise).message).toBe('clipboard refused');
     await expect(page.locator('#error-message')).toHaveText("Impossible de copier l'URL.");
@@ -771,7 +771,7 @@ test.describe('copy for boxes.js button', () => {
     });
     await page.clock.install({ time: 0 });
     await page.clock.pauseAt(1000);
-    await copyUrlButtonOf(page).click();
+    await copyForBoxesButtonOf(page).click();
     await page.clock.runFor(1500);
     await page.getByRole('button', { name: 'URL copiée !' }).click();
 
@@ -786,11 +786,11 @@ test.describe('copy for boxes.js button', () => {
     });
     await page.clock.install({ time: 0 });
     await page.clock.pauseAt(1000);
-    await copyUrlButtonOf(page).click();
+    await copyForBoxesButtonOf(page).click();
 
     await page.getByLabel('Largeur (mm)').fill('abc');
 
-    await expect(copyUrlButtonOf(page)).toBeVisible();
+    await expect(copyForBoxesButtonOf(page)).toBeVisible();
   });
 });
 
@@ -816,7 +816,7 @@ test.describe('copy URL button', () => {
     });
   });
 
-  test('should confirm the copy without confirming the other copy button', async ({ page, context }) => {
+  test('should confirm only the copy of the page URL', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 
     await copyPageUrlButtonOf(page).click();

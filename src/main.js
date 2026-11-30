@@ -212,24 +212,30 @@ function buildImageUrl(formFields) {
   return url.href;
 }
 
-function showUsualCopyTexts() {
+function resetCopyButtonTexts() {
   clearTimeout(copyConfirmationTimer);
   for (const button of copyButtons) {
     button.textContent = textFor(button.dataset.i18n);
   }
 }
 
+function setCopyButtonsDisabled(isDisabled) {
+  for (const button of copyButtons) {
+    button.disabled = isDisabled;
+  }
+}
+
 function rememberPreviewedLabel(label) {
   previewedLabel = label;
   downloadButton.disabled = false;
-  copyButtons.forEach((button) => { button.disabled = false; });
+  setCopyButtonsDisabled(false);
 }
 
 function forgetPreviewedLabel() {
   previewedLabel = null;
   downloadButton.disabled = true;
-  copyButtons.forEach((button) => { button.disabled = true; });
-  showUsualCopyTexts();
+  setCopyButtonsDisabled(true);
+  resetCopyButtonTexts();
 }
 
 function updateText(element, text) {
@@ -247,8 +253,17 @@ function smallDetailsWarningFor(spec) {
   return hasDetailsTooSmallToEngrave(spec, engravingFont) ? textFor('notice.smallDetails') : '';
 }
 
+function drawnLabelOf(spec, formFields) {
+  return {
+    svg: renderLabel(spec, engravingFont),
+    fileName: buildFileName(spec, language),
+    imageUrl: buildImageUrl(formFields),
+    pageUrl: buildPageUrl(location.href, formFields),
+  };
+}
+
 function previewLabel(spec, formFields) {
-  rememberPreviewedLabel({ svg: renderLabel(spec, engravingFont), fileName: buildFileName(spec, language), imageUrl: buildImageUrl(formFields), pageUrl: buildPageUrl(location.href, formFields) });
+  rememberPreviewedLabel(drawnLabelOf(spec, formFields));
   preview.innerHTML = previewedLabel.svg;
   preview.classList.remove('is-outdated');
   showMessages({ status: smallDetailsWarningFor(spec) });
@@ -309,9 +324,9 @@ function downloadPreviewedLabel() {
 const COPY_CONFIRMATION_DURATION_MS = 2000;
 
 function showCopyConfirmationOn(button) {
-  showUsualCopyTexts();
+  resetCopyButtonTexts();
   button.textContent = textFor('ui.urlCopied');
-  copyConfirmationTimer = setTimeout(showUsualCopyTexts, COPY_CONFIRMATION_DURATION_MS);
+  copyConfirmationTimer = setTimeout(resetCopyButtonTexts, COPY_CONFIRMATION_DURATION_MS);
 }
 
 function explainCopyFailure(error) {
