@@ -274,6 +274,19 @@ test.describe('hardware type select', () => {
     }
   });
 
+  test('should list the hardware types in alphabetical order of the chosen language', async ({ page }) => {
+    const optionTexts = () => page.locator('#hardware-type option').allTextContents();
+    const alphabetically = (language) => (first, second) => first.localeCompare(second, language);
+
+    const frenchNames = await optionTexts();
+    expect(frenchNames).toEqual([...frenchNames].sort(alphabetically('fr')));
+
+    await page.getByLabel('Langue').selectOption('en');
+
+    const englishNames = await optionTexts();
+    expect(englishNames).toEqual([...englishNames].sort(alphabetically('en')));
+  });
+
   for (const hardwareName of ['Écrou', 'Tire-fond', 'Crochet droit', 'Cheville à frapper']) {
     test(`should hide the drive fields for hardware without drive (${hardwareName})`, async ({ page }) => {
       await fillScrewLabel(page);

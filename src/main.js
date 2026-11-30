@@ -15,6 +15,8 @@ import { loadEngravingFont } from './text/loadEngravingFont.js';
 import { languages, translate } from './i18n/translate.js';
 import { readStoredLanguage, storeLanguage } from './i18n/storedLanguage.js';
 
+const DEFAULT_HARDWARE_TYPE = 'screw';
+
 let language = readStoredLanguage(localStorage);
 
 function textFor(key, parameters) {
@@ -60,17 +62,22 @@ function populateLanguages() {
 }
 
 function repopulateKeepingChoice(select, populate) {
-  const chosenIndex = Math.max(select.selectedIndex, 0);
+  const chosenValue = select.value;
   populate();
-  select.selectedIndex = chosenIndex;
+  select.value = chosenValue;
 }
 
 function toTranslatedOption(prefix) {
   return ({ key }) => new Option(textFor(`${prefix}.${key}`), key);
 }
 
+function alphabeticallyByName(first, second) {
+  return first.text.localeCompare(second.text, language);
+}
+
 function populateHardwareTypes() {
-  hardwareTypeSelect.replaceChildren(...hardwareTypes.map(toTranslatedOption('hardware')));
+  const options = hardwareTypes.map(toTranslatedOption('hardware'));
+  hardwareTypeSelect.replaceChildren(...options.sort(alphabeticallyByName));
 }
 
 function showLostHeadCheckboxOnlyForHardwareWithLostHead() {
@@ -421,6 +428,7 @@ function changeLanguage() {
 populateLanguages();
 translateStaticTexts();
 populateChoices();
+hardwareTypeSelect.value = DEFAULT_HARDWARE_TYPE;
 populateDriveSizes();
 showDriveFieldsOnlyForHardwareWithDrive();
 showPartialThreadSwitchOnlyForHardwareWithThreadLength();
