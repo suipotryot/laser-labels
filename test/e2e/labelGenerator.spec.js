@@ -544,6 +544,82 @@ test.describe('lost head checkbox', () => {
   });
 });
 
+test.describe('round head checkbox', () => {
+  function roundHeadCheckboxOf(page, name = 'Tête ronde') {
+    return page.getByLabel(name);
+  }
+
+  async function curveCountOfSilhouette(page) {
+    const outline = await previewSvgOf(page).locator('path[data-hardware-outline]').getAttribute('d');
+    return outline.split('Q').length - 1;
+  }
+
+  test('should be offered for a screw and a bolt only', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+    await expect(roundHeadCheckboxOf(page)).toBeVisible();
+    await expect(roundHeadCheckboxOf(page)).not.toBeChecked();
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Boulon' });
+    await expect(roundHeadCheckboxOf(page)).toBeVisible();
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Clou' });
+    await expect(roundHeadCheckboxOf(page)).toBeHidden();
+  });
+
+  test('should round the head of the screw once ticked', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+    const usualCurveCount = await curveCountOfSilhouette(page);
+
+    await roundHeadCheckboxOf(page).check();
+
+    await expect.poll(() => curveCountOfSilhouette(page)).toBeGreaterThan(usualCurveCount);
+  });
+
+  test('should be kept in the page URL', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Boulon' });
+
+    await roundHeadCheckboxOf(page).check();
+
+    await expect(page).toHaveURL(/roundHead=true/);
+  });
+
+  test('should leave the label valid and unticked once a nail replaces a round head screw', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+    await roundHeadCheckboxOf(page).check();
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Clou' });
+
+    await expect(page.locator('#error-message')).toBeEmpty();
+    await expect(page).toHaveURL(/roundHead=false/);
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+    await expect(roundHeadCheckboxOf(page)).not.toBeChecked();
+  });
+
+  test('should be ticked again when the page is opened from its URL', async ({ page }) => {
+    await page.goto('/?width=60&height=20&hardwareType=bolt&roundHead=true');
+
+    await expect(roundHeadCheckboxOf(page)).toBeChecked();
+  });
+
+  test('should not come back ticked from a rejected URL once a screw is chosen', async ({ page }) => {
+    await page.goto('/?width=60&height=20&hardwareType=nail&roundHead=true');
+    await expect(page.locator('#error-message')).toHaveText(translate('fr', 'error.roundHead.notApplicable'));
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+
+    await expect(roundHeadCheckboxOf(page)).not.toBeChecked();
+  });
+
+  test('should keep its state when the language changes', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+    await roundHeadCheckboxOf(page).check();
+
+    await page.getByLabel('Langue').selectOption('en');
+
+    await expect(roundHeadCheckboxOf(page, 'Round head')).toBeChecked();
+  });
+});
+
 test.describe('drive type select', () => {
   test('should offer the sizes of the chosen drive type', async ({ page }) => {
     await page.getByLabel("Type d'empreinte").selectOption({ label: 'Torx' });

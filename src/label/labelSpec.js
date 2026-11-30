@@ -99,6 +99,13 @@ function readLostHead(fields, hardwareType) {
   return fields.lostHead;
 }
 
+function readRoundHead(fields, hardwareType) {
+  if (fields.roundHead && !hardwareType.hasRoundHead) {
+    throw new LabelSpecError('roundHead', 'notApplicable');
+  }
+  return fields.roundHead;
+}
+
 function readWrenchSize(fields, hardwareType) {
   if (fields.wrenchSize === NO_WRENCH) {
     return null;
@@ -178,6 +185,7 @@ export function readLabelSpec(fields, font) {
     threadLength: readThreadLength(fields, hardwareType),
     wrenchSize: readWrenchSize(fields, hardwareType),
     lostHead: readLostHead(fields, hardwareType),
+    roundHead: readRoundHead(fields, hardwareType),
     dimensions: readDimensions(fields, font),
     hasFrame: fields.hasFrame,
     usages: readUsages(fields),
