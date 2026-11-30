@@ -15,7 +15,7 @@ export const fr = {
   'ui.lostHead': "Tête d'homme",
   'ui.roundHead': 'Tête ronde',
   'ui.wrench': 'Clé plate (mm)',
-  'ui.download': 'Télécharger',
+  'ui.download': 'Télécharger en SVG',
   'ui.copyForBoxes': 'Copier pour boxes.js',
   'ui.copyPageUrl': "Copier l'URL",
   'ui.urlCopied': 'URL copiée !',

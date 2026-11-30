@@ -682,6 +682,10 @@ test.describe('drive type select', () => {
 });
 
 test.describe('download button', () => {
+  test('should say it downloads an SVG', async ({ page }) => {
+    await expect(downloadButtonOf(page)).toHaveText('Télécharger en SVG');
+  });
+
   test('should be enabled once the label is drawn', async ({ page }) => {
     await expect(downloadButtonOf(page)).toBeEnabled();
   });
@@ -888,7 +892,7 @@ test.describe('language select', () => {
     await expect(page.getByLabel('Width (mm)')).toBeVisible();
     await expect(page.getByLabel('Hardware type').locator('option', { hasText: 'Eye screw' })).toHaveCount(1);
     await expect(page.getByLabel('Outdoor')).toBeVisible();
-    await expect(downloadButtonOf(page)).toHaveText('Download');
+    await expect(downloadButtonOf(page)).toHaveText('Download as SVG');
   });
 
   test('should explain an invalid field in the chosen language', async ({ page }) => {

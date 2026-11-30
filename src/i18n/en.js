@@ -15,7 +15,7 @@ export const en = {
   'ui.lostHead': 'Lost head',
   'ui.roundHead': 'Round head',
   'ui.wrench': 'Flat wrench (mm)',
-  'ui.download': 'Download',
+  'ui.download': 'Download as SVG',
   'ui.copyForBoxes': 'Copy for boxes.js',
   'ui.copyPageUrl': 'Copy URL',
   'ui.urlCopied': 'URL copied!',
