@@ -7,15 +7,25 @@ import { hasLeadingIcon } from '../text/fitTextLines.js';
 import { drawDriveIconInCircle } from '../icons/driveIcons.js';
 import { placeHardwareIcon } from './placeHardwareIcon.js';
 import { placeUsageIcons } from './placeUsageIcons.js';
+import { polygonWithRoundedCorners } from '../icons/contours.js';
 import { placeWrenchPictogram } from './placeWrenchPictogram.js';
 
 const STROKE_WIDTH = 0.1;
 const FRAME_CORNER_RATIO = 0.1;
 
-function renderFrame({ width, height }) {
+function frameCorners({ width, height }) {
   const inset = STROKE_WIDTH / 2;
-  const cornerRadius = Math.min(width, height) * FRAME_CORNER_RATIO;
-  return svgMarkup`<rect x="${inset}" y="${inset}" width="${width - STROKE_WIDTH}" height="${height - STROKE_WIDTH}" rx="${cornerRadius}"/>`;
+  const rounding = Math.min(width, height) * FRAME_CORNER_RATIO;
+  return [
+    { x: inset, y: inset, rounding },
+    { x: inset, y: height - inset, rounding },
+    { x: width - inset, y: height - inset, rounding },
+    { x: width - inset, y: inset, rounding },
+  ];
+}
+
+function renderFrame(spec) {
+  return `<path data-frame="true" d="${toSvgPathData(polygonWithRoundedCorners(frameCorners(spec)))}"/>`;
 }
 
 function renderOptionalFrame(spec) {
