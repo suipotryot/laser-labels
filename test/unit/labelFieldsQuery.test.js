@@ -8,7 +8,7 @@ import { buildLabelFieldsQuery, readLabelFieldsFromQuery } from '../../src/label
 
 describe('readLabelFieldsFromQuery', () => {
   it('should read every form field from the query string', () => {
-    const queryString = '?width=60&height=20&hardwareType=screw&driveType=pozidriv&driveSize=PZ2&threadLength=full&wrenchSize=13&lostHead=true&dimensions=3%2C5x50&hasFrame=true&usages=metal,outdoor';
+    const queryString = '?width=60&height=20&hardwareType=screw&driveType=pozidriv&driveSize=PZ2&threadLength=full&wrenchSize=13&lostHead=true&roundHead=true&dimensions=3%2C5x50&hasFrame=true&usages=metal,outdoor';
 
     assert.deepEqual(readLabelFieldsFromQuery(queryString), {
       width: '60',
@@ -19,6 +19,7 @@ describe('readLabelFieldsFromQuery', () => {
       threadLength: 'full',
       wrenchSize: '13',
       lostHead: true,
+      roundHead: true,
       dimensions: '3,5x50',
       hasFrame: true,
       usages: ['metal', 'outdoor'],
@@ -35,6 +36,7 @@ describe('readLabelFieldsFromQuery', () => {
       threadLength: USUAL_THREAD_LENGTH,
       wrenchSize: NO_WRENCH,
       lostHead: false,
+      roundHead: false,
       dimensions: '',
       hasFrame: false,
       usages: [],
@@ -67,6 +69,13 @@ describe('readLabelFieldsFromQuery', () => {
     );
   });
 
+  it('should refuse a round head that is neither true nor false', () => {
+    assert.throws(
+      () => readLabelFieldsFromQuery('?width=60&height=20&hardwareType=screw&roundHead=maybe'),
+      (error) => error instanceof LabelSpecError && error.field === 'roundHead' && error.reason === 'invalid',
+    );
+  });
+
   it('should refuse a lost head that is neither true nor false', () => {
     assert.throws(
       () => readLabelFieldsFromQuery('?width=60&height=20&hardwareType=nail&lostHead=maybe'),
@@ -86,6 +95,7 @@ describe('buildLabelFieldsQuery', () => {
       threadLength: 'partial',
       wrenchSize: '17',
       lostHead: true,
+      roundHead: true,
       dimensions: '3,5x50 & plus',
       hasFrame: true,
       usages: ['metal', 'outdoor'],

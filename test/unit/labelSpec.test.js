@@ -17,6 +17,7 @@ const validFields = {
   threadLength: USUAL_THREAD_LENGTH,
   wrenchSize: NO_WRENCH,
   lostHead: false,
+  roundHead: false,
   dimensions: '3,5x50',
   hasFrame: false,
   usages: [],
@@ -208,6 +209,25 @@ describe('readLabelSpec', () => {
     assert.throws(
       () => readLabelSpec({ ...validFields, lostHead: true }, font),
       { name: 'LabelSpecError', field: 'lostHead', reason: 'notApplicable' },
+    );
+  });
+
+  it('should read the round head chosen for a screw and for a bolt', () => {
+    const screwSpec = readLabelSpec({ ...validFields, roundHead: true }, font);
+    const boltSpec = readLabelSpec({ ...validFields, hardwareType: 'bolt', driveType: NO_DRIVE, driveSize: '', roundHead: true }, font);
+
+    assert.equal(screwSpec.roundHead, true);
+    assert.equal(boltSpec.roundHead, true);
+  });
+
+  it('should have no round head by default', () => {
+    assert.equal(readLabelSpec(validFields, font).roundHead, false);
+  });
+
+  it('should reject a round head given for a hardware type that has no such head', () => {
+    assert.throws(
+      () => readLabelSpec({ ...validFields, hardwareType: 'nail', driveType: NO_DRIVE, driveSize: '', roundHead: true }, font),
+      { name: 'LabelSpecError', field: 'roundHead', reason: 'notApplicable' },
     );
   });
 

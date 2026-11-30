@@ -45,6 +45,8 @@ describe('describeLabelSpecError', () => {
       ['wrenchSize', 'unknown'],
       ['lostHead', 'notApplicable'],
       ['lostHead', 'invalid'],
+      ['roundHead', 'notApplicable'],
+      ['roundHead', 'invalid'],
       ['dimensions', 'tooLong'],
       ['dimensions', 'nonPrintableCharacters'],
       ['dimensions', 'unengravableCharacters', { characters: ['→'] }],

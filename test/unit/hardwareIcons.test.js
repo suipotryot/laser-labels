@@ -261,6 +261,22 @@ describe('drawHardwareIcon', () => {
     assert.ok(threads.every((thread) => crossesEdges(thread, shankRadiusOf(screw.points))), 'a thread does not cross the edges');
   });
 
+  it('should round the head of a screw into a dome when it has a round head', () => {
+    const screw = silhouetteOf('screw');
+    const roundHeadScrew = silhouetteOf('screw', { roundHead: true });
+
+    assert.equal(screw.body.filter(({ type }) => type === 'Q').length, 0, 'the usual head has curves');
+    assert.ok(roundHeadScrew.body.filter(({ type }) => type === 'Q').length >= 2, 'the head has no curves');
+  });
+
+  it('should make the dome of a round head screw reach its full height where the head ends', () => {
+    const roundHeadScrew = silhouetteOf('screw', { roundHead: true });
+
+    const [lineAtHeadEnd] = roundHeadScrew.strokes.filter(isVertical);
+    const headEnd = lineAtHeadEnd[0].x;
+    assert.ok(tallestPointsOf(roundHeadScrew).every(({ x }) => isAlmostEqual(x, headEnd)), 'the head is not as tall at its end');
+  });
+
   it('should draw a line across the shank where the head of the screw ends', () => {
     const screw = silhouetteOf('screw');
 
@@ -348,6 +364,15 @@ describe('drawHardwareIcon', () => {
     assert.ok(isAlmostEqual(verticalSpanOf(lineAtHeadEnd), 2 * shankRadius), 'the line between head and shank goes over the outline');
     const chamferLine = bolt.strokes.find((stroke) => isVertical(stroke) && stroke[0].x < headEnd && isAlmostEqual(verticalSpanOf(stroke), heightOf(bolt.extent)));
     assert.ok(chamferLine, 'no line at the chamfered corner of the head');
+  });
+
+  it('should round the head of a bolt into a dome without hexagon lines when it has a round head', () => {
+    const bolt = silhouetteOf('bolt');
+    const roundHeadBolt = silhouetteOf('bolt', { roundHead: true });
+
+    assert.equal(bolt.body.filter(({ type }) => type === 'Q').length, 0, 'the hexagonal head has curves');
+    assert.ok(roundHeadBolt.body.filter(({ type }) => type === 'Q').length >= 2, 'the head has no curves');
+    assert.ok(roundHeadBolt.strokes.filter(isHorizontal).length < bolt.strokes.filter(isHorizontal).length, 'the hexagon face edges remain');
   });
 
   it('should draw straight threads crossing the edges along the whole bolt shank', () => {

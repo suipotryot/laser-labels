@@ -25,6 +25,12 @@ function previewSvgOf(page) {
   return page.locator('#preview svg');
 }
 
+async function copiedImageUrlOf(page) {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: 'Copier pour boxes.js' }).click();
+  return page.evaluate(() => navigator.clipboard.readText());
+}
+
 function downloadButtonOf(page) {
   return page.locator('#download');
 }
@@ -274,6 +280,19 @@ test.describe('hardware type select', () => {
     }
   });
 
+  test('should list the hardware types in alphabetical order of the chosen language', async ({ page }) => {
+    const optionTexts = () => page.locator('#hardware-type option').allTextContents();
+    const alphabetically = (language) => (first, second) => first.localeCompare(second, language);
+
+    const frenchNames = await optionTexts();
+    expect(frenchNames).toEqual([...frenchNames].sort(alphabetically('fr')));
+
+    await page.getByLabel('Langue').selectOption('en');
+
+    const englishNames = await optionTexts();
+    expect(englishNames).toEqual([...englishNames].sort(alphabetically('en')));
+  });
+
   for (const hardwareName of ['Écrou', 'Tire-fond', 'Crochet droit', 'Cheville à frapper']) {
     test(`should hide the drive fields for hardware without drive (${hardwareName})`, async ({ page }) => {
       await fillScrewLabel(page);
@@ -407,10 +426,10 @@ test.describe('partial thread switch', () => {
   test('should be kept in the image URL', async ({ page }) => {
     await fillScrewLabel(page);
 
-    await expect(page.getByLabel("URL de l'image")).toHaveValue(/threadLength=full/);
+    expect(await copiedImageUrlOf(page)).toMatch(/threadLength=full/);
 
     await partialThreadSwitchOf(page).check();
-    await expect(page.getByLabel("URL de l'image")).toHaveValue(/threadLength=partial/);
+    expect(await copiedImageUrlOf(page)).toMatch(/threadLength=partial/);
   });
 });
 
@@ -450,7 +469,7 @@ test.describe('flat wrench select', () => {
   test('should be kept in the image URL', async ({ page }) => {
     await chooseNutWithWrench(page, '17');
 
-    await expect(page.getByLabel("URL de l'image")).toHaveValue(/wrenchSize=17/);
+    expect(await copiedImageUrlOf(page)).toMatch(/wrenchSize=17/);
   });
 
   test('should leave the label valid and without wrench once a screw replaces a nut with a wrench', async ({ page }) => {
@@ -544,6 +563,82 @@ test.describe('lost head checkbox', () => {
   });
 });
 
+test.describe('round head checkbox', () => {
+  function roundHeadCheckboxOf(page, name = 'Tête ronde') {
+    return page.getByLabel(name);
+  }
+
+  async function curveCountOfSilhouette(page) {
+    const outline = await previewSvgOf(page).locator('path[data-hardware-outline]').getAttribute('d');
+    return outline.split('Q').length - 1;
+  }
+
+  test('should be offered for a screw and a bolt only', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+    await expect(roundHeadCheckboxOf(page)).toBeVisible();
+    await expect(roundHeadCheckboxOf(page)).not.toBeChecked();
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Boulon' });
+    await expect(roundHeadCheckboxOf(page)).toBeVisible();
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Clou' });
+    await expect(roundHeadCheckboxOf(page)).toBeHidden();
+  });
+
+  test('should round the head of the screw once ticked', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+    const usualCurveCount = await curveCountOfSilhouette(page);
+
+    await roundHeadCheckboxOf(page).check();
+
+    await expect.poll(() => curveCountOfSilhouette(page)).toBeGreaterThan(usualCurveCount);
+  });
+
+  test('should be kept in the page URL', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Boulon' });
+
+    await roundHeadCheckboxOf(page).check();
+
+    await expect(page).toHaveURL(/roundHead=true/);
+  });
+
+  test('should leave the label valid and unticked once a nail replaces a round head screw', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+    await roundHeadCheckboxOf(page).check();
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Clou' });
+
+    await expect(page.locator('#error-message')).toBeEmpty();
+    await expect(page).toHaveURL(/roundHead=false/);
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+    await expect(roundHeadCheckboxOf(page)).not.toBeChecked();
+  });
+
+  test('should be ticked when the page is opened with a round head in its URL', async ({ page }) => {
+    await page.goto('/?width=60&height=20&hardwareType=bolt&roundHead=true');
+
+    await expect(roundHeadCheckboxOf(page)).toBeChecked();
+  });
+
+  test('should not come back ticked from a rejected URL once a screw is chosen', async ({ page }) => {
+    await page.goto('/?width=60&height=20&hardwareType=nail&roundHead=true');
+    await expect(page.locator('#error-message')).toHaveText(translate('fr', 'error.roundHead.notApplicable'));
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+
+    await expect(roundHeadCheckboxOf(page)).not.toBeChecked();
+  });
+
+  test('should keep its state when the language changes', async ({ page }) => {
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Vis' });
+    await roundHeadCheckboxOf(page).check();
+
+    await page.getByLabel('Langue').selectOption('en');
+
+    await expect(roundHeadCheckboxOf(page, 'Round head')).toBeChecked();
+  });
+});
+
 test.describe('drive type select', () => {
   test('should offer the sizes of the chosen drive type', async ({ page }) => {
     await page.getByLabel("Type d'empreinte").selectOption({ label: 'Torx' });
@@ -587,6 +682,10 @@ test.describe('drive type select', () => {
 });
 
 test.describe('download button', () => {
+  test('should say it downloads an SVG', async ({ page }) => {
+    await expect(downloadButtonOf(page)).toHaveText('Télécharger en SVG');
+  });
+
   test('should be enabled once the label is drawn', async ({ page }) => {
     await expect(downloadButtonOf(page)).toBeEnabled();
   });
@@ -622,25 +721,26 @@ test.describe('download button', () => {
   });
 });
 
-test.describe('copy URL button', () => {
-  function copyUrlButtonOf(page) {
-    return page.getByRole('button', { name: "Copier l'URL" });
+test.describe('copy for boxes.js button', () => {
+  function copyForBoxesButtonOf(page) {
+    return page.getByRole('button', { name: 'Copier pour boxes.js' });
   }
 
   test('should copy the URL that generates the drawn label', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await fillScrewLabel(page);
 
-    await copyUrlButtonOf(page).click();
+    await copyForBoxesButtonOf(page).click();
 
-    const imageUrl = await page.getByLabel("URL de l'image").inputValue();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(imageUrl);
+    const imageUrl = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+    expect(imageUrl.searchParams.get('mode')).toBe('image');
+    expect(imageUrl.searchParams.get('dimensions')).toBe('3,5x50');
   });
 
   test('should confirm the copy', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
 
-    await copyUrlButtonOf(page).click();
+    await copyForBoxesButtonOf(page).click();
 
     await expect(page.getByRole('button', { name: 'URL copiée !' })).toBeVisible();
   });
@@ -650,7 +750,7 @@ test.describe('copy URL button', () => {
 
     await page.getByLabel('Largeur (mm)').fill('abc');
 
-    await expect(copyUrlButtonOf(page)).toBeDisabled();
+    await expect(copyForBoxesButtonOf(page)).toBeDisabled();
   });
 
   test('should report the failure when the clipboard refuses the copy', async ({ page }) => {
@@ -659,7 +759,7 @@ test.describe('copy URL button', () => {
     });
     const pageErrorPromise = page.waitForEvent('pageerror');
 
-    await copyUrlButtonOf(page).click();
+    await copyForBoxesButtonOf(page).click();
 
     expect((await pageErrorPromise).message).toBe('clipboard refused');
     await expect(page.locator('#error-message')).toHaveText("Impossible de copier l'URL.");
@@ -671,7 +771,7 @@ test.describe('copy URL button', () => {
     });
     await page.clock.install({ time: 0 });
     await page.clock.pauseAt(1000);
-    await copyUrlButtonOf(page).click();
+    await copyForBoxesButtonOf(page).click();
     await page.clock.runFor(1500);
     await page.getByRole('button', { name: 'URL copiée !' }).click();
 
@@ -686,23 +786,77 @@ test.describe('copy URL button', () => {
     });
     await page.clock.install({ time: 0 });
     await page.clock.pauseAt(1000);
-    await copyUrlButtonOf(page).click();
+    await copyForBoxesButtonOf(page).click();
 
     await page.getByLabel('Largeur (mm)').fill('abc');
 
-    await expect(copyUrlButtonOf(page)).toBeVisible();
+    await expect(copyForBoxesButtonOf(page)).toBeVisible();
   });
 });
 
-test.describe('image URL field', () => {
-  function imageUrlOf(page) {
-    return page.getByLabel("URL de l'image");
+test.describe('copy URL button', () => {
+  function copyPageUrlButtonOf(page) {
+    return page.getByRole('button', { name: "Copier l'URL" });
   }
 
-  test('should give the URL that generates the drawn label', async ({ page }) => {
+  test('should copy the web URL that opens the form on the drawn label', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await fillScrewLabel(page);
 
-    const imageUrl = new URL(await imageUrlOf(page).inputValue());
+    await copyPageUrlButtonOf(page).click();
+
+    const pageUrl = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+    expect(pageUrl.origin).toBe(new URL(page.url()).origin);
+    expect(pageUrl.searchParams.has('mode')).toBe(false);
+    expect(Object.fromEntries(pageUrl.searchParams)).toMatchObject({
+      width: '60',
+      height: '20',
+      hardwareType: 'screw',
+      dimensions: '3,5x50',
+    });
+  });
+
+  test('should confirm only the copy of the page URL', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+
+    await copyPageUrlButtonOf(page).click();
+
+    await expect(page.getByRole('button', { name: 'URL copiée !' })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Copier pour boxes.js' })).toBeVisible();
+  });
+
+  test('should be disabled while a field is invalid', async ({ page }) => {
+    await fillScrewLabel(page);
+
+    await page.getByLabel('Largeur (mm)').fill('abc');
+
+    await expect(copyPageUrlButtonOf(page)).toBeDisabled();
+  });
+
+  test('should report the failure when the clipboard refuses the copy', async ({ page }) => {
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new Error('clipboard refused'));
+    });
+    const pageErrorPromise = page.waitForEvent('pageerror');
+
+    await copyPageUrlButtonOf(page).click();
+
+    expect((await pageErrorPromise).message).toBe('clipboard refused');
+    await expect(page.locator('#error-message')).toHaveText("Impossible de copier l'URL.");
+  });
+});
+
+test.describe('image URL', () => {
+  test('should not be shown in a field of the page', async ({ page }) => {
+    await fillScrewLabel(page);
+
+    await expect(page.getByLabel("URL de l'image")).toHaveCount(0);
+  });
+
+  test('should be the URL of the page in image mode, for the drawn label', async ({ page }) => {
+    await fillScrewLabel(page);
+
+    const imageUrl = new URL(await copiedImageUrlOf(page));
 
     expect(imageUrl.origin).toBe(new URL(page.url()).origin);
     expect(Object.fromEntries(imageUrl.searchParams)).toMatchObject({
@@ -714,14 +868,6 @@ test.describe('image URL field', () => {
       driveSize: 'PZ2',
       dimensions: '3,5x50',
     });
-  });
-
-  test('should be emptied while a field is invalid', async ({ page }) => {
-    await fillScrewLabel(page);
-
-    await page.getByLabel('Largeur (mm)').fill('abc');
-
-    await expect(imageUrlOf(page)).toHaveValue('');
   });
 });
 
@@ -746,7 +892,7 @@ test.describe('language select', () => {
     await expect(page.getByLabel('Width (mm)')).toBeVisible();
     await expect(page.getByLabel('Hardware type').locator('option', { hasText: 'Eye screw' })).toHaveCount(1);
     await expect(page.getByLabel('Outdoor')).toBeVisible();
-    await expect(downloadButtonOf(page)).toHaveText('Download');
+    await expect(downloadButtonOf(page)).toHaveText('Download as SVG');
   });
 
   test('should explain an invalid field in the chosen language', async ({ page }) => {
@@ -904,7 +1050,7 @@ test.describe('page URL', () => {
   test('should not change the image URL given to boxes.js', async ({ page }) => {
     await page.goto('/?width=80&height=25&hardwareType=nut');
 
-    const imageUrl = new URL(await page.getByLabel("URL de l'image").inputValue());
+    const imageUrl = new URL(await copiedImageUrlOf(page));
 
     expect(imageUrl.searchParams.get('mode')).toBe('image');
     expect(imageUrl.searchParams.get('width')).toBe('80');

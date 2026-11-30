@@ -15,6 +15,8 @@ import { loadEngravingFont } from './text/loadEngravingFont.js';
 import { languages, translate } from './i18n/translate.js';
 import { readStoredLanguage, storeLanguage } from './i18n/storedLanguage.js';
 
+const DEFAULT_HARDWARE_TYPE = 'screw';
+
 let language = readStoredLanguage(localStorage);
 
 function textFor(key, parameters) {
@@ -29,6 +31,8 @@ const hasFrameCheckbox = document.getElementById('has-frame');
 const hardwareTypeSelect = document.getElementById('hardware-type');
 const lostHeadField = document.getElementById('lost-head-field');
 const lostHeadCheckbox = document.getElementById('lost-head');
+const roundHeadField = document.getElementById('round-head-field');
+const roundHeadCheckbox = document.getElementById('round-head');
 const wrenchField = document.getElementById('wrench-field');
 const wrenchSelect = document.getElementById('wrench');
 const partialThreadField = document.getElementById('partial-thread-field');
@@ -42,8 +46,9 @@ const errorMessage = document.getElementById('error-message');
 const previewStatus = document.getElementById('preview-status');
 const preview = document.getElementById('preview');
 const downloadButton = document.getElementById('download');
-const copyUrlButton = document.getElementById('copy-url');
-const imageUrlInput = document.getElementById('image-url');
+const copyForBoxesButton = document.getElementById('copy-for-boxes');
+const copyPageUrlButton = document.getElementById('copy-page-url');
+const copyButtons = [copyForBoxesButton, copyPageUrlButton];
 
 function translateStaticTexts() {
   document.documentElement.lang = language;
@@ -58,17 +63,22 @@ function populateLanguages() {
 }
 
 function repopulateKeepingChoice(select, populate) {
-  const chosenIndex = Math.max(select.selectedIndex, 0);
+  const chosenValue = select.value;
   populate();
-  select.selectedIndex = chosenIndex;
+  select.value = chosenValue;
 }
 
 function toTranslatedOption(prefix) {
   return ({ key }) => new Option(textFor(`${prefix}.${key}`), key);
 }
 
+function alphabeticallyByName(first, second) {
+  return first.text.localeCompare(second.text, language);
+}
+
 function populateHardwareTypes() {
-  hardwareTypeSelect.replaceChildren(...hardwareTypes.map(toTranslatedOption('hardware')));
+  const options = hardwareTypes.map(toTranslatedOption('hardware'));
+  hardwareTypeSelect.replaceChildren(...options.sort(alphabeticallyByName));
 }
 
 function showLostHeadCheckboxOnlyForHardwareWithLostHead() {
@@ -80,6 +90,17 @@ function showLostHeadCheckboxOnlyForHardwareWithLostHead() {
 
 function readLostHeadIfShown() {
   return !lostHeadField.hidden && lostHeadCheckbox.checked;
+}
+
+function showRoundHeadCheckboxOnlyForHardwareWithRoundHead() {
+  roundHeadField.hidden = !findHardwareType(hardwareTypeSelect.value).hasRoundHead;
+  if (roundHeadField.hidden) {
+    roundHeadCheckbox.checked = false;
+  }
+}
+
+function readRoundHeadIfShown() {
+  return !roundHeadField.hidden && roundHeadCheckbox.checked;
 }
 
 function populateWrenchSizes() {
@@ -173,6 +194,7 @@ function readFormFields() {
     threadLength: readThreadLengthIfShown(),
     wrenchSize: readWrenchSizeIfShown(),
     lostHead: readLostHeadIfShown(),
+    roundHead: readRoundHeadIfShown(),
     dimensions: dimensionsInput.value,
     hasFrame: hasFrameCheckbox.checked,
     usages: readTickedUsages(),
@@ -190,31 +212,30 @@ function buildImageUrl(formFields) {
   return url.href;
 }
 
-function showImageUrl(formFields) {
-  imageUrlInput.value = buildImageUrl(formFields);
-}
-
-function hideImageUrl() {
-  imageUrlInput.value = '';
-}
-
-function showUsualCopyUrlText() {
+function resetCopyButtonTexts() {
   clearTimeout(copyConfirmationTimer);
-  copyUrlButton.textContent = textFor('ui.copyUrl');
+  for (const button of copyButtons) {
+    button.textContent = textFor(button.dataset.i18n);
+  }
+}
+
+function setCopyButtonsDisabled(isDisabled) {
+  for (const button of copyButtons) {
+    button.disabled = isDisabled;
+  }
 }
 
 function rememberPreviewedLabel(label) {
   previewedLabel = label;
   downloadButton.disabled = false;
-  copyUrlButton.disabled = false;
+  setCopyButtonsDisabled(false);
 }
 
 function forgetPreviewedLabel() {
   previewedLabel = null;
   downloadButton.disabled = true;
-  copyUrlButton.disabled = true;
-  showUsualCopyUrlText();
-  hideImageUrl();
+  setCopyButtonsDisabled(true);
+  resetCopyButtonTexts();
 }
 
 function updateText(element, text) {
@@ -232,9 +253,17 @@ function smallDetailsWarningFor(spec) {
   return hasDetailsTooSmallToEngrave(spec, engravingFont) ? textFor('notice.smallDetails') : '';
 }
 
+function drawnLabelOf(spec, formFields) {
+  return {
+    svg: renderLabel(spec, engravingFont),
+    fileName: buildFileName(spec, language),
+    imageUrl: buildImageUrl(formFields),
+    pageUrl: buildPageUrl(location.href, formFields),
+  };
+}
+
 function previewLabel(spec, formFields) {
-  rememberPreviewedLabel({ svg: renderLabel(spec, engravingFont), fileName: buildFileName(spec, language) });
-  showImageUrl(formFields);
+  rememberPreviewedLabel(drawnLabelOf(spec, formFields));
   preview.innerHTML = previewedLabel.svg;
   preview.classList.remove('is-outdated');
   showMessages({ status: smallDetailsWarningFor(spec) });
@@ -294,10 +323,10 @@ function downloadPreviewedLabel() {
 
 const COPY_CONFIRMATION_DURATION_MS = 2000;
 
-function showCopyConfirmation() {
-  clearTimeout(copyConfirmationTimer);
-  copyUrlButton.textContent = textFor('ui.urlCopied');
-  copyConfirmationTimer = setTimeout(showUsualCopyUrlText, COPY_CONFIRMATION_DURATION_MS);
+function showCopyConfirmationOn(button) {
+  resetCopyButtonTexts();
+  button.textContent = textFor('ui.urlCopied');
+  copyConfirmationTimer = setTimeout(resetCopyButtonTexts, COPY_CONFIRMATION_DURATION_MS);
 }
 
 function explainCopyFailure(error) {
@@ -305,13 +334,21 @@ function explainCopyFailure(error) {
   throw error;
 }
 
-async function copyImageUrl() {
+async function copyToClipboard(text, button) {
   try {
-    await navigator.clipboard.writeText(imageUrlInput.value);
+    await navigator.clipboard.writeText(text);
   } catch (error) {
     explainCopyFailure(error);
   }
-  showCopyConfirmation();
+  showCopyConfirmationOn(button);
+}
+
+function copyImageUrlForBoxes() {
+  return copyToClipboard(previewedLabel.imageUrl, copyForBoxesButton);
+}
+
+function copyPageUrl() {
+  return copyToClipboard(previewedLabel.pageUrl, copyPageUrlButton);
 }
 
 function fillFormWith(fields) {
@@ -324,6 +361,7 @@ function fillFormWith(fields) {
   showPartialThreadSwitchOnlyForHardwareWithThreadLength();
   showWrenchFieldOnlyForHardwareWithWrench();
   showLostHeadCheckboxOnlyForHardwareWithLostHead();
+  showRoundHeadCheckboxOnlyForHardwareWithRoundHead();
   driveTypeSelect.value = fields.driveType;
   populateDriveSizes();
   driveSizeSelect.value = fields.driveSize;
@@ -332,6 +370,7 @@ function fillFormWith(fields) {
   }
   wrenchSelect.value = fields.wrenchSize;
   lostHeadCheckbox.checked = fields.lostHead;
+  roundHeadCheckbox.checked = fields.roundHead;
   for (const checkbox of usageFields.querySelectorAll('input')) {
     checkbox.checked = fields.usages.includes(checkbox.value);
   }
@@ -405,18 +444,22 @@ function changeLanguage() {
 populateLanguages();
 translateStaticTexts();
 populateChoices();
+hardwareTypeSelect.value = DEFAULT_HARDWARE_TYPE;
 populateDriveSizes();
 showDriveFieldsOnlyForHardwareWithDrive();
 showPartialThreadSwitchOnlyForHardwareWithThreadLength();
 showWrenchFieldOnlyForHardwareWithWrench();
 showLostHeadCheckboxOnlyForHardwareWithLostHead();
+showRoundHeadCheckboxOnlyForHardwareWithRoundHead();
 showFontLoadingState();
 languageSelect.addEventListener('input', changeLanguage);
 hardwareTypeSelect.addEventListener('input', showDriveFieldsOnlyForHardwareWithDrive);
 hardwareTypeSelect.addEventListener('input', showPartialThreadSwitchOnlyForHardwareWithThreadLength);
 hardwareTypeSelect.addEventListener('input', showWrenchFieldOnlyForHardwareWithWrench);
 hardwareTypeSelect.addEventListener('input', showLostHeadCheckboxOnlyForHardwareWithLostHead);
+hardwareTypeSelect.addEventListener('input', showRoundHeadCheckboxOnlyForHardwareWithRoundHead);
 driveTypeSelect.addEventListener('input', populateDriveSizes);
 downloadButton.addEventListener('click', downloadPreviewedLabel);
-copyUrlButton.addEventListener('click', copyImageUrl);
+copyForBoxesButton.addEventListener('click', copyImageUrlForBoxes);
+copyPageUrlButton.addEventListener('click', copyPageUrl);
 loadEngravingFont().then(startPreviewingWith, explainFontLoadingFailure);

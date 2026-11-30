@@ -12,6 +12,7 @@ const fields = {
   threadLength: 'partial',
   wrenchSize: '',
   lostHead: true,
+  roundHead: true,
   dimensions: '3,5x50 & plus',
   hasFrame: true,
   usages: ['metal'],

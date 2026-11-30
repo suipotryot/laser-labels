@@ -200,6 +200,15 @@ describe('renderLabel', () => {
     assert.ok(heightOfNail({ ...nailSpec, lostHead: true }) < heightOfNail({ ...nailSpec, lostHead: false }));
   });
 
+  it('should draw a screw with a rounded outline when it has a round head', () => {
+    const curveCountOf = (spec) => {
+      const [silhouette] = pathsWithAttribute(parseSvg(renderLabel(spec, font)), 'data-hardware-outline');
+      return silhouette.getAttribute('d').split('Q').length - 1;
+    };
+
+    assert.ok(curveCountOf({ ...screwSpec, roundHead: true }) > curveCountOf({ ...screwSpec, roundHead: false }));
+  });
+
   it('should draw no strokes path for hardware without strokes', () => {
     const svg = parseSvg(renderLabel({ ...screwSpec, hardwareType: 'nut', drive: null }, font));
 

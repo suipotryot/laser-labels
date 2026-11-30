@@ -42,6 +42,7 @@ export function readLabelFieldsFromQuery(queryString) {
     threadLength: searchParams.get('threadLength') ?? USUAL_THREAD_LENGTH,
     wrenchSize: searchParams.get('wrenchSize') ?? NO_WRENCH,
     lostHead: readBoolean(searchParams, 'lostHead'),
+    roundHead: readBoolean(searchParams, 'roundHead'),
     dimensions: searchParams.get('dimensions') ?? '',
     hasFrame: readBoolean(searchParams, 'hasFrame'),
     usages: readUsages(searchParams),
