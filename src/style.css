@@ -115,7 +115,8 @@ button {
   cursor: pointer;
 }
 
-#copy-for-boxes {
+#copy-for-boxes,
+#copy-page-url {
   margin-left: 0.5rem;
 }
 

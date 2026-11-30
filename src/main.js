@@ -47,6 +47,8 @@ const previewStatus = document.getElementById('preview-status');
 const preview = document.getElementById('preview');
 const downloadButton = document.getElementById('download');
 const copyForBoxesButton = document.getElementById('copy-for-boxes');
+const copyPageUrlButton = document.getElementById('copy-page-url');
+const copyButtons = [copyForBoxesButton, copyPageUrlButton];
 
 function translateStaticTexts() {
   document.documentElement.lang = language;
@@ -210,22 +212,24 @@ function buildImageUrl(formFields) {
   return url.href;
 }
 
-function showUsualCopyForBoxesText() {
+function showUsualCopyTexts() {
   clearTimeout(copyConfirmationTimer);
-  copyForBoxesButton.textContent = textFor('ui.copyForBoxes');
+  for (const button of copyButtons) {
+    button.textContent = textFor(button.dataset.i18n);
+  }
 }
 
 function rememberPreviewedLabel(label) {
   previewedLabel = label;
   downloadButton.disabled = false;
-  copyForBoxesButton.disabled = false;
+  copyButtons.forEach((button) => { button.disabled = false; });
 }
 
 function forgetPreviewedLabel() {
   previewedLabel = null;
   downloadButton.disabled = true;
-  copyForBoxesButton.disabled = true;
-  showUsualCopyForBoxesText();
+  copyButtons.forEach((button) => { button.disabled = true; });
+  showUsualCopyTexts();
 }
 
 function updateText(element, text) {
@@ -244,7 +248,7 @@ function smallDetailsWarningFor(spec) {
 }
 
 function previewLabel(spec, formFields) {
-  rememberPreviewedLabel({ svg: renderLabel(spec, engravingFont), fileName: buildFileName(spec, language), imageUrl: buildImageUrl(formFields) });
+  rememberPreviewedLabel({ svg: renderLabel(spec, engravingFont), fileName: buildFileName(spec, language), imageUrl: buildImageUrl(formFields), pageUrl: buildPageUrl(location.href, formFields) });
   preview.innerHTML = previewedLabel.svg;
   preview.classList.remove('is-outdated');
   showMessages({ status: smallDetailsWarningFor(spec) });
@@ -304,10 +308,10 @@ function downloadPreviewedLabel() {
 
 const COPY_CONFIRMATION_DURATION_MS = 2000;
 
-function showCopyConfirmation() {
-  clearTimeout(copyConfirmationTimer);
-  copyForBoxesButton.textContent = textFor('ui.urlCopied');
-  copyConfirmationTimer = setTimeout(showUsualCopyForBoxesText, COPY_CONFIRMATION_DURATION_MS);
+function showCopyConfirmationOn(button) {
+  showUsualCopyTexts();
+  button.textContent = textFor('ui.urlCopied');
+  copyConfirmationTimer = setTimeout(showUsualCopyTexts, COPY_CONFIRMATION_DURATION_MS);
 }
 
 function explainCopyFailure(error) {
@@ -315,13 +319,21 @@ function explainCopyFailure(error) {
   throw error;
 }
 
-async function copyImageUrlForBoxes() {
+async function copyToClipboard(text, button) {
   try {
-    await navigator.clipboard.writeText(previewedLabel.imageUrl);
+    await navigator.clipboard.writeText(text);
   } catch (error) {
     explainCopyFailure(error);
   }
-  showCopyConfirmation();
+  showCopyConfirmationOn(button);
+}
+
+function copyImageUrlForBoxes() {
+  return copyToClipboard(previewedLabel.imageUrl, copyForBoxesButton);
+}
+
+function copyPageUrl() {
+  return copyToClipboard(previewedLabel.pageUrl, copyPageUrlButton);
 }
 
 function fillFormWith(fields) {
@@ -434,4 +446,5 @@ hardwareTypeSelect.addEventListener('input', showRoundHeadCheckboxOnlyForHardwar
 driveTypeSelect.addEventListener('input', populateDriveSizes);
 downloadButton.addEventListener('click', downloadPreviewedLabel);
 copyForBoxesButton.addEventListener('click', copyImageUrlForBoxes);
+copyPageUrlButton.addEventListener('click', copyPageUrl);
 loadEngravingFont().then(startPreviewingWith, explainFontLoadingFailure);

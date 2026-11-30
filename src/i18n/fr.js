@@ -17,6 +17,7 @@ export const fr = {
   'ui.wrench': 'Clé plate (mm)',
   'ui.download': 'Télécharger',
   'ui.copyForBoxes': 'Copier pour boxes.js',
+  'ui.copyPageUrl': "Copier l'URL",
   'ui.urlCopied': 'URL copiée !',
   'ui.language': 'Langue',
 

@@ -17,6 +17,7 @@ export const en = {
   'ui.wrench': 'Flat wrench (mm)',
   'ui.download': 'Download',
   'ui.copyForBoxes': 'Copy for boxes.js',
+  'ui.copyPageUrl': 'Copy URL',
   'ui.urlCopied': 'URL copied!',
   'ui.language': 'Language',
 

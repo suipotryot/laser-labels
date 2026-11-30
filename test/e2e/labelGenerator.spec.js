@@ -790,6 +790,58 @@ test.describe('copy for boxes.js button', () => {
   });
 });
 
+test.describe('copy URL button', () => {
+  function copyPageUrlButtonOf(page) {
+    return page.getByRole('button', { name: "Copier l'URL" });
+  }
+
+  test('should copy the web URL that opens the form on the drawn label', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await fillScrewLabel(page);
+
+    await copyPageUrlButtonOf(page).click();
+
+    const pageUrl = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+    expect(pageUrl.origin).toBe(new URL(page.url()).origin);
+    expect(pageUrl.searchParams.has('mode')).toBe(false);
+    expect(Object.fromEntries(pageUrl.searchParams)).toMatchObject({
+      width: '60',
+      height: '20',
+      hardwareType: 'screw',
+      dimensions: '3,5x50',
+    });
+  });
+
+  test('should confirm the copy without confirming the other copy button', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+
+    await copyPageUrlButtonOf(page).click();
+
+    await expect(page.getByRole('button', { name: 'URL copiée !' })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'Copier pour boxes.js' })).toBeVisible();
+  });
+
+  test('should be disabled while a field is invalid', async ({ page }) => {
+    await fillScrewLabel(page);
+
+    await page.getByLabel('Largeur (mm)').fill('abc');
+
+    await expect(copyPageUrlButtonOf(page)).toBeDisabled();
+  });
+
+  test('should report the failure when the clipboard refuses the copy', async ({ page }) => {
+    await page.evaluate(() => {
+      navigator.clipboard.writeText = () => Promise.reject(new Error('clipboard refused'));
+    });
+    const pageErrorPromise = page.waitForEvent('pageerror');
+
+    await copyPageUrlButtonOf(page).click();
+
+    expect((await pageErrorPromise).message).toBe('clipboard refused');
+    await expect(page.locator('#error-message')).toHaveText("Impossible de copier l'URL.");
+  });
+});
+
 test.describe('image URL', () => {
   test('should not be shown in a field of the page', async ({ page }) => {
     await fillScrewLabel(page);
