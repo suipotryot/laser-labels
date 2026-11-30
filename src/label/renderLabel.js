@@ -25,7 +25,8 @@ function frameCorners({ width, height }) {
 }
 
 function renderFrame(spec) {
-  return `<path data-frame="true" d="${toSvgPathData(polygonWithRoundedCorners(frameCorners(spec)))}"/>`;
+  const pathData = toSvgPathData(polygonWithRoundedCorners(frameCorners(spec)));
+  return `<path data-frame="frame" d="${pathData}"/>`;
 }
 
 function renderOptionalFrame(spec) {
