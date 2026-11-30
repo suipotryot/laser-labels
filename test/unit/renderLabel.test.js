@@ -93,23 +93,27 @@ describe('renderLabel', () => {
     assert.ok(Number(svg.getAttribute('stroke-width')) > 0);
   });
 
-  it('should draw a rounded frame along the label edges when asked', () => {
+  it('should draw a rounded frame as a path along the label edges when asked', () => {
     const svg = parseSvg(renderLabel({ ...screwSpec, hasFrame: true }, font));
-    const frame = svg.getElementsByTagName('rect')[0];
-
+    const frame = Array.from(svg.getElementsByTagName('path')).find((path) => path.hasAttribute('data-frame'));
     const strokeWidth = Number(svg.getAttribute('stroke-width'));
+    const numbers = frame.getAttribute('d').match(/-?\d+(\.\d+)?/g).map(Number);
+    const xs = numbers.filter((_, index) => index % 2 === 0);
+    const ys = numbers.filter((_, index) => index % 2 === 1);
 
-    assert.ok(Number(frame.getAttribute('rx')) > 0);
-    assert.equal(Number(frame.getAttribute('x')), strokeWidth / 2);
-    assert.equal(Number(frame.getAttribute('y')), strokeWidth / 2);
-    assert.equal(Number(frame.getAttribute('width')), screwSpec.width - strokeWidth);
-    assert.equal(Number(frame.getAttribute('height')), screwSpec.height - strokeWidth);
+    assert.equal(svg.getElementsByTagName('rect').length, 0);
+    assert.match(frame.getAttribute('d'), /Q/);
+    assert.equal(Math.min(...xs), strokeWidth / 2);
+    assert.equal(Math.max(...xs), screwSpec.width - strokeWidth / 2);
+    assert.equal(Math.min(...ys), strokeWidth / 2);
+    assert.equal(Math.max(...ys), screwSpec.height - strokeWidth / 2);
   });
 
   it('should not draw any frame when not asked', () => {
     const svg = parseSvg(renderLabel({ ...screwSpec, hasFrame: false }, font));
 
     assert.equal(svg.getElementsByTagName('rect').length, 0);
+    assert.equal(Array.from(svg.getElementsByTagName('path')).filter((path) => path.hasAttribute('data-frame')).length, 0);
   });
 
   it('should draw the drive icon just before the drive size', () => {
