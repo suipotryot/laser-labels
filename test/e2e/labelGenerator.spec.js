@@ -515,12 +515,23 @@ test.describe('lost head checkbox', () => {
 
     await expect(page.locator('#error-message')).toBeEmpty();
     await expect(page).toHaveURL(/lostHead=false/);
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Clou' });
+    await expect(lostHeadCheckboxOf(page)).not.toBeChecked();
   });
 
   test('should be ticked again when the page is opened from its URL', async ({ page }) => {
     await page.goto('/?width=60&height=20&hardwareType=nail&lostHead=true');
 
     await expect(lostHeadCheckboxOf(page)).toBeChecked();
+  });
+
+  test('should not come back ticked from a rejected URL once a nail is chosen', async ({ page }) => {
+    await page.goto('/?width=60&height=20&hardwareType=screw&lostHead=true');
+    await expect(page.locator('#error-message')).toHaveText(translate('fr', 'error.lostHead.notApplicable'));
+
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: 'Clou' });
+
+    await expect(lostHeadCheckboxOf(page)).not.toBeChecked();
   });
 
   test('should keep its state when the language changes', async ({ page }) => {

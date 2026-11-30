@@ -28,7 +28,8 @@ function hasLineDetailsTooSmallToEngrave(font, placedLine) {
 }
 
 function hasHardwareIconTooDetailedToEngrave(spec, font) {
-  return thinnestHardwareDetail(spec.hardwareType, { lostHead: spec.lostHead }) * placeHardwareIcon(spec, font).scale < MINIMUM_ENGRAVABLE_DETAIL_MILLIMETERS;
+  const { scale } = placeHardwareIcon(spec, font);
+  return thinnestHardwareDetail(spec.hardwareType, { lostHead: spec.lostHead }) * scale < MINIMUM_ENGRAVABLE_DETAIL_MILLIMETERS;
 }
 
 function isUsageIconTooDetailedToEngrave({ usage, scale }) {

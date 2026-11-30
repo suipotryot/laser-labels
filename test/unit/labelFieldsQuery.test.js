@@ -66,9 +66,7 @@ describe('readLabelFieldsFromQuery', () => {
       (error) => error instanceof LabelSpecError && error.field === 'driveType' && error.reason === 'missing',
     );
   });
-});
 
-describe('readLabelFieldsFromQuery lost head', () => {
   it('should refuse a lost head that is neither true nor false', () => {
     assert.throws(
       () => readLabelFieldsFromQuery('?width=60&height=20&hardwareType=nail&lostHead=maybe'),
