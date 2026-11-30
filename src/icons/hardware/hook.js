@@ -82,7 +82,7 @@ function hookBody() {
   ]);
 }
 
-function drawHook(threadLength = 'full') {
+function drawHook({ threadLength = 'full' } = {}) {
   const threadedShank = { ...HOOK, threadStart: threadStartFor(THREAD_START, threadLength) };
   return { outline: solid(hookBody()), strokes: diagonalThreadStrokes(threadedShank) };
 }

@@ -8,7 +8,7 @@ const HARDWARE_SEEN_FROM_THE_FRONT = ['nut', 'washer'];
 const HARDWARE_WITH_HOLES = ['nut', 'washer', 'eyeScrew', 'mollyAnchor'];
 
 function silhouetteOf(hardwareTypeKey, threadLength) {
-  const { outline, strokes } = drawHardwareIcon(hardwareTypeKey, threadLength);
+  const { outline, strokes } = drawHardwareIcon(hardwareTypeKey, { threadLength });
   const [body, ...holes] = contoursOf(outline);
   const points = onCurvePointsOf(body);
   return { body, holes, points, corners: cornersOf(body), extent: extentOf(points), strokes: contoursOf(strokes) };
@@ -636,7 +636,7 @@ describe('drawHardwareIcon', () => {
 
   it('should refuse to draw a thread length it does not know', () => {
     for (const key of ['screw', 'lagScrew', 'bolt', 'hook', 'squareHook']) {
-      assert.throws(() => drawHardwareIcon(key, 'half'), /Unknown thread length: half/, key);
+      assert.throws(() => drawHardwareIcon(key, { threadLength: 'half' }), /Unknown thread length: half/, key);
     }
   });
 
