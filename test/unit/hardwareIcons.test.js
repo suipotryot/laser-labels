@@ -285,6 +285,14 @@ describe('drawHardwareIcon', () => {
     assert.ok(hasFlatStart(lostHeadNail), 'the lost head is not flat on its left');
   });
 
+  it('should make the lost head three times as long as the usual head of a nail', () => {
+    const nail = silhouetteOf('nail');
+    const lostHeadNail = silhouetteOf('nail', { lostHead: true });
+
+    const lengthOfHead = (silhouette) => shankStartOf(silhouette.points) - silhouette.extent.left;
+    assert.ok(isAlmostEqual(lengthOfHead(lostHeadNail), 3 * lengthOfHead(nail)));
+  });
+
   it('should draw a line across the shank where the head of the nail ends', () => {
     const nail = silhouetteOf('nail');
 
