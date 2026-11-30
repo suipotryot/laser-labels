@@ -1,6 +1,6 @@
 export const hardwareTypes = [
   { key: 'screw', hasDrive: true, usualThreadLength: 'full' },
-  { key: 'nail', hasDrive: false },
+  { key: 'nail', hasDrive: false, hasLostHead: true },
   { key: 'bolt', hasDrive: false, usualThreadLength: 'full', hasWrench: true },
   { key: 'nut', hasDrive: false, hasWrench: true },
   { key: 'hook', hasDrive: false, usualThreadLength: 'full' },

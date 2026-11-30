@@ -28,7 +28,7 @@ function shankThreadStrokes(threadLength) {
   return straightThreadStrokes(BOLT, { from: threadStartFor(THREAD_START, threadLength), to: BOLT.end - BOLT.endChamfer });
 }
 
-function drawBolt(threadLength = 'full') {
+function drawBolt({ threadLength = 'full' } = {}) {
   const strokes = [...hexHeadStrokes(BOLT.head, BOLT.shankRadius), ...shankThreadStrokes(threadLength)];
   return { outline: mirroredOutline(boltEdge), strokes };
 }

@@ -27,6 +27,8 @@ const widthInput = document.getElementById('width');
 const heightInput = document.getElementById('height');
 const hasFrameCheckbox = document.getElementById('has-frame');
 const hardwareTypeSelect = document.getElementById('hardware-type');
+const lostHeadField = document.getElementById('lost-head-field');
+const lostHeadCheckbox = document.getElementById('lost-head');
 const wrenchField = document.getElementById('wrench-field');
 const wrenchSelect = document.getElementById('wrench');
 const partialThreadField = document.getElementById('partial-thread-field');
@@ -67,6 +69,17 @@ function toTranslatedOption(prefix) {
 
 function populateHardwareTypes() {
   hardwareTypeSelect.replaceChildren(...hardwareTypes.map(toTranslatedOption('hardware')));
+}
+
+function showLostHeadCheckboxOnlyForHardwareWithLostHead() {
+  lostHeadField.hidden = !findHardwareType(hardwareTypeSelect.value).hasLostHead;
+  if (lostHeadField.hidden) {
+    lostHeadCheckbox.checked = false;
+  }
+}
+
+function readLostHeadIfShown() {
+  return !lostHeadField.hidden && lostHeadCheckbox.checked;
 }
 
 function populateWrenchSizes() {
@@ -159,6 +172,7 @@ function readFormFields() {
     driveSize: driveSizeSelect.value,
     threadLength: readThreadLengthIfShown(),
     wrenchSize: readWrenchSizeIfShown(),
+    lostHead: readLostHeadIfShown(),
     dimensions: dimensionsInput.value,
     hasFrame: hasFrameCheckbox.checked,
     usages: readTickedUsages(),
@@ -309,6 +323,7 @@ function fillFormWith(fields) {
   showDriveFieldsOnlyForHardwareWithDrive();
   showPartialThreadSwitchOnlyForHardwareWithThreadLength();
   showWrenchFieldOnlyForHardwareWithWrench();
+  showLostHeadCheckboxOnlyForHardwareWithLostHead();
   driveTypeSelect.value = fields.driveType;
   populateDriveSizes();
   driveSizeSelect.value = fields.driveSize;
@@ -316,6 +331,7 @@ function fillFormWith(fields) {
     partialThreadSwitch.checked = fields.threadLength === PARTIAL_THREAD;
   }
   wrenchSelect.value = fields.wrenchSize;
+  lostHeadCheckbox.checked = fields.lostHead;
   for (const checkbox of usageFields.querySelectorAll('input')) {
     checkbox.checked = fields.usages.includes(checkbox.value);
   }
@@ -393,11 +409,13 @@ populateDriveSizes();
 showDriveFieldsOnlyForHardwareWithDrive();
 showPartialThreadSwitchOnlyForHardwareWithThreadLength();
 showWrenchFieldOnlyForHardwareWithWrench();
+showLostHeadCheckboxOnlyForHardwareWithLostHead();
 showFontLoadingState();
 languageSelect.addEventListener('input', changeLanguage);
 hardwareTypeSelect.addEventListener('input', showDriveFieldsOnlyForHardwareWithDrive);
 hardwareTypeSelect.addEventListener('input', showPartialThreadSwitchOnlyForHardwareWithThreadLength);
 hardwareTypeSelect.addEventListener('input', showWrenchFieldOnlyForHardwareWithWrench);
+hardwareTypeSelect.addEventListener('input', showLostHeadCheckboxOnlyForHardwareWithLostHead);
 driveTypeSelect.addEventListener('input', populateDriveSizes);
 downloadButton.addEventListener('click', downloadPreviewedLabel);
 copyUrlButton.addEventListener('click', copyImageUrl);

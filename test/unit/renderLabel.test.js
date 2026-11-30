@@ -189,6 +189,17 @@ describe('renderLabel', () => {
     assert.ok(threadPointCountOf('full') > threadPointCountOf('partial'));
   });
 
+  it('should draw a narrower nail when it has a lost head', () => {
+    const nailSpec = { ...screwSpec, hardwareType: 'nail', drive: null, usages: [] };
+    const heightOfNail = (spec) => {
+      const [silhouette] = pathsWithAttribute(parseSvg(renderLabel(spec, font)), 'data-hardware-outline');
+      const { top, bottom } = verticalSpanOf(silhouette);
+      return bottom - top;
+    };
+
+    assert.ok(heightOfNail({ ...nailSpec, lostHead: true }) < heightOfNail({ ...nailSpec, lostHead: false }));
+  });
+
   it('should draw no strokes path for hardware without strokes', () => {
     const svg = parseSvg(renderLabel({ ...screwSpec, hardwareType: 'nut', drive: null }, font));
 

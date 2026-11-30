@@ -42,7 +42,7 @@ function rodThreadStrokes(threadLength) {
   return straightThreadStrokes(ROD, { from: threadStartFor(THREAD_START, threadLength), to: LAST_THREAD });
 }
 
-function drawSquareHook(threadLength = 'full') {
+function drawSquareHook({ threadLength = 'full' } = {}) {
   return { outline: solid(polygonWithRoundedCorners(squareHookCorners())), strokes: rodThreadStrokes(threadLength) };
 }
 

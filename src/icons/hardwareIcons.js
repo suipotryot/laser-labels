@@ -27,12 +27,13 @@ function hardwareIconOf(hardwareTypeKey) {
   return HARDWARE_ICONS[hardwareTypeKey];
 }
 
-export function drawHardwareIcon(hardwareTypeKey, threadLength) {
-  return hardwareIconOf(hardwareTypeKey).draw(threadLength);
+export function drawHardwareIcon(hardwareTypeKey, options = {}) {
+  return hardwareIconOf(hardwareTypeKey).draw(options);
 }
 
-export function thinnestHardwareDetail(hardwareTypeKey) {
-  return hardwareIconOf(hardwareTypeKey).thinnestDetail;
+export function thinnestHardwareDetail(hardwareTypeKey, options = {}) {
+  const { thinnestDetail, thinnestDetailFor } = hardwareIconOf(hardwareTypeKey);
+  return thinnestDetailFor ? thinnestDetailFor(options) : thinnestDetail;
 }
 
 export function aspectRatioOfHardwareIcon(hardwareTypeKey) {
@@ -40,8 +41,8 @@ export function aspectRatioOfHardwareIcon(hardwareTypeKey) {
   return aspectRatioOf([outline, strokes]);
 }
 
-export function drawHardwareIconInBox(hardwareTypeKey, box, threadLength) {
-  const { outline, strokes } = drawHardwareIcon(hardwareTypeKey, threadLength);
+export function drawHardwareIconInBox(hardwareTypeKey, box, options) {
+  const { outline, strokes } = drawHardwareIcon(hardwareTypeKey, options);
   const { placedDrawings: [placedOutline, placedStrokes], scale } = placeTogetherInBox([outline, strokes], box);
   return { outline: placedOutline, strokes: placedStrokes, scale };
 }

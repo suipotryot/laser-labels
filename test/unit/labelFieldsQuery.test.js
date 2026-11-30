@@ -8,7 +8,7 @@ import { buildLabelFieldsQuery, readLabelFieldsFromQuery } from '../../src/label
 
 describe('readLabelFieldsFromQuery', () => {
   it('should read every form field from the query string', () => {
-    const queryString = '?width=60&height=20&hardwareType=screw&driveType=pozidriv&driveSize=PZ2&threadLength=full&wrenchSize=13&dimensions=3%2C5x50&hasFrame=true&usages=metal,outdoor';
+    const queryString = '?width=60&height=20&hardwareType=screw&driveType=pozidriv&driveSize=PZ2&threadLength=full&wrenchSize=13&lostHead=true&dimensions=3%2C5x50&hasFrame=true&usages=metal,outdoor';
 
     assert.deepEqual(readLabelFieldsFromQuery(queryString), {
       width: '60',
@@ -18,6 +18,7 @@ describe('readLabelFieldsFromQuery', () => {
       driveSize: 'PZ2',
       threadLength: 'full',
       wrenchSize: '13',
+      lostHead: true,
       dimensions: '3,5x50',
       hasFrame: true,
       usages: ['metal', 'outdoor'],
@@ -33,6 +34,7 @@ describe('readLabelFieldsFromQuery', () => {
       driveSize: '',
       threadLength: USUAL_THREAD_LENGTH,
       wrenchSize: NO_WRENCH,
+      lostHead: false,
       dimensions: '',
       hasFrame: false,
       usages: [],
@@ -64,6 +66,13 @@ describe('readLabelFieldsFromQuery', () => {
       (error) => error instanceof LabelSpecError && error.field === 'driveType' && error.reason === 'missing',
     );
   });
+
+  it('should refuse a lost head that is neither true nor false', () => {
+    assert.throws(
+      () => readLabelFieldsFromQuery('?width=60&height=20&hardwareType=nail&lostHead=maybe'),
+      (error) => error instanceof LabelSpecError && error.field === 'lostHead' && error.reason === 'invalid',
+    );
+  });
 });
 
 describe('buildLabelFieldsQuery', () => {
@@ -76,6 +85,7 @@ describe('buildLabelFieldsQuery', () => {
       driveSize: 'PZ2',
       threadLength: 'partial',
       wrenchSize: '17',
+      lostHead: true,
       dimensions: '3,5x50 & plus',
       hasFrame: true,
       usages: ['metal', 'outdoor'],
