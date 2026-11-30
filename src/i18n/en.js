@@ -16,7 +16,7 @@ export const en = {
   'ui.roundHead': 'Round head',
   'ui.wrench': 'Flat wrench (mm)',
   'ui.download': 'Download',
-  'ui.copyUrl': 'Copy URL',
+  'ui.copyForBoxes': 'Copy for boxes.js',
   'ui.urlCopied': 'URL copied!',
   'ui.language': 'Language',
 

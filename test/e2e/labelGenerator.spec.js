@@ -27,7 +27,7 @@ function previewSvgOf(page) {
 
 async function copiedImageUrlOf(page) {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.getByRole('button', { name: "Copier l'URL" }).click();
+  await page.getByRole('button', { name: 'Copier pour boxes.js' }).click();
   return page.evaluate(() => navigator.clipboard.readText());
 }
 
@@ -717,9 +717,9 @@ test.describe('download button', () => {
   });
 });
 
-test.describe('copy URL button', () => {
+test.describe('copy for boxes.js button', () => {
   function copyUrlButtonOf(page) {
-    return page.getByRole('button', { name: "Copier l'URL" });
+    return page.getByRole('button', { name: 'Copier pour boxes.js' });
   }
 
   test('should copy the URL that generates the drawn label', async ({ page, context }) => {

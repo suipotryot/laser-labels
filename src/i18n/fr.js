@@ -16,7 +16,7 @@ export const fr = {
   'ui.roundHead': 'Tête ronde',
   'ui.wrench': 'Clé plate (mm)',
   'ui.download': 'Télécharger',
-  'ui.copyUrl': "Copier l'URL",
+  'ui.copyForBoxes': 'Copier pour boxes.js',
   'ui.urlCopied': 'URL copiée !',
   'ui.language': 'Langue',
 

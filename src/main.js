@@ -46,7 +46,7 @@ const errorMessage = document.getElementById('error-message');
 const previewStatus = document.getElementById('preview-status');
 const preview = document.getElementById('preview');
 const downloadButton = document.getElementById('download');
-const copyUrlButton = document.getElementById('copy-url');
+const copyForBoxesButton = document.getElementById('copy-for-boxes');
 
 function translateStaticTexts() {
   document.documentElement.lang = language;
@@ -210,22 +210,22 @@ function buildImageUrl(formFields) {
   return url.href;
 }
 
-function showUsualCopyUrlText() {
+function showUsualCopyForBoxesText() {
   clearTimeout(copyConfirmationTimer);
-  copyUrlButton.textContent = textFor('ui.copyUrl');
+  copyForBoxesButton.textContent = textFor('ui.copyForBoxes');
 }
 
 function rememberPreviewedLabel(label) {
   previewedLabel = label;
   downloadButton.disabled = false;
-  copyUrlButton.disabled = false;
+  copyForBoxesButton.disabled = false;
 }
 
 function forgetPreviewedLabel() {
   previewedLabel = null;
   downloadButton.disabled = true;
-  copyUrlButton.disabled = true;
-  showUsualCopyUrlText();
+  copyForBoxesButton.disabled = true;
+  showUsualCopyForBoxesText();
 }
 
 function updateText(element, text) {
@@ -306,8 +306,8 @@ const COPY_CONFIRMATION_DURATION_MS = 2000;
 
 function showCopyConfirmation() {
   clearTimeout(copyConfirmationTimer);
-  copyUrlButton.textContent = textFor('ui.urlCopied');
-  copyConfirmationTimer = setTimeout(showUsualCopyUrlText, COPY_CONFIRMATION_DURATION_MS);
+  copyForBoxesButton.textContent = textFor('ui.urlCopied');
+  copyConfirmationTimer = setTimeout(showUsualCopyForBoxesText, COPY_CONFIRMATION_DURATION_MS);
 }
 
 function explainCopyFailure(error) {
@@ -315,7 +315,7 @@ function explainCopyFailure(error) {
   throw error;
 }
 
-async function copyImageUrl() {
+async function copyImageUrlForBoxes() {
   try {
     await navigator.clipboard.writeText(previewedLabel.imageUrl);
   } catch (error) {
@@ -433,5 +433,5 @@ hardwareTypeSelect.addEventListener('input', showLostHeadCheckboxOnlyForHardware
 hardwareTypeSelect.addEventListener('input', showRoundHeadCheckboxOnlyForHardwareWithRoundHead);
 driveTypeSelect.addEventListener('input', populateDriveSizes);
 downloadButton.addEventListener('click', downloadPreviewedLabel);
-copyUrlButton.addEventListener('click', copyImageUrl);
+copyForBoxesButton.addEventListener('click', copyImageUrlForBoxes);
 loadEngravingFont().then(startPreviewingWith, explainFontLoadingFailure);
