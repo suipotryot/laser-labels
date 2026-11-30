@@ -11,6 +11,7 @@ const fields = {
   driveSize: 'PZ2',
   threadLength: 'partial',
   wrenchSize: '',
+  lostHead: true,
   dimensions: '3,5x50 & plus',
   hasFrame: true,
   usages: ['metal'],

@@ -67,6 +67,8 @@ export const fr = {
   'error.threadLength.unknown': 'Longueur de filetage inconnue.',
   'error.wrenchSize.notApplicable': "Cette pièce n'a pas de clé plate.",
   'error.wrenchSize.unknown': 'Taille de clé plate inconnue.',
+  'error.lostHead.notApplicable': "Cette pièce n'est pas un clou : elle n'a pas de tête d'homme.",
+  'error.lostHead.invalid': "Dans l'adresse, la tête d'homme doit valoir true ou false.",
   'error.width.missing': "L'adresse ne donne pas la largeur.",
   'error.height.missing': "L'adresse ne donne pas la hauteur.",
   'error.hardwareType.missing': "L'adresse ne donne pas le type de quincaillerie.",

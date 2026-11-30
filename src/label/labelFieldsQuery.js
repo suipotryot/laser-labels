@@ -18,12 +18,12 @@ function readDriveType(searchParams) {
   return searchParams.get('driveType') ?? NO_DRIVE;
 }
 
-function readHasFrame(searchParams) {
-  const hasFrame = searchParams.get('hasFrame') ?? 'false';
-  if (hasFrame !== 'true' && hasFrame !== 'false') {
-    throw new LabelSpecError('hasFrame', 'invalid');
+function readBoolean(searchParams, field) {
+  const value = searchParams.get(field) ?? 'false';
+  if (value !== 'true' && value !== 'false') {
+    throw new LabelSpecError(field, 'invalid');
   }
-  return hasFrame === 'true';
+  return value === 'true';
 }
 
 function readUsages(searchParams) {
@@ -41,8 +41,9 @@ export function readLabelFieldsFromQuery(queryString) {
     driveSize: searchParams.get('driveSize') ?? '',
     threadLength: searchParams.get('threadLength') ?? USUAL_THREAD_LENGTH,
     wrenchSize: searchParams.get('wrenchSize') ?? NO_WRENCH,
+    lostHead: readBoolean(searchParams, 'lostHead'),
     dimensions: searchParams.get('dimensions') ?? '',
-    hasFrame: readHasFrame(searchParams),
+    hasFrame: readBoolean(searchParams, 'hasFrame'),
     usages: readUsages(searchParams),
   };
 }

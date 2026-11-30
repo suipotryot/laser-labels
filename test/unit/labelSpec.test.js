@@ -16,6 +16,7 @@ const validFields = {
   driveSize: 'PZ2',
   threadLength: USUAL_THREAD_LENGTH,
   wrenchSize: NO_WRENCH,
+  lostHead: false,
   dimensions: '3,5x50',
   hasFrame: false,
   usages: [],
@@ -188,6 +189,25 @@ describe('readLabelSpec', () => {
     assert.throws(
       () => readLabelSpec({ ...validFields, hardwareType: 'nut', driveType: NO_DRIVE, driveSize: '', wrenchSize: '99' }, font),
       { name: 'LabelSpecError', field: 'wrenchSize', reason: 'unknown' },
+    );
+  });
+
+  it('should read the lost head chosen for a nail', () => {
+    const spec = readLabelSpec({ ...validFields, hardwareType: 'nail', driveType: NO_DRIVE, driveSize: '', lostHead: true }, font);
+
+    assert.equal(spec.lostHead, true);
+  });
+
+  it('should have no lost head by default', () => {
+    const spec = readLabelSpec({ ...validFields, hardwareType: 'nail', driveType: NO_DRIVE, driveSize: '' }, font);
+
+    assert.equal(spec.lostHead, false);
+  });
+
+  it('should reject a lost head given for a hardware type that is not a nail', () => {
+    assert.throws(
+      () => readLabelSpec({ ...validFields, lostHead: true }, font),
+      { name: 'LabelSpecError', field: 'lostHead', reason: 'notApplicable' },
     );
   });
 
