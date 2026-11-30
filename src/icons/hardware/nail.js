@@ -3,6 +3,7 @@ import { BOTTOM, TOP, atSide, mirroredOutline, onAxis, repeatedPositions, vertic
 
 const NAIL = {
   headRadius: 0.5,
+  lostHeadRadius: 0.18,
   headDepth: 0.1,
   headRounding: 0.04,
   shankRadius: 0.1,
@@ -13,10 +14,10 @@ const NAIL = {
   end: 4.7,
 };
 
-function nailEdge(side) {
-  return [
-    { ...atSide(0, NAIL.headRadius, side), rounding: NAIL.headRounding },
-    { ...atSide(NAIL.headDepth, NAIL.headRadius, side), rounding: NAIL.headRounding },
+function nailEdgeWithHeadOf(headRadius) {
+  return (side) => [
+    { ...atSide(0, headRadius, side), rounding: NAIL.headRounding },
+    { ...atSide(NAIL.headDepth, headRadius, side), rounding: NAIL.headRounding },
     atSide(NAIL.headDepth, NAIL.shankRadius, side),
     atSide(NAIL.shankEnd, NAIL.shankRadius, side),
   ];
@@ -38,11 +39,17 @@ function tipBevel() {
   ];
 }
 
-function drawNail() {
+function drawNail({ lostHead = false } = {}) {
+  const headRadius = lostHead ? NAIL.lostHeadRadius : NAIL.headRadius;
   return {
-    outline: mirroredOutline(nailEdge, onAxis(NAIL.end)),
+    outline: mirroredOutline(nailEdgeWithHeadOf(headRadius), onAxis(NAIL.end)),
     strokes: [...verticalStroke(NAIL.headDepth, NAIL.shankRadius), ...gripNotches(), ...tipBevel()],
   };
 }
 
-export const nail = { draw: drawNail, thinnestDetail: NAIL.headDepth };
+function thinnestDetailOfNail({ lostHead = false } = {}) {
+  const lostHeadStep = NAIL.lostHeadRadius - NAIL.shankRadius;
+  return lostHead ? Math.min(NAIL.headDepth, lostHeadStep) : NAIL.headDepth;
+}
+
+export const nail = { draw: drawNail, thinnestDetailFor: thinnestDetailOfNail };

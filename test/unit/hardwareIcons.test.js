@@ -7,8 +7,8 @@ import { contoursOf, cornersOf, extentOf, isAlmostEqual, onCurvePointsOf, windin
 const HARDWARE_SEEN_FROM_THE_FRONT = ['nut', 'washer'];
 const HARDWARE_WITH_HOLES = ['nut', 'washer', 'eyeScrew', 'mollyAnchor'];
 
-function silhouetteOf(hardwareTypeKey, threadLength) {
-  const { outline, strokes } = drawHardwareIcon(hardwareTypeKey, { threadLength });
+function silhouetteOf(hardwareTypeKey, options) {
+  const { outline, strokes } = drawHardwareIcon(hardwareTypeKey, options);
   const [body, ...holes] = contoursOf(outline);
   const points = onCurvePointsOf(body);
   return { body, holes, points, corners: cornersOf(body), extent: extentOf(points), strokes: contoursOf(strokes) };
@@ -274,6 +274,15 @@ describe('drawHardwareIcon', () => {
 
     assert.ok(extentOf(tallestPointsOf(nail)).right < fractionAlong(nail.extent, 1 / 10), 'the head is not thin');
     assert.ok(hasPointedTipOnAxis(nail), 'the tip is not pointed on the axis');
+  });
+
+  it('should draw a lost head nail with a head barely wider than its shank', () => {
+    const nail = silhouetteOf('nail');
+    const lostHeadNail = silhouetteOf('nail', { lostHead: true });
+
+    assert.ok(heightOf(lostHeadNail.extent) < 0.5 * heightOf(nail.extent), 'the lost head is as wide as the usual head');
+    assert.ok(heightOf(lostHeadNail.extent) > 2 * shankRadiusOf(lostHeadNail.points), 'the lost head does not stick out of the shank');
+    assert.ok(hasFlatStart(lostHeadNail), 'the lost head is not flat on its left');
   });
 
   it('should draw a line across the shank where the head of the nail ends', () => {
@@ -620,14 +629,14 @@ describe('drawHardwareIcon', () => {
       .filter((stroke) => isThread(stroke) && stroke[0].x > tallestSpanOf(silhouette).end).flat());
 
     for (const [key, isThread] of [['screw', isDiagonal], ['lagScrew', isDiagonal], ['bolt', isVertical], ['hook', isDiagonal], ['squareHook', isVertical]]) {
-      const fullLength = lengthOf(shankThreadsOf(silhouetteOf(key, 'full'), isThread));
-      const partialLength = lengthOf(shankThreadsOf(silhouetteOf(key, 'partial'), isThread));
+      const fullLength = lengthOf(shankThreadsOf(silhouetteOf(key, { threadLength: 'full' }), isThread));
+      const partialLength = lengthOf(shankThreadsOf(silhouetteOf(key, { threadLength: 'partial' }), isThread));
       assert.ok(Math.abs(partialLength / fullLength - 1 / 2) < 0.06, `${key}: the partial thread is not half of the full thread`);
     }
   });
 
   it('should keep the first thread of a fully threaded screw away from the end of its head by at least the thinnest detail', () => {
-    const screw = silhouetteOf('screw', 'full');
+    const screw = silhouetteOf('screw', { threadLength: 'full' });
 
     const headEnd = verticalLineAt(screw.strokes, extentOf(screw.strokes.filter(isVertical).flat()).left)[0].x;
     const firstThread = Math.min(...screw.strokes.filter(isDiagonal).map((thread) => thread[0].x));
@@ -642,8 +651,8 @@ describe('drawHardwareIcon', () => {
 
   it('should draw the threads of a screw and a lag screw along their whole shank when fully threaded, and only near their tip when partially threaded', () => {
     for (const key of ['screw', 'lagScrew']) {
-      const fullyThreaded = silhouetteOf(key, 'full');
-      const partiallyThreaded = silhouetteOf(key, 'partial');
+      const fullyThreaded = silhouetteOf(key, { threadLength: 'full' });
+      const partiallyThreaded = silhouetteOf(key, { threadLength: 'partial' });
 
       const fullSpan = extentOf(fullyThreaded.strokes.filter(isDiagonal).flat());
       const partialSpan = extentOf(partiallyThreaded.strokes.filter(isDiagonal).flat());
@@ -654,8 +663,8 @@ describe('drawHardwareIcon', () => {
   });
 
   it('should draw the threads of a bolt along its whole shank when fully threaded, and only near its end when partially threaded', () => {
-    const fullyThreaded = silhouetteOf('bolt', 'full');
-    const partiallyThreaded = silhouetteOf('bolt', 'partial');
+    const fullyThreaded = silhouetteOf('bolt', { threadLength: 'full' });
+    const partiallyThreaded = silhouetteOf('bolt', { threadLength: 'partial' });
 
     const isOnShank = (stroke) => stroke[0].x > fractionAlong(fullyThreaded.extent, 1 / 6);
     const fullSpan = extentOf(fullyThreaded.strokes.filter((stroke) => isVertical(stroke) && isOnShank(stroke)).flat());
@@ -865,6 +874,14 @@ describe('thinnestHardwareDetail', () => {
     const nail = silhouetteOf('nail');
 
     assert.ok(isAlmostEqual(thinnestHardwareDetail('nail'), shankStartOf(nail.points) - nail.extent.left));
+  });
+
+  it('should give the step between the shank and the head of a lost head nail, thinner than the head itself', () => {
+    const lostHeadNail = silhouetteOf('nail', { lostHead: true });
+
+    const headStep = halfHeightOf(lostHeadNail.extent) - shankRadiusOf(lostHeadNail.points);
+    const headThickness = shankStartOf(lostHeadNail.points) - lostHeadNail.extent.left;
+    assert.ok(isAlmostEqual(thinnestHardwareDetail('nail', { lostHead: true }), Math.min(headThickness, headStep)));
   });
 
   it('should give the width of the chamfer of the head of a bolt', () => {

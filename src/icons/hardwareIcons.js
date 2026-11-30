@@ -31,8 +31,9 @@ export function drawHardwareIcon(hardwareTypeKey, options = {}) {
   return hardwareIconOf(hardwareTypeKey).draw(options);
 }
 
-export function thinnestHardwareDetail(hardwareTypeKey) {
-  return hardwareIconOf(hardwareTypeKey).thinnestDetail;
+export function thinnestHardwareDetail(hardwareTypeKey, options = {}) {
+  const { thinnestDetail, thinnestDetailFor } = hardwareIconOf(hardwareTypeKey);
+  return thinnestDetailFor ? thinnestDetailFor(options) : thinnestDetail;
 }
 
 export function aspectRatioOfHardwareIcon(hardwareTypeKey) {
