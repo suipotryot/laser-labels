@@ -35,13 +35,17 @@ function iconCircleAt(zone, top, fontSize) {
   return { x: zone.x + zone.width / 2, y: top + radius, radius };
 }
 
-export function fitDriveColumn(font, driveLine, zone) {
-  const fontSize = columnFontSize(font, driveLine, zone);
+export function fitIconColumn(font, text, zone) {
+  const fontSize = columnFontSize(font, { text }, zone);
   const columnHeight = fontSize * columnHeightPerFontSize(font);
   const top = zone.y + (zone.height - columnHeight) / 2;
-  const iconCircle = iconCircleAt(zone, top, fontSize);
   const textTop = top + fontSize * ICON_AND_GAP_PER_FONT_SIZE;
   const textZone = { x: zone.x, y: textTop, width: zone.width, height: fontSize * fontBoxHeightPerFontSize(font) };
-  const [placedText] = fitTextLines(font, [{ text: driveLine.text }], textZone, { centered: true });
-  return { ...placedText, leadingIcon: driveLine.leadingIcon, leadingIconCircle: iconCircle };
+  const [textLine] = fitTextLines(font, [{ text }], textZone, { centered: true });
+  return { iconCircle: iconCircleAt(zone, top, fontSize), textLine };
+}
+
+export function fitDriveColumn(font, driveLine, zone) {
+  const { iconCircle, textLine } = fitIconColumn(font, driveLine.text, zone);
+  return { ...textLine, leadingIcon: driveLine.leadingIcon, leadingIconCircle: iconCircle };
 }

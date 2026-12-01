@@ -1,4 +1,4 @@
-import { DRIVE_COLUMN } from './layout.js';
+import { COLUMNS } from './layout.js';
 
 const DIMENSIONS_SCALE = 1.5;
 
@@ -15,5 +15,9 @@ export function listLabelLines(spec) {
 }
 
 export function listTextZoneLines(spec, orientation) {
-  return orientation === DRIVE_COLUMN ? [dimensionsLine(spec)] : listLabelLines(spec);
+  return orientation === COLUMNS ? [dimensionsLine(spec)].filter(Boolean) : listLabelLines(spec);
+}
+
+export function listColumnTexts(spec) {
+  return [spec.drive?.size, spec.wrenchSize].filter(Boolean);
 }
