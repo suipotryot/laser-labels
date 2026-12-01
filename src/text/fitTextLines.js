@@ -32,7 +32,7 @@ function leadingIconAdvancePerFontSize(line) {
   return hasLeadingIcon(line) ? LEADING_ICON_DIAMETER_PER_FONT_SIZE + LEADING_ICON_GAP_PER_FONT_SIZE : 0;
 }
 
-function lineWidthPerFontSize(font, line) {
+export function lineWidthPerFontSize(font, line) {
   return leadingIconAdvancePerFontSize(line) + inkSpanPerFontSize(font, line.text).width;
 }
 

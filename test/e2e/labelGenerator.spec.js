@@ -126,16 +126,16 @@ test.describe('preview', () => {
     expect(downloadedSvg).toContain('fill="#0000ff"');
   });
 
-  test('should draw the icon of the chosen drive just before its size', async ({ page }) => {
+  test('should draw the icon of the chosen drive just above its size', async ({ page }) => {
     await fillScrewLabel(page);
     await page.getByLabel("Type d'empreinte").selectOption({ label: 'Torx inviolable' });
     await page.getByLabel("Taille d'empreinte").selectOption('T20H');
 
     const driveIcon = page.locator('#preview svg path[data-drive-icon]');
     await expect(driveIcon).toHaveAttribute('data-drive-icon', 'torxTamperResistant');
-    const iconRight = await driveIcon.evaluate((path) => path.getBBox().x + path.getBBox().width);
+    const iconBottom = await driveIcon.evaluate((path) => path.getBBox().y + path.getBBox().height);
     const [, driveSizeBox] = await textBoxesOf(page);
-    expect(iconRight).toBeLessThan(driveSizeBox.left);
+    expect(iconBottom).toBeLessThan(driveSizeBox.top);
   });
 
   test('should explain an invalid width while keeping the last valid label greyed out', async ({ page }) => {

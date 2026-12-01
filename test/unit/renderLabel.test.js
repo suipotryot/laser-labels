@@ -144,8 +144,8 @@ describe('renderLabel', () => {
     assert.equal(pathsWithAttribute(svg, 'data-frame').length, 0);
   });
 
-  it('should draw the drive icon just before the drive size', () => {
-    const svg = parseSvg(renderLabel(screwSpec, font));
+  it('should draw the drive icon just before the drive size when the drive stands on its own line', () => {
+    const svg = parseSvg(renderLabel({ ...screwSpec, width: 20, height: 60 }, font));
 
     const [driveIcon] = driveIconPathsOf(svg);
     assert.equal(driveIcon.getAttribute('data-drive-icon'), 'pozidriv');
@@ -295,7 +295,7 @@ describe('renderLabel', () => {
   });
 
   it('should draw the usages taller than a quarter of the icon zone when the silhouette leaves room under it', () => {
-    const wideSpec = { ...screwSpec, width: 45, height: 10, dimensions: '6x40', drive: { type: 'torx', size: 'T8H' }, hasFrame: true, usages: ['metal', 'outdoor', 'masonry'] };
+    const wideSpec = { ...screwSpec, width: 45, height: 10, dimensions: '6x40', drive: null, hasFrame: true, usages: ['metal', 'outdoor', 'masonry'] };
     const { iconZone } = chooseLayout(wideSpec, font);
     const svg = parseSvg(renderLabel(wideSpec, font));
 

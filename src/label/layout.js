@@ -1,6 +1,8 @@
 const MARGIN_RATIO = 0.08;
 const ICON_SHARE = 0.4;
 
+export const DRIVE_COLUMN = 'driveColumn';
+
 function marginFor({ width, height }) {
   return Math.min(width, height) * MARGIN_RATIO;
 }
@@ -31,6 +33,28 @@ const SPLITS = {
 };
 
 export const ORIENTATIONS = Object.keys(SPLITS);
+
+function iconWidthBesideText(inner, iconAspectRatio, widthLeftByText) {
+  const widestUsefulWidth = inner.height * iconAspectRatio;
+  const usualWidth = Math.min(inner.width * ICON_SHARE, widestUsefulWidth);
+  return Math.min(widestUsefulWidth, Math.max(usualWidth, widthLeftByText));
+}
+
+export function computeDriveColumnLayout(size, iconAspectRatio, measureWidthsForHeight) {
+  const margin = marginFor(size);
+  const inner = innerZone(size, margin);
+  const { dimensionsWidth, driveWidth } = measureWidthsForHeight(inner.height);
+  const widthForIconAndText = inner.width - driveWidth - 2 * margin;
+  const iconWidth = iconWidthBesideText(inner, iconAspectRatio, widthForIconAndText - dimensionsWidth);
+  const textWidth = widthForIconAndText - iconWidth;
+  const textLeft = inner.x + iconWidth + margin;
+  return {
+    orientation: DRIVE_COLUMN,
+    iconZone: { ...inner, width: iconWidth },
+    textZone: { ...inner, x: textLeft, width: textWidth },
+    driveZone: { ...inner, x: textLeft + textWidth + margin, width: driveWidth },
+  };
+}
 
 export function computeLayout(size, orientation, iconAspectRatio) {
   const margin = marginFor(size);

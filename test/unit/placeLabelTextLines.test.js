@@ -18,9 +18,22 @@ const screwSpec = {
 
 describe('placeLabelTextLines', () => {
   it('should write the dimensions one and a half times bigger than the drive size', () => {
-    const [dimensionsLine, driveLine] = placeLabelTextLines(screwSpec, font);
+    const [dimensionsLine, driveLine] = placeLabelTextLines({ ...screwSpec, width: 20, height: 60 }, font);
 
     assert.ok(Math.abs(dimensionsLine.fontSize - 1.5 * driveLine.fontSize) < 1e-9);
+  });
+
+  it('should put the drive on the right of the dimensions, its icon above its text, when the layout has a drive column', () => {
+    const wideLowSpec = { ...screwSpec, width: 45, height: 10, dimensions: '6x40', drive: { type: 'torx', size: 'T8H' } };
+
+    const [dimensionsLine, driveLine] = placeLabelTextLines(wideLowSpec, font);
+
+    const { x2: dimensionsRight } = font.getPath(dimensionsLine.text, dimensionsLine.x, dimensionsLine.baseline, dimensionsLine.fontSize).getBoundingBox();
+    const { x, y, radius } = driveLine.leadingIconCircle;
+    assert.equal(chooseLayout(wideLowSpec, font).orientation, 'driveColumn');
+    assert.ok(x - radius > dimensionsRight, 'the drive icon is not on the right of the dimensions');
+    assert.ok(y < driveLine.baseline - driveLine.fontSize * 0.7, 'the drive icon is not above the drive text');
+    assert.ok(dimensionsLine.fontSize > 2 * driveLine.fontSize, 'the dimensions are not much bigger than the drive text');
   });
 
   it('should center the text of a label whose text stands above the drawing', () => {

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeLayout } from '../../src/label/layout.js';
+import { computeDriveColumnLayout, computeLayout } from '../../src/label/layout.js';
 
 const LYING_SCREW_ASPECT_RATIO = 4;
 
@@ -42,5 +42,46 @@ describe('computeLayout', () => {
     const { iconZone, textZone } = computeLayout({ width: 200, height: 20 }, 'sideBySide', 50);
 
     assert.ok(textZone.width > iconZone.width);
+  });
+});
+
+describe('computeDriveColumnLayout', () => {
+  const size = { width: 45, height: 10 };
+  const wantedWidths = { dimensionsWidth: 14, driveWidth: 5 };
+  const measureWidths = () => wantedWidths;
+
+  it('should place the icon zone, the text zone and the drive zone from left to right, as tall as each other', () => {
+    const { iconZone, textZone, driveZone } = computeDriveColumnLayout(size, LYING_SCREW_ASPECT_RATIO, measureWidths);
+
+    assert.ok(iconZone.x + iconZone.width < textZone.x);
+    assert.ok(textZone.x + textZone.width < driveZone.x);
+    assert.equal(iconZone.height, textZone.height);
+    assert.equal(textZone.height, driveZone.height);
+    assert.equal(iconZone.y, driveZone.y);
+  });
+
+  it('should give the text the width it wants and the icon zone the rest when there is room', () => {
+    const { iconZone: usualIconZone } = computeLayout(size, 'sideBySide', LYING_SCREW_ASPECT_RATIO);
+
+    const { iconZone, textZone } = computeDriveColumnLayout(size, LYING_SCREW_ASPECT_RATIO, measureWidths);
+
+    assert.ok(isAlmostEqual(textZone.width, wantedWidths.dimensionsWidth));
+    assert.ok(iconZone.width > usualIconZone.width, 'the icon zone did not take the room left');
+  });
+
+  it('should keep the icon zone at its usual share of a narrow label, shrinking the text instead', () => {
+    const { iconZone: usualIconZone } = computeLayout(size, 'sideBySide', LYING_SCREW_ASPECT_RATIO);
+
+    const { iconZone, textZone } = computeDriveColumnLayout(size, LYING_SCREW_ASPECT_RATIO, () => ({ dimensionsWidth: 40, driveWidth: 5 }));
+
+    assert.ok(isAlmostEqual(iconZone.width, usualIconZone.width));
+    assert.ok(textZone.width < 40);
+  });
+
+  it('should never give the drawing more width than it can use at the height of the label', () => {
+    const { iconZone, textZone } = computeDriveColumnLayout(size, LYING_SCREW_ASPECT_RATIO, () => ({ dimensionsWidth: 1, driveWidth: 5 }));
+
+    assert.ok(isAlmostEqual(iconZone.width, iconZone.height * LYING_SCREW_ASPECT_RATIO));
+    assert.ok(textZone.width > 1, 'the room left by the drawing went nowhere');
   });
 });
