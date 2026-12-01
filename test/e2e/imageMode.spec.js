@@ -26,6 +26,15 @@ test.describe('image mode', () => {
     expect(answer.svg).toMatch(/^<svg /);
   });
 
+  test('should send an svg whose paths are red lines and blue fills, each carrying its own color', async ({ page }) => {
+    const answer = await askImageInHiddenFrame(page, 'width=60&height=20&hardwareType=screw&driveType=pozidriv&driveSize=PZ2&dimensions=3,5x50&hasFrame=true&usages=metal,outdoor');
+
+    expect(answer.svg).not.toMatch(/^<svg [^>]*(fill|stroke)=/);
+    expect(answer.svg).toContain('data-frame="frame" fill="none" stroke="#ff0000"');
+    expect(answer.svg).toContain('aria-label="3,5x50" fill="#0000ff"');
+    expect(answer.svg).toContain('data-usage-fill="outdoor" fill="#0000ff"');
+  });
+
   test('should send the refusal reason when the label is invalid', async ({ page }) => {
     const answer = await askImageInHiddenFrame(page, 'width=2&height=20&hardwareType=washer');
 

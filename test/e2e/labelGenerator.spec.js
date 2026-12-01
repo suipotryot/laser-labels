@@ -332,14 +332,14 @@ test.describe('hardware type select', () => {
 
 test.describe('usage checkboxes', () => {
   test('should draw no usage icon until a usage is ticked', async ({ page }) => {
-    await expect(page.locator('#preview svg path[data-usage-icon]')).toHaveCount(0);
+    await expect(page.locator('#preview svg g[data-usage-icon]')).toHaveCount(0);
   });
 
   test('should draw the icon of every usage of the catalog once ticked', async ({ page }) => {
     for (const { key } of usageTypes) {
       await page.getByLabel(translate('fr', `usage.${key}`)).check();
 
-      await expect(page.locator(`#preview svg path[data-usage-icon="${key}"]`)).toHaveCount(1);
+      await expect(page.locator(`#preview svg g[data-usage-icon="${key}"]`)).toHaveCount(1);
     }
   });
 
@@ -348,7 +348,7 @@ test.describe('usage checkboxes', () => {
 
     await page.getByLabel('Extérieur').uncheck();
 
-    await expect(page.locator('#preview svg path[data-usage-icon]')).toHaveCount(0);
+    await expect(page.locator('#preview svg g[data-usage-icon]')).toHaveCount(0);
   });
 });
 

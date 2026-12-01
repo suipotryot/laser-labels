@@ -54,6 +54,14 @@ function pathsWithAttribute(svg, attribute) {
   return Array.from(svg.getElementsByTagName('path')).filter((path) => path.hasAttribute(attribute));
 }
 
+function usageGroupsOf(svg) {
+  return Array.from(svg.getElementsByTagName('g')).filter((group) => group.hasAttribute('data-usage-icon'));
+}
+
+function pathsInside(element) {
+  return Array.from(element.getElementsByTagName('path'));
+}
+
 function textPathOf(svg, text) {
   return textPathsOf(svg).find((path) => path.getAttribute('aria-label') === text);
 }
@@ -85,18 +93,30 @@ describe('renderLabel', () => {
     assert.equal(svg.getAttribute('viewBox'), '0 0 60 20');
   });
 
-  it('should draw everything as an unfilled black stroke', () => {
-    const svg = parseSvg(renderLabel(screwSpec, font));
+  it('should leave the colors to each path, so that they survive being embedded without the root element', () => {
+    const svg = parseSvg(renderLabel({ ...screwSpec, hasFrame: true, wrenchSize: '13', usages: ['metal', 'outdoor', 'masonry'] }, font));
 
-    assert.equal(svg.getAttribute('fill'), 'none');
-    assert.equal(svg.getAttribute('stroke'), '#000');
-    assert.ok(Number(svg.getAttribute('stroke-width')) > 0);
+    for (const attribute of ['fill', 'stroke', 'stroke-width']) {
+      assert.equal(svg.hasAttribute(attribute), false, `the root element carries ${attribute}`);
+    }
+    for (const path of pathsInside(svg)) {
+      assert.ok(['#ff0000', '#0000ff'].includes(path.getAttribute('stroke') === 'none' ? path.getAttribute('fill') : path.getAttribute('stroke')), 'a path is neither a red line nor a blue fill');
+    }
+  });
+
+  it('should engrave the frame as an unfilled red line', () => {
+    const svg = parseSvg(renderLabel({ ...screwSpec, hasFrame: true }, font));
+    const [frame] = pathsWithAttribute(svg, 'data-frame');
+
+    assert.equal(frame.getAttribute('fill'), 'none');
+    assert.equal(frame.getAttribute('stroke'), '#ff0000');
+    assert.ok(Number(frame.getAttribute('stroke-width')) > 0);
   });
 
   it('should draw a frame along the label edges when asked', () => {
     const svg = parseSvg(renderLabel({ ...screwSpec, hasFrame: true }, font));
     const [frame] = pathsWithAttribute(svg, 'data-frame');
-    const halfStroke = Number(svg.getAttribute('stroke-width')) / 2;
+    const halfStroke = Number(frame.getAttribute('stroke-width')) / 2;
 
     assert.deepEqual(horizontalSpanOf(frame), { left: halfStroke, right: screwSpec.width - halfStroke });
     assert.deepEqual(verticalSpanOf(frame), { top: halfStroke, bottom: screwSpec.height - halfStroke });
@@ -105,7 +125,7 @@ describe('renderLabel', () => {
   it('should round the corners of the frame by a tenth of the smaller side', () => {
     const svg = parseSvg(renderLabel({ ...screwSpec, hasFrame: true }, font));
     const [frame] = pathsWithAttribute(svg, 'data-frame');
-    const halfStroke = Number(svg.getAttribute('stroke-width')) / 2;
+    const halfStroke = Number(frame.getAttribute('stroke-width')) / 2;
     const rounding = Math.min(screwSpec.width, screwSpec.height) / 10;
 
     assert.ok(onCurvePointsOf(frame).some(({ x, y }) => x === roundToMicrometer(halfStroke + rounding) && y === halfStroke));
@@ -157,6 +177,46 @@ describe('renderLabel', () => {
     assert.equal(strokes.getAttribute('data-hardware-strokes'), 'screw');
     for (const point of [silhouette, strokes].flatMap(onCurvePointsOf)) {
       assert.ok(isInsideZone(point, iconZone), `(${point.x}, ${point.y}) is outside the icon zone`);
+    }
+  });
+
+  it('should engrave the text as a blue fill with even-odd holes and no outline', () => {
+    const svg = parseSvg(renderLabel({ ...screwSpec, wrenchSize: '13' }, font));
+
+    assert.ok(textPathsOf(svg).length > 1);
+    for (const path of textPathsOf(svg)) {
+      assert.equal(path.getAttribute('fill'), '#0000ff');
+      assert.equal(path.getAttribute('fill-rule'), 'evenodd');
+      assert.equal(path.getAttribute('stroke'), 'none');
+    }
+  });
+
+  it('should engrave the ring around the drive icon as a blue fill', () => {
+    const svg = parseSvg(renderLabel(screwSpec, font));
+    const [driveIcon] = driveIconPathsOf(svg);
+
+    assert.equal(driveIcon.getAttribute('fill'), '#0000ff');
+    assert.equal(driveIcon.getAttribute('fill-rule'), 'evenodd');
+    assert.equal(driveIcon.getAttribute('stroke'), 'none');
+  });
+
+  it('should engrave the wrench icon as a blue fill', () => {
+    const nutSpec = { ...screwSpec, hardwareType: 'nut', drive: null, dimensions: '', wrenchSize: '13' };
+    const [wrench] = pathsWithAttribute(parseSvg(renderLabel(nutSpec, font)), 'data-wrench-icon');
+
+    assert.equal(wrench.getAttribute('fill'), '#0000ff');
+    assert.equal(wrench.getAttribute('fill-rule'), 'evenodd');
+    assert.equal(wrench.getAttribute('stroke'), 'none');
+  });
+
+  it('should engrave the hardware silhouette and its strokes as unfilled red lines', () => {
+    const svg = parseSvg(renderLabel(screwSpec, font));
+    const hardwarePaths = [...pathsWithAttribute(svg, 'data-hardware-outline'), ...pathsWithAttribute(svg, 'data-hardware-strokes')];
+
+    assert.equal(hardwarePaths.length, 2);
+    for (const path of hardwarePaths) {
+      assert.equal(path.getAttribute('fill'), 'none');
+      assert.equal(path.getAttribute('stroke'), '#ff0000');
     }
   });
 
@@ -226,8 +286,7 @@ describe('renderLabel', () => {
   it('should draw each ticked usage in the order of the catalog', () => {
     const svg = parseSvg(renderLabel({ ...screwSpec, usages: ['metal', 'outdoor', 'masonry'] }, font));
 
-    const usagePaths = pathsWithAttribute(svg, 'data-usage-icon');
-    assert.deepEqual(usagePaths.map((path) => path.getAttribute('data-usage-icon')), ['metal', 'outdoor', 'masonry']);
+    assert.deepEqual(usageGroupsOf(svg).map((group) => group.getAttribute('data-usage-icon')), ['metal', 'outdoor', 'masonry']);
   });
 
   it('should keep the usages below the silhouette, inside the icon zone', () => {
@@ -235,7 +294,7 @@ describe('renderLabel', () => {
     const { iconZone } = chooseLayout(usagesSpec, font);
     const svg = parseSvg(renderLabel(usagesSpec, font));
 
-    const usagePaths = pathsWithAttribute(svg, 'data-usage-icon');
+    const usagePaths = usageGroupsOf(svg).flatMap(pathsInside);
     const [silhouette] = pathsWithAttribute(svg, 'data-hardware-outline');
     for (const point of usagePaths.flatMap(onCurvePointsOf)) {
       assert.ok(isInsideZone(point, iconZone), `(${point.x}, ${point.y}) is outside the icon zone`);
@@ -243,13 +302,29 @@ describe('renderLabel', () => {
     }
   });
 
-  it('should draw the joints of the masonry as strokes inside the icon zone, and no strokes for the other usages', () => {
+  it('should engrave the ellipses of the metal and the water drop as blue fills, and nothing filled for the masonry', () => {
+    const svg = parseSvg(renderLabel({ ...screwSpec, usages: ['metal', 'outdoor', 'masonry'] }, font));
+
+    const fillPaths = pathsWithAttribute(svg, 'data-usage-fill');
+    assert.deepEqual(fillPaths.map((path) => path.parentNode.getAttribute('data-usage-icon')), ['metal', 'outdoor']);
+    for (const path of fillPaths) {
+      assert.equal(path.getAttribute('fill'), '#0000ff');
+      assert.equal(path.getAttribute('fill-rule'), 'evenodd');
+      assert.equal(path.getAttribute('stroke'), 'none');
+    }
+  });
+
+  it('should engrave the plate of the metal and the wall and joints of the masonry as unfilled red lines, and no lines for the water drop', () => {
     const usagesSpec = { ...screwSpec, usages: ['metal', 'outdoor', 'masonry'] };
     const { iconZone } = chooseLayout(usagesSpec, font);
     const svg = parseSvg(renderLabel(usagesSpec, font));
 
     const strokePaths = pathsWithAttribute(svg, 'data-usage-strokes');
-    assert.deepEqual(strokePaths.map((path) => path.getAttribute('data-usage-strokes')), ['masonry']);
+    assert.deepEqual(strokePaths.map((path) => path.parentNode.getAttribute('data-usage-icon')), ['metal', 'masonry']);
+    for (const path of strokePaths) {
+      assert.equal(path.getAttribute('fill'), 'none');
+      assert.equal(path.getAttribute('stroke'), '#ff0000');
+    }
     for (const point of strokePaths.flatMap(onCurvePointsOf)) {
       assert.ok(isInsideZone(point, iconZone), );
     }
@@ -262,13 +337,13 @@ describe('renderLabel', () => {
 
     const [wrench] = pathsWithAttribute(svg, 'data-wrench-icon');
     const [silhouette] = pathsWithAttribute(svg, 'data-hardware-outline');
-    const [usage] = pathsWithAttribute(svg, 'data-usage-icon');
+    const usagePaths = pathsInside(usageGroupsOf(svg)[0]);
     const size = textPathOf(svg, '13');
     for (const point of [...onCurvePointsOf(wrench), ...onCurvePointsOf(size)]) {
       assert.ok(isInsideZone(point, iconZone), `(${point.x}, ${point.y}) is outside the icon zone`);
       assert.ok(point.y >= verticalSpanOf(silhouette).bottom, 'the wrench is not below the silhouette');
     }
-    assert.ok(Math.min(...onCurvePointsOf(wrench).map(({ x }) => x)) > Math.max(...onCurvePointsOf(usage).map(({ x }) => x)), 'the wrench does not come after the usage');
+    assert.ok(Math.min(...onCurvePointsOf(wrench).map(({ x }) => x)) > Math.max(...usagePaths.flatMap(onCurvePointsOf).map(({ x }) => x)), 'the wrench does not come after the usage');
     assert.ok(Math.min(...onCurvePointsOf(size).map(({ x }) => x)) > Math.max(...onCurvePointsOf(wrench).map(({ x }) => x)), 'the size is not right of the wrench');
   });
 
@@ -299,7 +374,7 @@ describe('renderLabel', () => {
   it('should draw no usage icon when no usage is ticked', () => {
     const svg = parseSvg(renderLabel(screwSpec, font));
 
-    assert.equal(pathsWithAttribute(svg, 'data-usage-icon').length, 0);
+    assert.equal(usageGroupsOf(svg).length, 0);
   });
 
   it('should draw no drive icon when there is no drive', () => {

@@ -8,10 +8,15 @@ const UNIT_HALF_SIZE = 1;
 const CURVE_SAMPLING_TOLERANCE = 0.01;
 const DENSE_SAMPLING = 40;
 
+function isClosed(contour) {
+  return contour.at(-1).type === 'Z';
+}
+
 function silhouetteOf(usageKey) {
-  const { outline, strokes } = drawUsageIcon(usageKey);
-  const [body, ...holes] = contoursOf(outline);
-  return { body, holes, strokes: contoursOf(strokes), extent: extentOf(onCurvePointsOf(body)) };
+  const { filled, strokes } = drawUsageIcon(usageKey);
+  const lines = contoursOf(strokes);
+  const [body, ...holes] = [...lines.filter(isClosed), ...contoursOf(filled)];
+  return { body, holes, strokes: lines.filter((line) => !isClosed(line)), extent: extentOf(onCurvePointsOf(body)) };
 }
 
 function lengthOf(extent) {
@@ -62,19 +67,25 @@ function smallestGapBetween(sortedValues) {
 }
 
 describe('drawUsageIcon', () => {
-  it('should close every contour of the outlines and leave every stroke open, for every usage of the catalog', () => {
+  it('should engrave the plate of the metal as a line and its thirteen ellipses as filled shapes', () => {
+    const { filled, strokes } = drawUsageIcon('metal');
+
+    assert.equal(contoursOf(strokes).length, 1);
+    assert.equal(cornersOf(contoursOf(strokes)[0]).length, 4);
+    assert.equal(contoursOf(filled).length, 13);
+  });
+
+  it('should close every filled contour, for every usage of the catalog', () => {
     for (const { key } of usageTypes) {
-      const { outline, strokes } = drawUsageIcon(key);
-      assert.ok(contoursOf(outline).every((contour) => contour.at(-1).type === 'Z'), `${key} has an open outline`);
-      assert.ok(strokes.every(({ type }) => type !== 'Z'), `${key} has a closed stroke`);
+      const { filled } = drawUsageIcon(key);
+      assert.ok(contoursOf(filled).every(isClosed), `${key} has an open filled contour`);
     }
   });
 
-  it('should draw the holes of every usage against the winding of its body so that they stay hollow in Fill', () => {
-    for (const { key } of usageTypes) {
-      const { body, holes } = silhouetteOf(key);
-      assert.ok(holes.every((hole) => windingOf(hole) !== windingOf(body)), `${key} has a hole that would be filled`);
-    }
+  it('should draw the reflection of the water drop against the winding of the drop so that it stays hollow in Fill', () => {
+    const [drop, reflection] = contoursOf(drawUsageIcon('outdoor').filled);
+
+    assert.notEqual(windingOf(reflection), windingOf(drop));
   });
 
   it('should draw every usage of the catalog as tall as the unit square, centered on it', () => {
@@ -93,7 +104,7 @@ describe('drawUsageIcon', () => {
     assert.throws(() => drawUsageIcon('constructor'), /No icon for usage: constructor/);
   });
 
-  it('should draw the metal as a square plate with thirteen hollow ellipses, no stroke', () => {
+  it('should draw the metal as a square plate with thirteen ellipses, no joint', () => {
     const plate = silhouetteOf('metal');
 
     assert.equal(cornersOf(plate.body).length, 4);

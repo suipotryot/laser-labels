@@ -11,6 +11,8 @@ import { polygonWithRoundedCorners } from '../icons/contours.js';
 import { placeWrenchPictogram } from './placeWrenchPictogram.js';
 
 const STROKE_WIDTH = 0.1;
+const LINE_COLOR = '#ff0000';
+const FILL_COLOR = '#0000ff';
 const FRAME_CORNER_RATIO = 0.1;
 
 function frameCorners({ width, height }) {
@@ -24,9 +26,16 @@ function frameCorners({ width, height }) {
   ];
 }
 
+function renderLinePath(attributes, commands) {
+  return svgMarkup`<path ${attributes} fill="none" stroke="${LINE_COLOR}" stroke-width="${STROKE_WIDTH}" d="${toSvgPathData(commands)}"/>`;
+}
+
+function renderFillPath(attributes, commands) {
+  return `<path ${attributes} fill="${FILL_COLOR}" fill-rule="evenodd" stroke="none" d="${toSvgPathData(commands)}"/>`;
+}
+
 function renderFrame(spec) {
-  const pathData = toSvgPathData(polygonWithRoundedCorners(frameCorners(spec)));
-  return `<path data-frame="frame" d="${pathData}"/>`;
+  return renderLinePath('data-frame="frame"', polygonWithRoundedCorners(frameCorners(spec)));
 }
 
 function renderOptionalFrame(spec) {
@@ -34,8 +43,7 @@ function renderOptionalFrame(spec) {
 }
 
 function renderDriveIcon({ leadingIcon, leadingIconCircle }) {
-  const pathData = toSvgPathData(drawDriveIconInCircle(leadingIcon, leadingIconCircle));
-  return `<path data-drive-icon="${escapeXml(leadingIcon)}" d="${pathData}"/>`;
+  return renderFillPath(`data-drive-icon="${escapeXml(leadingIcon)}"`, drawDriveIconInCircle(leadingIcon, leadingIconCircle));
 }
 
 function renderOptionalDriveIcon(placedLine) {
@@ -43,8 +51,7 @@ function renderOptionalDriveIcon(placedLine) {
 }
 
 function renderLineText(font, placedLine) {
-  const pathData = toSvgPathData(outlineTextLine(font, placedLine));
-  return `<path aria-label="${escapeXml(placedLine.text)}" d="${pathData}"/>`;
+  return renderFillPath(`aria-label="${escapeXml(placedLine.text)}"`, outlineTextLine(font, placedLine));
 }
 
 function renderLine(font, placedLine) {
@@ -58,7 +65,7 @@ function renderLines(spec, font) {
 }
 
 function renderHardwareStrokes(hardwareTypeKey, strokes) {
-  return `<path data-hardware-strokes="${escapeXml(hardwareTypeKey)}" d="${toSvgPathData(strokes)}"/>`;
+  return renderLinePath(`data-hardware-strokes="${escapeXml(hardwareTypeKey)}"`, strokes);
 }
 
 function renderOptionalHardwareStrokes(hardwareTypeKey, strokes) {
@@ -67,16 +74,19 @@ function renderOptionalHardwareStrokes(hardwareTypeKey, strokes) {
 
 function renderHardwareIcon(spec, font) {
   const { outline, strokes } = placeHardwareIcon(spec, font);
-  const pathData = toSvgPathData(outline);
-  return `<path data-hardware-outline="${escapeXml(spec.hardwareType)}" d="${pathData}"/>` + renderOptionalHardwareStrokes(spec.hardwareType, strokes);
+  return renderLinePath(`data-hardware-outline="${escapeXml(spec.hardwareType)}"`, outline) + renderOptionalHardwareStrokes(spec.hardwareType, strokes);
 }
 
-function renderUsageStrokes(usage, strokes) {
-  return strokes.length > 0 ? `<path data-usage-strokes="${escapeXml(usage)}" d="${toSvgPathData(strokes)}"/>` : '';
+function renderOptionalUsageFill(usage, filled) {
+  return filled.length > 0 ? renderFillPath(`data-usage-fill="${escapeXml(usage)}"`, filled) : '';
 }
 
-function renderUsageIcon({ usage, outline, strokes }) {
-  return `<path data-usage-icon="${escapeXml(usage)}" d="${toSvgPathData(outline)}"/>` + renderUsageStrokes(usage, strokes);
+function renderOptionalUsageStrokes(usage, strokes) {
+  return strokes.length > 0 ? renderLinePath(`data-usage-strokes="${escapeXml(usage)}"`, strokes) : '';
+}
+
+function renderUsageIcon({ usage, filled, strokes }) {
+  return `<g data-usage-icon="${escapeXml(usage)}">${renderOptionalUsageFill(usage, filled)}${renderOptionalUsageStrokes(usage, strokes)}</g>`;
 }
 
 function renderUsageIcons(spec, font) {
@@ -88,11 +98,11 @@ function renderWrenchPictogram(spec, font) {
   if (!pictogram) {
     return '';
   }
-  return `<path data-wrench-icon="wrench" d="${toSvgPathData(pictogram.outline)}"/>` + renderLineText(font, pictogram.sizeLine);
+  return renderFillPath('data-wrench-icon="wrench"', pictogram.outline) + renderLineText(font, pictogram.sizeLine);
 }
 
 function renderSvg({ width, height }, content) {
-  return svgMarkup`<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="0 0 ${width} ${height}" fill="none" stroke="#000" stroke-width="${STROKE_WIDTH}">${content}</svg>`;
+  return svgMarkup`<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="0 0 ${width} ${height}">${content}</svg>`;
 }
 
 function renderLabelContent(spec, font) {

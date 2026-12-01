@@ -4,9 +4,9 @@ import { drawUsageIcon } from '../icons/usageIcons.js';
 import { placeTogetherInBox } from '../icons/contours.js';
 
 function placeUsageIconInBox(usage, box) {
-  const { outline, strokes } = drawUsageIcon(usage);
-  const { placedDrawings: [placedOutline, placedStrokes], scale } = placeTogetherInBox([outline, strokes], box);
-  return { usage, outline: placedOutline, strokes: placedStrokes, scale };
+  const { filled, strokes } = drawUsageIcon(usage);
+  const { placedDrawings: [placedFilled, placedStrokes], scale } = placeTogetherInBox([filled, strokes], box);
+  return { usage, filled: placedFilled, strokes: placedStrokes, scale };
 }
 
 export function placeUsageIcons(spec, font) {

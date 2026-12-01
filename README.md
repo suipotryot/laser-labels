@@ -27,7 +27,10 @@ npm run deploy     # build + copie dans ../suipotryot.github.io/laser-labels
 ## SVG produit
 
 - Dimensions en millimètres (`width="60mm"`, `viewBox` en mm) : la taille réelle est conservée à l'import dans LightBurn.
-- Tout est dessiné en trait (`fill="none"`, `stroke="#000"`) : le mode Line ou Fill se choisit dans le logiciel de gravure.
+- Chaque `<path>` porte lui-même sa couleur (la racine `<svg>` n'en porte pas : boxes.js ne recopie que le contenu), et la couleur dit le type de gravure à associer dans le logiciel (LightBurn, Falcon Design Space) :
+  - **rouge `#ff0000` : ligne** — cadre, silhouette du matériel et ses traits, carré de la plaque métal, mur et joints de la maçonnerie ;
+  - **bleu `#0000ff` : remplissage** (`fill-rule="evenodd"`, les trous du 6, du 8 ou du reflet de la goutte restent vides) — texte, anneau autour de l'empreinte, clé plate et sa taille, ellipses de la plaque métal, goutte.
+  - Il n'y a pas de découpe dans une étiquette : le noir reste réservé aux découpes de boxes.js.
 - L'orientation est déduite des dimensions : plus haute que large → icône au-dessus du texte, sinon icône à gauche.
 - Le texte est converti en contours fermés (police embarquée, aucune dépendance aux polices installées) et ajusté pour tenir dans sa zone.
 

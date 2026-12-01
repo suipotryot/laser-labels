@@ -12,11 +12,11 @@ const REFLECTION_THICKNESS = REFLECTION.outerRadius - REFLECTION.innerRadius;
 const RIM_AROUND_REFLECTION = DROP.bulbRadius - REFLECTION.outerRadius;
 
 function drawSquare() {
-  return solid(rectangle({ halfWidth: 1, halfHeight: 1 }));
+  return rectangle({ halfWidth: 1, halfHeight: 1 });
 }
 
 function treadEllipseAt(center, angle) {
-  return hollow(ellipse({ center, semiMajor: TREAD_ELLIPSE.semiMajor, semiMinor: TREAD_ELLIPSE.semiMinor, angle }));
+  return solid(ellipse({ center, semiMajor: TREAD_ELLIPSE.semiMajor, semiMinor: TREAD_ELLIPSE.semiMinor, angle }));
 }
 
 function treadRowAt(rowIndex) {
@@ -29,7 +29,7 @@ function treadRowAt(rowIndex) {
 
 function drawTreadPlate() {
   const rowIndexes = [-2, -1, 0, 1, 2];
-  return { outline: [...drawSquare(), ...rowIndexes.flatMap(treadRowAt)], strokes: [] };
+  return { filled: rowIndexes.flatMap(treadRowAt), strokes: drawSquare() };
 }
 
 function drawWaterDropBody() {
@@ -58,14 +58,15 @@ function drawReflection() {
 }
 
 function drawWaterDrop() {
-  return { outline: [...drawWaterDropBody(), ...drawReflection()], strokes: [] };
+  return { filled: [...drawWaterDropBody(), ...drawReflection()], strokes: [] };
 }
 
 function drawBrickWall() {
   const { bottomJointOffset } = MASONRY;
   return {
-    outline: drawSquare(),
+    filled: [],
     strokes: [
+      ...drawSquare(),
       ...polyline([{ x: -1, y: 0 }, { x: 1, y: 0 }]),
       ...polyline([{ x: 0, y: -1 }, { x: 0, y: 0 }]),
       ...polyline([{ x: -bottomJointOffset, y: 0 }, { x: -bottomJointOffset, y: 1 }]),
