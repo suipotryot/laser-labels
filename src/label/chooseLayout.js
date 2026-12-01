@@ -50,6 +50,49 @@ function columnsLayoutsFor(spec, font, iconAspectRatio) {
   return [computeColumnsLayout(spec, iconAspectRatio, measureWidthsForHeight)].filter((layout) => isInsideLabel(layout, spec) && isColumnTextReadable(layout, spec, font));
 }
 
+function textInkWidthIn({ orientation, textZone }, spec, font) {
+  const lines = listTextZoneLines(spec, orientation);
+  if (lines.length === 0) {
+    return 0;
+  }
+  const baseFontSize = largestFittingFontSize(font, lines, textZone);
+  return Math.max(...lines.map((line) => baseFontSize * (line.scale ?? 1) * lineWidthPerFontSize(font, line)));
+}
+
+function shiftedRight(zone, shift) {
+  return { ...zone, x: zone.x + shift };
+}
+
+function contentRightOf({ textZone, columnZone }) {
+  return columnZone ? columnZone.x + columnZone.width : textZone.x + textZone.width;
+}
+
+function withTextTightAroundItsInk(layout, inkWidth) {
+  const { textZone, columnZone } = layout;
+  const gapBeforeColumn = columnZone ? columnZone.x - textZone.x - textZone.width : 0;
+  const tightTextZone = { ...textZone, width: inkWidth };
+  const tightColumnZone = columnZone && { ...columnZone, x: textZone.x + inkWidth + gapBeforeColumn };
+  return { ...layout, textZone: tightTextZone, ...(columnZone && { columnZone: tightColumnZone }) };
+}
+
+function hasContentBesideTheDrawing(layout, spec) {
+  return layout.orientation !== 'stacked' && (listTextZoneLines(spec, layout.orientation).length > 0 || Boolean(layout.columnZone));
+}
+
+function centeredOnLabel(layout, spec, font) {
+  if (!hasContentBesideTheDrawing(layout, spec)) {
+    return layout;
+  }
+  const tight = withTextTightAroundItsInk(layout, textInkWidthIn(layout, spec, font));
+  const shift = Math.max(0, (spec.width - tight.iconZone.x - contentRightOf(tight)) / 2);
+  return {
+    ...tight,
+    iconZone: shiftedRight(tight.iconZone, shift),
+    textZone: shiftedRight(tight.textZone, shift),
+    ...(tight.columnZone && { columnZone: shiftedRight(tight.columnZone, shift) }),
+  };
+}
+
 export function chooseLayout(spec, font) {
   const iconAspectRatio = aspectRatioOfHardwareIcon(spec.hardwareType);
   const scoreOf = (layout) => {
@@ -60,5 +103,5 @@ export function chooseLayout(spec, font) {
     ...columnsLayoutsFor(spec, font, iconAspectRatio),
     ...ORIENTATIONS.map((orientation) => computeLayout(spec, orientation, iconAspectRatio)),
   ];
-  return layouts.reduce((best, layout) => (scoreOf(layout) > scoreOf(best) ? layout : best));
+  return centeredOnLabel(layouts.reduce((best, layout) => (scoreOf(layout) > scoreOf(best) ? layout : best)), spec, font);
 }

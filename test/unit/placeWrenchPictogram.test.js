@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { placeWrenchPictogram } from '../../src/label/placeWrenchPictogram.js';
 import { chooseLayout } from '../../src/label/chooseLayout.js';
+import { placeHardwareIcon } from '../../src/label/placeHardwareIcon.js';
 import { COLUMNS } from '../../src/label/layout.js';
 import { loadTestFont } from './helpers/loadTestFont.js';
 import { extentOf, contoursOf } from './helpers/geometry.js';
@@ -42,6 +43,16 @@ describe('placeWrenchPictogram', () => {
     assert.equal(orientation, COLUMNS);
     assert.ok(iconExtent.left > iconZone.x + iconZone.width, 'the wrench is not on the right of the drawing');
     assert.ok(iconExtent.bottom < inkBoxOf(sizeLine).top, 'the wrench is not above its size');
+  });
+
+  it('should center the drawing and the wrench column on the label when there are no dimensions', () => {
+    const { outline: nutOutline } = placeHardwareIcon(nutSpec, font);
+
+    const { outline: wrenchOutline } = placeWrenchPictogram(nutSpec, font);
+
+    const leftMargin = wrenchExtentOf(nutOutline).left;
+    const rightMargin = nutSpec.width - wrenchExtentOf(wrenchOutline).right;
+    assert.ok(Math.abs(leftMargin - rightMargin) < 1e-6, `${leftMargin} mm on the left, ${rightMargin} mm on the right`);
   });
 
   it('should keep the wrench beside its size, in the usage row, on a tall label', () => {
