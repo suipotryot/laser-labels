@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitIconZone } from '../../src/label/splitIconZone.js';
+import { splitIconZone, splitIconZoneFor } from '../../src/label/splitIconZone.js';
+import { COLUMNS } from '../../src/label/layout.js';
 import { FLOATING_POINT_TOLERANCE, isAlmostEqual } from './helpers/geometry.js';
 
 const iconZone = { x: 10, y: 20, width: 40, height: 20 };
@@ -102,5 +103,24 @@ describe('splitIconZone', () => {
     const { usageBoxes, wrenchBox } = splitIconZone(narrowZone, 2, { drawingAspectRatio: SQUARE, hasWrench: true });
 
     assert.ok(usageBoxes[0].x >= narrowZone.x && wrenchBox.x + wrenchBox.width <= narrowZone.x + narrowZone.width + FLOATING_POINT_TOLERANCE, 'the row overflows the zone');
+  });
+});
+
+describe('splitIconZoneFor', () => {
+  const nutSpec = { hardwareType: 'nut', usages: ['metal'], wrenchSize: '13' };
+
+  it('should keep the wrench in the usage row of a layout without columns', () => {
+    const { wrenchBox, usageBoxes } = splitIconZoneFor(nutSpec, { orientation: 'sideBySide', iconZone });
+
+    const [usageBox] = usageBoxes;
+    assert.ok(wrenchBox.x > usageBox.x + usageBox.width, 'the wrench does not come after the usage');
+    assert.equal(wrenchBox.y, usageBox.y);
+  });
+
+  it('should leave the wrench out of the usage row of a layout with columns', () => {
+    const { wrenchBox, usageBoxes } = splitIconZoneFor(nutSpec, { orientation: COLUMNS, iconZone });
+
+    assert.equal(wrenchBox, null);
+    assert.equal(usageBoxes.length, 1);
   });
 });

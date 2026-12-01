@@ -345,8 +345,8 @@ describe('renderLabel', () => {
     }
   });
 
-  it('should draw the wrench icon and its size side by side in the usage row, below the silhouette and inside the icon zone', () => {
-    const nutSpec = { ...screwSpec, hardwareType: 'nut', drive: null, dimensions: '', usages: ['metal'], wrenchSize: '13' };
+  it('should draw the wrench icon and its size side by side in the usage row of a tall label, below the silhouette and inside the icon zone', () => {
+    const nutSpec = { ...screwSpec, width: 20, height: 60, hardwareType: 'nut', drive: null, dimensions: '', usages: ['metal'], wrenchSize: '13' };
     const { iconZone } = chooseLayout(nutSpec, font);
     const svg = parseSvg(renderLabel(nutSpec, font));
 
@@ -362,8 +362,8 @@ describe('renderLabel', () => {
     assert.ok(Math.min(...onCurvePointsOf(size).map(({ x }) => x)) > Math.max(...onCurvePointsOf(wrench).map(({ x }) => x)), 'the size is not right of the wrench');
   });
 
-  it('should draw the wrench size right next to the wrench icon', () => {
-    const nutSpec = { ...screwSpec, hardwareType: 'nut', drive: null, dimensions: '', wrenchSize: '13' };
+  it('should draw the wrench size right next to the wrench icon in the usage row of a tall label', () => {
+    const nutSpec = { ...screwSpec, width: 20, height: 60, hardwareType: 'nut', drive: null, dimensions: '', wrenchSize: '13' };
     const svg = parseSvg(renderLabel(nutSpec, font));
 
     const [wrench] = pathsWithAttribute(svg, 'data-wrench-icon');

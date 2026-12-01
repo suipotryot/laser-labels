@@ -10,7 +10,6 @@ function placeUsageIconInBox(usage, box) {
 }
 
 export function placeUsageIcons(spec, font) {
-  const { iconZone } = chooseLayout(spec, font);
-  const { usageBoxes } = splitIconZoneFor(spec, iconZone);
+  const { usageBoxes } = splitIconZoneFor(spec, chooseLayout(spec, font));
   return spec.usages.map((usage, index) => placeUsageIconInBox(usage, usageBoxes[index]));
 }

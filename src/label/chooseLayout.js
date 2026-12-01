@@ -1,7 +1,8 @@
-import { computeDriveColumnLayout, computeLayout, ORIENTATIONS } from './layout.js';
-import { dimensionsLine, driveLine, listTextZoneLines } from './listLabelLines.js';
+import { computeColumnsLayout, computeLayout, ORIENTATIONS } from './layout.js';
+import { columnText, dimensionsLine, listTextZoneLines } from './listLabelLines.js';
 import { largestFittingFontSize, lineWidthPerFontSize } from '../text/fitTextLines.js';
-import { driveColumnWidthFor } from '../text/fitDriveColumn.js';
+import { driveColumnWidthFor, fitIconColumn } from '../text/fitDriveColumn.js';
+import { isTextTooSmallToRead } from '../text/isTextTooSmallToRead.js';
 import { aspectRatioOfHardwareIcon } from '../icons/hardwareIcons.js';
 import { splitIconZoneFor } from './splitIconZone.js';
 
@@ -12,33 +13,41 @@ function textSizeIn({ orientation, textZone }, spec, font) {
   return lines.length > 0 ? largestFittingFontSize(font, lines, textZone) : 1;
 }
 
-function drawingHeightIn({ iconZone }, spec, iconAspectRatio) {
-  const { drawingZone } = splitIconZoneFor(spec, iconZone);
+function drawingHeightIn(layout, spec, iconAspectRatio) {
+  const { drawingZone } = splitIconZoneFor(spec, layout);
   return Math.min(drawingZone.height, drawingZone.width / iconAspectRatio);
 }
 
-function dimensionsWidthAtHeight(font, line, height) {
+function dimensionsWidthAtHeight(font, spec, height) {
+  const line = dimensionsLine(spec);
+  if (!line) {
+    return 0;
+  }
   const fontSize = largestFittingFontSize(font, [line], { width: Infinity, height });
   return fontSize * line.scale * lineWidthPerFontSize(font, line);
 }
 
-function hasDriveColumn(spec) {
-  return Boolean(dimensionsLine(spec) && driveLine(spec));
+function hasColumn(spec) {
+  return Boolean(columnText(spec));
 }
 
-function isInsideLabel({ textZone, driveZone }, { width }) {
-  return textZone.width > 0 && driveZone.x >= 0 && driveZone.x + driveZone.width <= width;
+function isInsideLabel({ textZone, columnZone }, { width }) {
+  return textZone.width >= 0 && columnZone.x >= 0 && columnZone.x + columnZone.width <= width;
 }
 
-function driveColumnLayoutsFor(spec, font, iconAspectRatio) {
-  if (!hasDriveColumn(spec)) {
+function isColumnTextReadable({ columnZone }, spec, font) {
+  return !isTextTooSmallToRead(font, fitIconColumn(font, columnText(spec), columnZone).textLine);
+}
+
+function columnsLayoutsFor(spec, font, iconAspectRatio) {
+  if (!hasColumn(spec)) {
     return [];
   }
   const measureWidthsForHeight = (height) => ({
-    dimensionsWidth: dimensionsWidthAtHeight(font, dimensionsLine(spec), height),
-    driveWidth: driveColumnWidthFor(font, driveLine(spec), height),
+    dimensionsWidth: dimensionsWidthAtHeight(font, spec, height),
+    columnWidth: driveColumnWidthFor(font, { text: columnText(spec) }, height),
   });
-  return [computeDriveColumnLayout(spec, iconAspectRatio, measureWidthsForHeight)].filter((layout) => isInsideLabel(layout, spec));
+  return [computeColumnsLayout(spec, iconAspectRatio, measureWidthsForHeight)].filter((layout) => isInsideLabel(layout, spec) && isColumnTextReadable(layout, spec, font));
 }
 
 export function chooseLayout(spec, font) {
@@ -48,8 +57,8 @@ export function chooseLayout(spec, font) {
     return textSize ** TEXT_WEIGHT * drawingHeightIn(layout, spec, iconAspectRatio);
   };
   const layouts = [
+    ...columnsLayoutsFor(spec, font, iconAspectRatio),
     ...ORIENTATIONS.map((orientation) => computeLayout(spec, orientation, iconAspectRatio)),
-    ...driveColumnLayoutsFor(spec, font, iconAspectRatio),
   ];
   return layouts.reduce((best, layout) => (scoreOf(layout) > scoreOf(best) ? layout : best));
 }

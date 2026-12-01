@@ -1,4 +1,5 @@
 import { aspectRatioOfHardwareIcon } from '../icons/hardwareIcons.js';
+import { COLUMNS } from './layout.js';
 
 const USAGE_ROW_HEIGHT_SHARE = 0.25;
 const GAP_TO_USAGE_SIDE_RATIO = 0.25;
@@ -63,9 +64,13 @@ export function splitIconZone(iconZone, usageCount, { drawingAspectRatio, hasWre
   };
 }
 
-export function splitIconZoneFor(spec, iconZone) {
+function hasWrenchInUsageRow(spec, orientation) {
+  return Boolean(spec.wrenchSize) && orientation !== COLUMNS;
+}
+
+export function splitIconZoneFor(spec, { orientation, iconZone }) {
   return splitIconZone(iconZone, spec.usages.length, {
     drawingAspectRatio: aspectRatioOfHardwareIcon(spec.hardwareType),
-    hasWrench: Boolean(spec.wrenchSize),
+    hasWrench: hasWrenchInUsageRow(spec, orientation),
   });
 }
