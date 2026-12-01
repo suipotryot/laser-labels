@@ -57,6 +57,15 @@ describe('chooseLayout', () => {
     assert.ok(Math.abs(roomOnTheLeft - roomOnTheRight) < 1e-9, `${roomOnTheLeft} mm on the left, ${roomOnTheRight} mm on the right`);
   });
 
+  it('should give the whole inner label to a drawing with nothing beside it', () => {
+    const nailSpec = { ...screwSpec, width: 45, height: 10, hardwareType: 'nail', dimensions: '', drive: null };
+
+    const { iconZone } = chooseLayout(nailSpec, font);
+
+    const margin = 0.08 * nailSpec.height;
+    assert.deepEqual(iconZone, { x: margin, y: margin, width: nailSpec.width - 2 * margin, height: nailSpec.height - 2 * margin });
+  });
+
   it('should not move the zones of a label with the text above the drawing', () => {
     const { iconZone, textZone } = chooseLayout({ ...screwSpec, width: 20, height: 60 }, font);
 

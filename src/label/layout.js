@@ -3,6 +3,7 @@ const ICON_SHARE = 0.4;
 
 export const COLUMNS = 'columns';
 export const STACKED = 'stacked';
+export const DRAWING_ALONE = 'drawingAlone';
 
 function marginFor({ width, height }) {
   return Math.min(width, height) * MARGIN_RATIO;
@@ -57,6 +58,11 @@ export function computeColumnsLayout(size, iconAspectRatio, measureWidthsForHeig
     textZone: { ...inner, x: textLeft, width: textWidth },
     columnZone: { ...inner, x: columnLeft, width: columnWidth },
   };
+}
+
+export function computeDrawingAloneLayout(size) {
+  const inner = innerZone(size, marginFor(size));
+  return { orientation: DRAWING_ALONE, iconZone: inner, textZone: { ...inner, width: 0 } };
 }
 
 export function computeLayout(size, orientation, iconAspectRatio) {

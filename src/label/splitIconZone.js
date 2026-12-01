@@ -19,9 +19,12 @@ function rowHeightFor(side) {
   return side * (1 + GAP_TO_USAGE_SIDE_RATIO);
 }
 
+function drawingHeightAtFullWidthIn(iconZone, drawingAspectRatio) {
+  return iconZone.width / drawingAspectRatio;
+}
+
 function sideFittingUnderDrawing(iconZone, drawingAspectRatio) {
-  const drawingHeightAtFullWidth = iconZone.width / drawingAspectRatio;
-  const heightLeftUnderDrawing = Math.max(0, iconZone.height - drawingHeightAtFullWidth);
+  const heightLeftUnderDrawing = Math.max(0, iconZone.height - drawingHeightAtFullWidthIn(iconZone, drawingAspectRatio));
   return heightLeftUnderDrawing / rowHeightFor(1);
 }
 
@@ -30,7 +33,11 @@ function sideFor(iconZone, slotWidths, drawingAspectRatio) {
     iconZone.height * USAGE_ROW_HEIGHT_SHARE,
     sideFittingUnderDrawing(iconZone, drawingAspectRatio),
   );
-  return Math.min(biggestSideForHeight, iconZone.width / rowWidthInSides(slotWidths));
+  return Math.min(
+    biggestSideForHeight,
+    drawingHeightAtFullWidthIn(iconZone, drawingAspectRatio),
+    iconZone.width / rowWidthInSides(slotWidths),
+  );
 }
 
 function slotBoxesAlongTheBottom(iconZone, slotWidths, side) {
