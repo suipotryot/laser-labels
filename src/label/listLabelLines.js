@@ -1,3 +1,5 @@
+import { DRIVE_COLUMN } from './layout.js';
+
 const DIMENSIONS_SCALE = 1.5;
 
 export function dimensionsLine(spec) {
@@ -13,5 +15,5 @@ export function listLabelLines(spec) {
 }
 
 export function listTextZoneLines(spec, orientation) {
-  return orientation === 'driveColumn' ? [dimensionsLine(spec)] : listLabelLines(spec);
+  return orientation === DRIVE_COLUMN ? [dimensionsLine(spec)] : listLabelLines(spec);
 }

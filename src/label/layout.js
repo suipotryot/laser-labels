@@ -1,6 +1,8 @@
 const MARGIN_RATIO = 0.08;
 const ICON_SHARE = 0.4;
 
+export const DRIVE_COLUMN = 'driveColumn';
+
 function marginFor({ width, height }) {
   return Math.min(width, height) * MARGIN_RATIO;
 }
@@ -47,7 +49,7 @@ export function computeDriveColumnLayout(size, iconAspectRatio, measureWidthsFor
   const textWidth = widthForIconAndText - iconWidth;
   const textLeft = inner.x + iconWidth + margin;
   return {
-    orientation: 'driveColumn',
+    orientation: DRIVE_COLUMN,
     iconZone: { ...inner, width: iconWidth },
     textZone: { ...inner, x: textLeft, width: textWidth },
     driveZone: { ...inner, x: textLeft + textWidth + margin, width: driveWidth },

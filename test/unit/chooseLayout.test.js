@@ -22,7 +22,13 @@ describe('chooseLayout', () => {
     assert.equal(chooseLayout(wideLowSpec, font).orientation, 'driveColumn');
   });
 
-  it('should put a screw beside its text on a wide label', () => {
+  it('should not put the drive in a column on a label too narrow to hold it', () => {
+    const narrowSpec = { ...screwSpec, width: 3, height: 8, dimensions: '6x40', drive: { type: 'torx', size: 'T8H' }, usages: ['metal', 'outdoor'] };
+
+    assert.notEqual(chooseLayout(narrowSpec, font).orientation, 'driveColumn');
+  });
+
+  it('should put the text beside the drawing on a wide label with no drive', () => {
     assert.equal(chooseLayout({ ...screwSpec, drive: null }, font).orientation, 'sideBySide');
   });
 

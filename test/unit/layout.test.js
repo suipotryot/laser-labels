@@ -61,10 +61,12 @@ describe('computeDriveColumnLayout', () => {
   });
 
   it('should give the text the width it wants and the icon zone the rest when there is room', () => {
+    const { iconZone: usualIconZone } = computeLayout(size, 'sideBySide', LYING_SCREW_ASPECT_RATIO);
+
     const { iconZone, textZone } = computeDriveColumnLayout(size, LYING_SCREW_ASPECT_RATIO, measureWidths);
 
     assert.ok(isAlmostEqual(textZone.width, wantedWidths.dimensionsWidth));
-    assert.ok(iconZone.width > size.width * 0.4 - 1.6, 'the icon zone did not take the room left');
+    assert.ok(iconZone.width > usualIconZone.width, 'the icon zone did not take the room left');
   });
 
   it('should keep the icon zone at its usual share of a narrow label, shrinking the text instead', () => {

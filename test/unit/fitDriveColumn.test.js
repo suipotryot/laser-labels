@@ -30,8 +30,8 @@ describe('fitDriveColumn', () => {
 
     const textBox = inkBoxOf(placed);
     const middle = zone.x + zone.width / 2;
-    assert.ok(Math.abs(placed.leadingIconCircle.x - middle) < 1e-9, 'the icon is not centered');
-    assert.ok(Math.abs((textBox.left + textBox.right) / 2 - middle) < 1e-9, 'the text is not centered');
+    assert.ok(Math.abs(placed.leadingIconCircle.x - middle) < FLOATING_POINT_TOLERANCE, 'the icon is not centered');
+    assert.ok(Math.abs((textBox.left + textBox.right) / 2 - middle) < FLOATING_POINT_TOLERANCE, 'the text is not centered');
   });
 
   it('should keep the text and the kind of drive icon of the line', () => {
@@ -53,13 +53,13 @@ describe('fitDriveColumn', () => {
 });
 
 describe('driveColumnWidthFor', () => {
-  it('should be the width a column of that height takes up, leaving it as tall as it can be', () => {
+  it('should be the narrowest width that fits a column of that height', () => {
     const height = 8;
     const width = driveColumnWidthFor(font, driveLine, height);
 
     const exactlyFitting = fitDriveColumn(font, driveLine, { x: 0, y: 0, width, height });
     const muchWider = fitDriveColumn(font, driveLine, { x: 0, y: 0, width: width * 3, height });
-    assert.ok(Math.abs(exactlyFitting.fontSize - muchWider.fontSize) < 1e-9, 'a wider zone would give a bigger column');
+    assert.ok(Math.abs(exactlyFitting.fontSize - muchWider.fontSize) < FLOATING_POINT_TOLERANCE, 'a wider zone would give a bigger column');
     const narrower = fitDriveColumn(font, driveLine, { x: 0, y: 0, width: width * 0.9, height });
     assert.ok(narrower.fontSize < exactlyFitting.fontSize, 'a narrower zone would still fit the column');
   });

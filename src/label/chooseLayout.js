@@ -26,6 +26,10 @@ function hasDriveColumn(spec) {
   return Boolean(dimensionsLine(spec) && driveLine(spec));
 }
 
+function isInsideLabel({ textZone, driveZone }, { width }) {
+  return textZone.width > 0 && driveZone.x >= 0 && driveZone.x + driveZone.width <= width;
+}
+
 function driveColumnLayoutsFor(spec, font, iconAspectRatio) {
   if (!hasDriveColumn(spec)) {
     return [];
@@ -34,12 +38,15 @@ function driveColumnLayoutsFor(spec, font, iconAspectRatio) {
     dimensionsWidth: dimensionsWidthAtHeight(font, dimensionsLine(spec), height),
     driveWidth: driveColumnWidthFor(font, driveLine(spec), height),
   });
-  return [computeDriveColumnLayout(spec, iconAspectRatio, measureWidthsForHeight)];
+  return [computeDriveColumnLayout(spec, iconAspectRatio, measureWidthsForHeight)].filter((layout) => isInsideLabel(layout, spec));
 }
 
 export function chooseLayout(spec, font) {
   const iconAspectRatio = aspectRatioOfHardwareIcon(spec.hardwareType);
-  const scoreOf = (layout) => textSizeIn(layout, spec, font) ** TEXT_WEIGHT * drawingHeightIn(layout, spec, iconAspectRatio);
+  const scoreOf = (layout) => {
+    const textSize = textSizeIn(layout, spec, font);
+    return textSize ** TEXT_WEIGHT * drawingHeightIn(layout, spec, iconAspectRatio);
+  };
   const layouts = [
     ...ORIENTATIONS.map((orientation) => computeLayout(spec, orientation, iconAspectRatio)),
     ...driveColumnLayoutsFor(spec, font, iconAspectRatio),
