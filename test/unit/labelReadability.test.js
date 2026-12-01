@@ -32,6 +32,12 @@ describe('hasDetailsTooSmallToEngrave', () => {
     assert.equal(hasDetailsTooSmallToEngrave(smallPozidrivSpec, font), true);
   });
 
+  it('should keep the usages of a drawing that stands alone on a wide and low label engravable', () => {
+    const aloneNailSpec = { ...screwSpec, width: 45, height: 10, hardwareType: 'nail', drive: null, dimensions: '', usages: ['metal'] };
+
+    assert.equal(hasDetailsTooSmallToEngrave(aloneNailSpec, font), false);
+  });
+
   it('should have nothing to complain about on a label without text', () => {
     const textlessSpec = { ...screwSpec, hardwareType: 'nut', drive: null, dimensions: '' };
 

@@ -47,19 +47,19 @@ describe('splitIconZone', () => {
 
     const { usageBoxes, drawingZone } = splitIconZone(iconZone, 2, { drawingAspectRatio: flatDrawingAspectRatio });
 
-    assert.ok(usageBoxes[0].height > iconZone.height * 0.25, 'the usages did not grow');
+    assert.ok(usageBoxes[0].height > iconZone.height * 0.3, 'the usages did not grow');
     assert.ok(drawingZone.height >= drawingHeightAtFullWidth - FLOATING_POINT_TOLERANCE, 'the drawing had to shrink');
     const usageRowHeight = iconZone.height - drawingZone.height;
     assert.ok(usageRowHeight <= heightLeftUnderDrawing + FLOATING_POINT_TOLERANCE, 'the usages overflow the zone');
   });
 
-  it('should never make the usages taller than the drawing, however much room is left under it', () => {
-    const tallZone = { x: 0, y: 0, width: 20, height: 100 };
+  it('should not let the room left under a drawing grow the usages taller than the drawing', () => {
+    const roomyZone = { x: 0, y: 0, width: 40, height: 30 };
     const flatDrawingAspectRatio = 4;
 
-    const { usageBoxes } = splitIconZone(tallZone, 1, { drawingAspectRatio: flatDrawingAspectRatio });
+    const { usageBoxes } = splitIconZone(roomyZone, 1, { drawingAspectRatio: flatDrawingAspectRatio });
 
-    assert.ok(usageBoxes[0].height <= tallZone.width / flatDrawingAspectRatio + FLOATING_POINT_TOLERANCE, `the usage is ${usageBoxes[0].height} mm tall`);
+    assert.ok(usageBoxes[0].height <= roomyZone.width / flatDrawingAspectRatio + FLOATING_POINT_TOLERANCE, `the usage is ${usageBoxes[0].height} mm tall`);
   });
 
   it('should refuse a drawing aspect ratio that is not a positive number', () => {

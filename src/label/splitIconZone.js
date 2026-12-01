@@ -1,7 +1,7 @@
 import { aspectRatioOfHardwareIcon } from '../icons/hardwareIcons.js';
 import { COLUMNS } from './layout.js';
 
-const USAGE_ROW_HEIGHT_SHARE = 0.25;
+const USAGE_ROW_HEIGHT_SHARE = 0.3;
 const GAP_TO_USAGE_SIDE_RATIO = 0.25;
 const WRENCH_WIDTH_IN_USAGE_SIDES = 2;
 
@@ -24,20 +24,18 @@ function drawingHeightAtFullWidthIn(iconZone, drawingAspectRatio) {
 }
 
 function sideFittingUnderDrawing(iconZone, drawingAspectRatio) {
-  const heightLeftUnderDrawing = Math.max(0, iconZone.height - drawingHeightAtFullWidthIn(iconZone, drawingAspectRatio));
+  const drawingHeight = drawingHeightAtFullWidthIn(iconZone, drawingAspectRatio);
+  const heightLeftUnderDrawing = Math.max(0, iconZone.height - drawingHeight);
   return heightLeftUnderDrawing / rowHeightFor(1);
 }
 
 function sideFor(iconZone, slotWidths, drawingAspectRatio) {
-  const biggestSideForHeight = Math.max(
-    iconZone.height * USAGE_ROW_HEIGHT_SHARE,
+  const growthLimitedByDrawing = Math.min(
     sideFittingUnderDrawing(iconZone, drawingAspectRatio),
-  );
-  return Math.min(
-    biggestSideForHeight,
     drawingHeightAtFullWidthIn(iconZone, drawingAspectRatio),
-    iconZone.width / rowWidthInSides(slotWidths),
   );
+  const biggestSideForHeight = Math.max(iconZone.height * USAGE_ROW_HEIGHT_SHARE, growthLimitedByDrawing);
+  return Math.min(biggestSideForHeight, iconZone.width / rowWidthInSides(slotWidths));
 }
 
 function slotBoxesAlongTheBottom(iconZone, slotWidths, side) {

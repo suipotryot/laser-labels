@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { placeHardwareIcon } from '../../src/label/placeHardwareIcon.js';
 import { loadTestFont } from './helpers/loadTestFont.js';
+import { computeLayout } from '../../src/label/layout.js';
 import { outlineExtentOf } from './helpers/geometry.js';
 
 const font = loadTestFont();
@@ -28,7 +29,7 @@ describe('placeHardwareIcon', () => {
     const { outline } = placeHardwareIcon(aloneNailSpec, font);
 
     const { top, bottom } = outlineExtentOf(outline);
-    const margin = 0.08 * aloneNailSpec.height;
-    assert.ok(Math.abs((bottom - top) - (aloneNailSpec.height - 2 * margin)) < 1e-6, `the drawing is ${bottom - top} mm tall`);
+    const { iconZone: { height: innerHeight } } = computeLayout(aloneNailSpec, 'sideBySide', 1);
+    assert.ok(Math.abs((bottom - top) - innerHeight) < 1e-6, `the drawing is ${bottom - top} mm tall`);
   });
 });

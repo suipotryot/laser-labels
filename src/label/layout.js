@@ -3,7 +3,7 @@ const ICON_SHARE = 0.4;
 
 export const COLUMNS = 'columns';
 export const STACKED = 'stacked';
-export const DRAWING_ALONE = 'drawingAlone';
+const DRAWING_ALONE = 'drawingAlone';
 
 function marginFor({ width, height }) {
   return Math.min(width, height) * MARGIN_RATIO;
