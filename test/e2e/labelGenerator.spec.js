@@ -171,7 +171,7 @@ test.describe('preview', () => {
 
     await page.getByLabel('Cadre').check();
 
-    await expect(page.locator('#preview svg rect')).toHaveCount(1);
+    await expect(page.locator('#preview svg path[data-frame]')).toHaveCount(1);
   });
 
   test('should write the text above the lying silhouette of a label taller than wide', async ({ page }) => {

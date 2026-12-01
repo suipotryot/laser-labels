@@ -93,23 +93,30 @@ describe('renderLabel', () => {
     assert.ok(Number(svg.getAttribute('stroke-width')) > 0);
   });
 
-  it('should draw a rounded frame along the label edges when asked', () => {
+  it('should draw a frame along the label edges when asked', () => {
     const svg = parseSvg(renderLabel({ ...screwSpec, hasFrame: true }, font));
-    const frame = svg.getElementsByTagName('rect')[0];
+    const [frame] = pathsWithAttribute(svg, 'data-frame');
+    const halfStroke = Number(svg.getAttribute('stroke-width')) / 2;
 
-    const strokeWidth = Number(svg.getAttribute('stroke-width'));
+    assert.deepEqual(horizontalSpanOf(frame), { left: halfStroke, right: screwSpec.width - halfStroke });
+    assert.deepEqual(verticalSpanOf(frame), { top: halfStroke, bottom: screwSpec.height - halfStroke });
+  });
 
-    assert.ok(Number(frame.getAttribute('rx')) > 0);
-    assert.equal(Number(frame.getAttribute('x')), strokeWidth / 2);
-    assert.equal(Number(frame.getAttribute('y')), strokeWidth / 2);
-    assert.equal(Number(frame.getAttribute('width')), screwSpec.width - strokeWidth);
-    assert.equal(Number(frame.getAttribute('height')), screwSpec.height - strokeWidth);
+  it('should round the corners of the frame by a tenth of the smaller side', () => {
+    const svg = parseSvg(renderLabel({ ...screwSpec, hasFrame: true }, font));
+    const [frame] = pathsWithAttribute(svg, 'data-frame');
+    const halfStroke = Number(svg.getAttribute('stroke-width')) / 2;
+    const rounding = Math.min(screwSpec.width, screwSpec.height) / 10;
+
+    assert.ok(onCurvePointsOf(frame).some(({ x, y }) => x === roundToMicrometer(halfStroke + rounding) && y === halfStroke));
+    assert.ok(onCurvePointsOf(frame).every(({ x, y }) => !(x === halfStroke && y === halfStroke)));
+    assert.match(frame.getAttribute('d'), /Q/);
   });
 
   it('should not draw any frame when not asked', () => {
     const svg = parseSvg(renderLabel({ ...screwSpec, hasFrame: false }, font));
 
-    assert.equal(svg.getElementsByTagName('rect').length, 0);
+    assert.equal(pathsWithAttribute(svg, 'data-frame').length, 0);
   });
 
   it('should draw the drive icon just before the drive size', () => {
