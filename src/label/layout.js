@@ -38,9 +38,10 @@ function iconWidthBesideText(inner, iconAspectRatio, widthLeftByText) {
   return Math.min(widestUsefulWidth, Math.max(usualWidth, widthLeftByText));
 }
 
-export function computeDriveColumnLayout(size, iconAspectRatio, { dimensionsWidth, driveWidth }) {
+export function computeDriveColumnLayout(size, iconAspectRatio, measureWidthsForHeight) {
   const margin = marginFor(size);
   const inner = innerZone(size, margin);
+  const { dimensionsWidth, driveWidth } = measureWidthsForHeight(inner.height);
   const widthForIconAndText = inner.width - driveWidth - 2 * margin;
   const iconWidth = iconWidthBesideText(inner, iconAspectRatio, widthForIconAndText - dimensionsWidth);
   const textWidth = widthForIconAndText - iconWidth;

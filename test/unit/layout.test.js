@@ -48,9 +48,10 @@ describe('computeLayout', () => {
 describe('computeDriveColumnLayout', () => {
   const size = { width: 45, height: 10 };
   const wantedWidths = { dimensionsWidth: 14, driveWidth: 5 };
+  const measureWidths = () => wantedWidths;
 
   it('should place the icon zone, the text zone and the drive zone from left to right, as tall as each other', () => {
-    const { iconZone, textZone, driveZone } = computeDriveColumnLayout(size, LYING_SCREW_ASPECT_RATIO, wantedWidths);
+    const { iconZone, textZone, driveZone } = computeDriveColumnLayout(size, LYING_SCREW_ASPECT_RATIO, measureWidths);
 
     assert.ok(iconZone.x + iconZone.width < textZone.x);
     assert.ok(textZone.x + textZone.width < driveZone.x);
@@ -60,7 +61,7 @@ describe('computeDriveColumnLayout', () => {
   });
 
   it('should give the text the width it wants and the icon zone the rest when there is room', () => {
-    const { iconZone, textZone } = computeDriveColumnLayout(size, LYING_SCREW_ASPECT_RATIO, wantedWidths);
+    const { iconZone, textZone } = computeDriveColumnLayout(size, LYING_SCREW_ASPECT_RATIO, measureWidths);
 
     assert.ok(isAlmostEqual(textZone.width, wantedWidths.dimensionsWidth));
     assert.ok(iconZone.width > size.width * 0.4 - 1.6, 'the icon zone did not take the room left');
@@ -69,14 +70,14 @@ describe('computeDriveColumnLayout', () => {
   it('should keep the icon zone at its usual share of a narrow label, shrinking the text instead', () => {
     const { iconZone: usualIconZone } = computeLayout(size, 'sideBySide', LYING_SCREW_ASPECT_RATIO);
 
-    const { iconZone, textZone } = computeDriveColumnLayout(size, LYING_SCREW_ASPECT_RATIO, { dimensionsWidth: 40, driveWidth: 5 });
+    const { iconZone, textZone } = computeDriveColumnLayout(size, LYING_SCREW_ASPECT_RATIO, () => ({ dimensionsWidth: 40, driveWidth: 5 }));
 
     assert.ok(isAlmostEqual(iconZone.width, usualIconZone.width));
     assert.ok(textZone.width < 40);
   });
 
   it('should never give the drawing more width than it can use at the height of the label', () => {
-    const { iconZone, textZone } = computeDriveColumnLayout(size, LYING_SCREW_ASPECT_RATIO, { dimensionsWidth: 1, driveWidth: 5 });
+    const { iconZone, textZone } = computeDriveColumnLayout(size, LYING_SCREW_ASPECT_RATIO, () => ({ dimensionsWidth: 1, driveWidth: 5 }));
 
     assert.ok(isAlmostEqual(iconZone.width, iconZone.height * LYING_SCREW_ASPECT_RATIO));
     assert.ok(textZone.width > 1, 'the room left by the drawing went nowhere');

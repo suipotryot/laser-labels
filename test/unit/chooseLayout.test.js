@@ -16,8 +16,14 @@ const screwSpec = {
 };
 
 describe('chooseLayout', () => {
+  it('should put the drive in a column beside big dimensions on a wide and low label', () => {
+    const wideLowSpec = { ...screwSpec, width: 45, height: 10, dimensions: '6x40', drive: { type: 'torx', size: 'T8H' } };
+
+    assert.equal(chooseLayout(wideLowSpec, font).orientation, 'driveColumn');
+  });
+
   it('should put a screw beside its text on a wide label', () => {
-    assert.equal(chooseLayout(screwSpec, font).orientation, 'sideBySide');
+    assert.equal(chooseLayout({ ...screwSpec, drive: null }, font).orientation, 'sideBySide');
   });
 
   it('should put the text above a screw on a tall label', () => {
