@@ -1,5 +1,5 @@
 import { placeLabelTextLines } from './placeLabelTextLines.js';
-import { capHeightPerFontSize } from '../text/fontMetrics.js';
+import { isTextTooSmallToRead } from '../text/isTextTooSmallToRead.js';
 import { hasLeadingIcon } from '../text/fitTextLines.js';
 import { thinnestDetailPerHeadRadius } from '../icons/driveIcons.js';
 import { thinnestHardwareDetail } from '../icons/hardwareIcons.js';
@@ -8,12 +8,7 @@ import { placeHardwareIcon } from './placeHardwareIcon.js';
 import { placeUsageIcons } from './placeUsageIcons.js';
 import { placeWrenchPictogram } from './placeWrenchPictogram.js';
 
-const MINIMUM_READABLE_CAP_HEIGHT_MILLIMETERS = 1.5;
 const MINIMUM_ENGRAVABLE_DETAIL_MILLIMETERS = 0.15;
-
-function isTextTooSmallToRead(font, { fontSize }) {
-  return fontSize * capHeightPerFontSize(font) < MINIMUM_READABLE_CAP_HEIGHT_MILLIMETERS;
-}
 
 function hasDriveIconTooDetailedToEngrave(placedLine) {
   if (!hasLeadingIcon(placedLine)) {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { placeWrenchPictogram } from '../../src/label/placeWrenchPictogram.js';
 import { placeLabelTextLines } from '../../src/label/placeLabelTextLines.js';
 import { chooseLayout } from '../../src/label/chooseLayout.js';
+import { COLUMNS } from '../../src/label/layout.js';
 import { loadTestFont } from './helpers/loadTestFont.js';
 import { extentOf, contoursOf } from './helpers/geometry.js';
 
@@ -19,6 +20,10 @@ const nutSpec = {
   wrenchSize: '13',
 };
 
+function wrenchExtentOf(outline) {
+  return extentOf(contoursOf(outline).flat());
+}
+
 function inkBoxOf({ text, x, baseline, fontSize }) {
   const { x1, y1, x2, y2 } = font.getPath(text, x, baseline, fontSize).getBoundingBox();
   return { left: x1, top: y1, right: x2, bottom: y2 };
@@ -34,8 +39,8 @@ describe('placeWrenchPictogram', () => {
 
     const { outline, sizeLine } = placeWrenchPictogram(nutSpec, font);
 
-    const iconExtent = extentOf(contoursOf(outline).flat());
-    assert.equal(orientation, 'columns');
+    const iconExtent = wrenchExtentOf(outline);
+    assert.equal(orientation, COLUMNS);
     assert.ok(iconExtent.left > iconZone.x + iconZone.width, 'the wrench is not on the right of the drawing');
     assert.ok(iconExtent.bottom < inkBoxOf(sizeLine).top, 'the wrench is not above its size');
   });
@@ -45,7 +50,7 @@ describe('placeWrenchPictogram', () => {
 
     const { outline, sizeLine } = placeWrenchPictogram(tallSpec, font);
 
-    const iconExtent = extentOf(contoursOf(outline).flat());
+    const iconExtent = wrenchExtentOf(outline);
     assert.ok(iconExtent.right < inkBoxOf(sizeLine).left, 'the wrench is not before its size');
   });
 
@@ -54,8 +59,8 @@ describe('placeWrenchPictogram', () => {
 
     const { outline } = placeWrenchPictogram(boltSpec, font);
 
-    const [, driveLine] = placeLabelTextLines(boltSpec, font);
-    const wrenchExtent = extentOf(contoursOf(outline).flat());
+    const driveLine = placeLabelTextLines(boltSpec, font).find(({ leadingIcon }) => leadingIcon);
+    const wrenchExtent = wrenchExtentOf(outline);
     assert.ok(wrenchExtent.left > driveLine.leadingIconCircle.x + driveLine.leadingIconCircle.radius, 'the wrench is not on the right of the drive');
   });
 });

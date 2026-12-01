@@ -110,9 +110,11 @@ describe('splitIconZoneFor', () => {
   const nutSpec = { hardwareType: 'nut', usages: ['metal'], wrenchSize: '13' };
 
   it('should keep the wrench in the usage row of a layout without columns', () => {
-    const { wrenchBox } = splitIconZoneFor(nutSpec, { orientation: 'sideBySide', iconZone });
+    const { wrenchBox, usageBoxes } = splitIconZoneFor(nutSpec, { orientation: 'sideBySide', iconZone });
 
-    assert.ok(wrenchBox, 'the wrench has no box');
+    const [usageBox] = usageBoxes;
+    assert.ok(wrenchBox.x > usageBox.x + usageBox.width, 'the wrench does not come after the usage');
+    assert.equal(wrenchBox.y, usageBox.y);
   });
 
   it('should leave the wrench out of the usage row of a layout with columns', () => {

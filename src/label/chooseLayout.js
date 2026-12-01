@@ -1,7 +1,8 @@
 import { computeColumnsLayout, computeLayout, ORIENTATIONS } from './layout.js';
 import { dimensionsLine, listColumnTexts, listTextZoneLines } from './listLabelLines.js';
 import { largestFittingFontSize, lineWidthPerFontSize } from '../text/fitTextLines.js';
-import { driveColumnWidthFor } from '../text/fitDriveColumn.js';
+import { driveColumnWidthFor, fitIconColumn } from '../text/fitDriveColumn.js';
+import { isTextTooSmallToRead } from '../text/isTextTooSmallToRead.js';
 import { aspectRatioOfHardwareIcon } from '../icons/hardwareIcons.js';
 import { splitIconZoneFor } from './splitIconZone.js';
 
@@ -35,6 +36,10 @@ function isInsideLabel({ textZone, columnZones }, { width }) {
   return textZone.width >= 0 && columnZones[0].x >= 0 && lastColumn.x + lastColumn.width <= width;
 }
 
+function areColumnTextsReadable({ columnZones }, spec, font) {
+  return listColumnTexts(spec).every((text, index) => !isTextTooSmallToRead(font, fitIconColumn(font, text, columnZones[index]).textLine));
+}
+
 function columnsLayoutsFor(spec, font, iconAspectRatio) {
   if (!hasColumns(spec)) {
     return [];
@@ -43,7 +48,7 @@ function columnsLayoutsFor(spec, font, iconAspectRatio) {
     dimensionsWidth: dimensionsWidthAtHeight(font, spec, height),
     columnWidths: listColumnTexts(spec).map((text) => driveColumnWidthFor(font, { text }, height)),
   });
-  return [computeColumnsLayout(spec, iconAspectRatio, measureWidthsForHeight)].filter((layout) => isInsideLabel(layout, spec));
+  return [computeColumnsLayout(spec, iconAspectRatio, measureWidthsForHeight)].filter((layout) => isInsideLabel(layout, spec) && areColumnTextsReadable(layout, spec, font));
 }
 
 export function chooseLayout(spec, font) {

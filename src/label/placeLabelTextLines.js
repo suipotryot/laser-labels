@@ -13,7 +13,8 @@ function placeDriveColumn(spec, font, driveZone) {
 }
 
 function placeDimensionsAndDriveColumn(spec, font, { textZone, columnZones }) {
-  return [...placeDimensions(spec, font, textZone), ...placeDriveColumn(spec, font, columnZones[0])];
+  const [driveZone] = columnZones;
+  return [...placeDimensions(spec, font, textZone), ...placeDriveColumn(spec, font, driveZone)];
 }
 
 export function placeLabelTextLines(spec, font) {

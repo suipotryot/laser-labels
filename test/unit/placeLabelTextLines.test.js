@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { placeLabelTextLines } from '../../src/label/placeLabelTextLines.js';
 import { loadTestFont } from './helpers/loadTestFont.js';
 import { chooseLayout } from '../../src/label/chooseLayout.js';
+import { COLUMNS } from '../../src/label/layout.js';
 
 const font = loadTestFont();
 
@@ -30,7 +31,7 @@ describe('placeLabelTextLines', () => {
 
     const { x2: dimensionsRight } = font.getPath(dimensionsLine.text, dimensionsLine.x, dimensionsLine.baseline, dimensionsLine.fontSize).getBoundingBox();
     const { x, y, radius } = driveLine.leadingIconCircle;
-    assert.equal(chooseLayout(wideLowSpec, font).orientation, 'columns');
+    assert.equal(chooseLayout(wideLowSpec, font).orientation, COLUMNS);
     assert.ok(x - radius > dimensionsRight, 'the drive icon is not on the right of the dimensions');
     assert.ok(y < driveLine.baseline - driveLine.fontSize * 0.7, 'the drive icon is not above the drive text');
     assert.ok(dimensionsLine.fontSize > 2 * driveLine.fontSize, 'the dimensions are not much bigger than the drive text');

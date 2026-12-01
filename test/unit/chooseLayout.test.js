@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { chooseLayout } from '../../src/label/chooseLayout.js';
+import { COLUMNS } from '../../src/label/layout.js';
 import { loadTestFont } from './helpers/loadTestFont.js';
 
 const font = loadTestFont();
@@ -19,19 +20,31 @@ describe('chooseLayout', () => {
   it('should put the drive in a column beside big dimensions on a wide and low label', () => {
     const wideLowSpec = { ...screwSpec, width: 45, height: 10, dimensions: '6x40', drive: { type: 'torx', size: 'T8H' } };
 
-    assert.equal(chooseLayout(wideLowSpec, font).orientation, 'columns');
+    assert.equal(chooseLayout(wideLowSpec, font).orientation, COLUMNS);
+  });
+
+  it('should keep the drive beside the drawing, as big as it can be, when there are no dimensions to enlarge', () => {
+    const driveOnlySpec = { ...screwSpec, width: 45, height: 10, dimensions: '', drive: { type: 'torx', size: 'T8H' } };
+
+    assert.equal(chooseLayout(driveOnlySpec, font).orientation, 'sideBySide');
   });
 
   it('should put the wrench in a column on a wide label, even without dimensions or drive', () => {
     const nutSpec = { ...screwSpec, width: 45, height: 10, hardwareType: 'nut', dimensions: '', drive: null, wrenchSize: '13' };
 
-    assert.equal(chooseLayout(nutSpec, font).orientation, 'columns');
+    assert.equal(chooseLayout(nutSpec, font).orientation, COLUMNS);
+  });
+
+  it('should not put the wrench in a column when its size would be too small to read there', () => {
+    const smallBoltSpec = { ...screwSpec, width: 20, height: 8, hardwareType: 'bolt', dimensions: '', drive: null, wrenchSize: '13' };
+
+    assert.notEqual(chooseLayout(smallBoltSpec, font).orientation, COLUMNS);
   });
 
   it('should not put the drive in a column on a label too narrow to hold it', () => {
     const narrowSpec = { ...screwSpec, width: 3, height: 8, dimensions: '6x40', drive: { type: 'torx', size: 'T8H' }, usages: ['metal', 'outdoor'] };
 
-    assert.notEqual(chooseLayout(narrowSpec, font).orientation, 'columns');
+    assert.notEqual(chooseLayout(narrowSpec, font).orientation, COLUMNS);
   });
 
   it('should put the text beside the drawing on a wide label with no drive', () => {
