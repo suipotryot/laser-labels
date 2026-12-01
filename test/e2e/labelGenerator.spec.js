@@ -138,6 +138,18 @@ test.describe('preview', () => {
     expect(iconBottom).toBeLessThan(driveSizeBox.top);
   });
 
+  test('should center a drawing that stands alone on the label', async ({ page }) => {
+    await page.getByLabel('Largeur (mm)').fill('45');
+    await page.getByLabel('Hauteur (mm)').fill('10');
+    await page.getByLabel('Type de quincaillerie').selectOption({ label: translate('fr', 'hardware.nail') });
+    await page.getByLabel('Dimensions de la pièce').fill('');
+
+    await expect(previewSvgOf(page).locator('path[data-hardware-outline="nail"]')).toHaveCount(1);
+    const silhouetteBox = await silhouetteBoxOf(page);
+    expect(silhouetteBox.left).toBeCloseTo(45 - silhouetteBox.right, 2);
+    expect(silhouetteBox.right - silhouetteBox.left).toBeGreaterThan(30);
+  });
+
   test('should explain an invalid width while keeping the last valid label greyed out', async ({ page }) => {
     await fillScrewLabel(page);
 

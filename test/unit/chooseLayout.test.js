@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { chooseLayout } from '../../src/label/chooseLayout.js';
-import { COLUMNS } from '../../src/label/layout.js';
+import { COLUMNS, computeLayout } from '../../src/label/layout.js';
 import { loadTestFont } from './helpers/loadTestFont.js';
 
 const font = loadTestFont();
@@ -55,6 +55,15 @@ describe('chooseLayout', () => {
     const roomOnTheLeft = iconZone.x;
     const roomOnTheRight = boltSpec.width - (textZone.x + textZone.width);
     assert.ok(Math.abs(roomOnTheLeft - roomOnTheRight) < 1e-9, `${roomOnTheLeft} mm on the left, ${roomOnTheRight} mm on the right`);
+  });
+
+  it('should give the whole inner label to a drawing with nothing beside it', () => {
+    const aloneNailSpec = { ...screwSpec, width: 45, height: 10, hardwareType: 'nail', dimensions: '', drive: null };
+
+    const { iconZone } = chooseLayout(aloneNailSpec, font);
+
+    const { iconZone: { x: margin, y, height } } = computeLayout(aloneNailSpec, 'sideBySide', 1);
+    assert.deepEqual(iconZone, { x: margin, y, width: aloneNailSpec.width - 2 * margin, height });
   });
 
   it('should not move the zones of a label with the text above the drawing', () => {

@@ -1,5 +1,5 @@
-import { computeColumnsLayout, computeLayout, ORIENTATIONS, STACKED } from './layout.js';
-import { columnText, dimensionsLine, listTextZoneLines } from './listLabelLines.js';
+import { computeColumnsLayout, computeDrawingAloneLayout, computeLayout, ORIENTATIONS, STACKED } from './layout.js';
+import { columnText, dimensionsLine, listLabelLines, listTextZoneLines } from './listLabelLines.js';
 import { largestFittingFontSize, lineWidthPerFontSize } from '../text/fitTextLines.js';
 import { driveColumnWidthFor, fitIconColumn } from '../text/fitDriveColumn.js';
 import { isTextTooSmallToRead } from '../text/isTextTooSmallToRead.js';
@@ -93,7 +93,14 @@ function centeredOnLabel(layout, spec, font) {
   return shiftedRightBy(tightLayout, Math.max(0, roomLeftOnTheRight / 2));
 }
 
+function hasNothingBesideTheDrawing(spec) {
+  return listLabelLines(spec).length === 0 && !hasColumn(spec);
+}
+
 export function chooseLayout(spec, font) {
+  if (hasNothingBesideTheDrawing(spec)) {
+    return computeDrawingAloneLayout(spec);
+  }
   const iconAspectRatio = aspectRatioOfHardwareIcon(spec.hardwareType);
   const scoreOf = (layout) => {
     const textSize = textSizeIn(layout, spec, font);
