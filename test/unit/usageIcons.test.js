@@ -14,9 +14,11 @@ function isClosed(contour) {
 
 function silhouetteOf(usageKey) {
   const { filled, strokes } = drawUsageIcon(usageKey);
-  const lines = contoursOf(strokes);
-  const [body, ...holes] = [...lines.filter(isClosed), ...contoursOf(filled)];
-  return { body, holes, strokes: lines.filter((line) => !isClosed(line)), extent: extentOf(onCurvePointsOf(body)) };
+  const strokeContours = contoursOf(strokes);
+  const closedStrokes = strokeContours.filter(isClosed);
+  const joints = strokeContours.filter((contour) => !isClosed(contour));
+  const [body, ...holes] = [...closedStrokes, ...contoursOf(filled)];
+  return { body, holes, strokes: joints, extent: extentOf(onCurvePointsOf(body)) };
 }
 
 function lengthOf(extent) {

@@ -54,6 +54,11 @@ function pathsWithAttribute(svg, attribute) {
   return Array.from(svg.getElementsByTagName('path')).filter((path) => path.hasAttribute(attribute));
 }
 
+function isRedLineOrBlueFill(path) {
+  const paint = `${path.getAttribute('fill')} ${path.getAttribute('stroke')}`;
+  return paint === 'none #ff0000' || paint === '#0000ff none';
+}
+
 function usageGroupsOf(svg) {
   return Array.from(svg.getElementsByTagName('g')).filter((group) => group.hasAttribute('data-usage-icon'));
 }
@@ -100,7 +105,7 @@ describe('renderLabel', () => {
       assert.equal(svg.hasAttribute(attribute), false, `the root element carries ${attribute}`);
     }
     for (const path of pathsInside(svg)) {
-      assert.ok(['#ff0000', '#0000ff'].includes(path.getAttribute('stroke') === 'none' ? path.getAttribute('fill') : path.getAttribute('stroke')), 'a path is neither a red line nor a blue fill');
+      assert.ok(isRedLineOrBlueFill(path), 'a path is neither a red line nor a blue fill');
     }
   });
 
@@ -326,7 +331,7 @@ describe('renderLabel', () => {
       assert.equal(path.getAttribute('stroke'), '#ff0000');
     }
     for (const point of strokePaths.flatMap(onCurvePointsOf)) {
-      assert.ok(isInsideZone(point, iconZone), );
+      assert.ok(isInsideZone(point, iconZone), `(${point.x}, ${point.y}) is outside the icon zone`);
     }
   });
 

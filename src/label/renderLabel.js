@@ -26,12 +26,12 @@ function frameCorners({ width, height }) {
   ];
 }
 
-function renderLinePath(attributes, commands) {
-  return svgMarkup`<path ${attributes} fill="none" stroke="${LINE_COLOR}" stroke-width="${STROKE_WIDTH}" d="${toSvgPathData(commands)}"/>`;
+function renderLinePath(attributesMarkup, commands) {
+  return svgMarkup`<path ${attributesMarkup} fill="none" stroke="${LINE_COLOR}" stroke-width="${STROKE_WIDTH}" d="${toSvgPathData(commands)}"/>`;
 }
 
-function renderFillPath(attributes, commands) {
-  return `<path ${attributes} fill="${FILL_COLOR}" fill-rule="evenodd" stroke="none" d="${toSvgPathData(commands)}"/>`;
+function renderFillPath(attributesMarkup, commands) {
+  return svgMarkup`<path ${attributesMarkup} fill="${FILL_COLOR}" fill-rule="evenodd" stroke="none" d="${toSvgPathData(commands)}"/>`;
 }
 
 function renderFrame(spec) {
