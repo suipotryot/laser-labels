@@ -1,5 +1,5 @@
 import { chooseLayout } from './chooseLayout.js';
-import { COLUMNS } from './layout.js';
+import { COLUMNS, STACKED } from './layout.js';
 import { dimensionsLine, driveLine, listLabelLines } from './listLabelLines.js';
 import { fitTextLines } from '../text/fitTextLines.js';
 import { fitDriveColumn } from '../text/fitDriveColumn.js';
@@ -21,5 +21,5 @@ export function placeLabelTextLines(spec, font) {
   if (layout.orientation === COLUMNS) {
     return placeDimensionsAndDriveColumn(spec, font, layout);
   }
-  return fitTextLines(font, listLabelLines(spec), layout.textZone, { centered: layout.orientation === 'stacked' });
+  return fitTextLines(font, listLabelLines(spec), layout.textZone, { centered: layout.orientation === STACKED });
 }

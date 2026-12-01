@@ -4,6 +4,8 @@ import { placeLabelTextLines } from '../../src/label/placeLabelTextLines.js';
 import { loadTestFont } from './helpers/loadTestFont.js';
 import { chooseLayout } from '../../src/label/chooseLayout.js';
 import { COLUMNS } from '../../src/label/layout.js';
+import { placeHardwareIcon } from '../../src/label/placeHardwareIcon.js';
+import { outlineExtentOf } from './helpers/geometry.js';
 
 const font = loadTestFont();
 
@@ -35,6 +37,18 @@ describe('placeLabelTextLines', () => {
     assert.ok(x - radius > dimensionsRight, 'the drive icon is not on the right of the dimensions');
     assert.ok(y < driveLine.baseline - driveLine.fontSize * 0.7, 'the drive icon is not above the drive text');
     assert.ok(dimensionsLine.fontSize > 2 * driveLine.fontSize, 'the dimensions are not much bigger than the drive text');
+  });
+
+  it('should center the drawing and the dimensions on the label when the dimensions leave room on the right', () => {
+    const boltSpec = { ...screwSpec, width: 45, height: 10, hardwareType: 'bolt', dimensions: '3,5x20', drive: null };
+
+    const [dimensionsLine] = placeLabelTextLines(boltSpec, font);
+
+    const { outline } = placeHardwareIcon(boltSpec, font);
+    const { left: drawingLeft } = outlineExtentOf(outline);
+    const { x2: dimensionsRight } = font.getPath(dimensionsLine.text, dimensionsLine.x, dimensionsLine.baseline, dimensionsLine.fontSize).getBoundingBox();
+    const rightMargin = boltSpec.width - dimensionsRight;
+    assert.ok(Math.abs(drawingLeft - rightMargin) < 1e-6, `${drawingLeft} mm on the left, ${rightMargin} mm on the right`);
   });
 
   it('should center the text of a label whose text stands above the drawing', () => {

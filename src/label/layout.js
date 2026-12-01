@@ -2,6 +2,7 @@ const MARGIN_RATIO = 0.08;
 const ICON_SHARE = 0.4;
 
 export const COLUMNS = 'columns';
+export const STACKED = 'stacked';
 
 function marginFor({ width, height }) {
   return Math.min(width, height) * MARGIN_RATIO;
@@ -29,7 +30,7 @@ function splitTextAboveIcon(inner, gap, iconAspectRatio) {
 
 const SPLITS = {
   sideBySide: splitSideBySide,
-  stacked: splitTextAboveIcon,
+  [STACKED]: splitTextAboveIcon,
 };
 
 export const ORIENTATIONS = Object.keys(SPLITS);

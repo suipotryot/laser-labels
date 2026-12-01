@@ -47,6 +47,23 @@ describe('chooseLayout', () => {
     assert.notEqual(chooseLayout(narrowSpec, font).orientation, COLUMNS);
   });
 
+  it('should leave the same room on both sides of a drawing and its dimensions on a wide label', () => {
+    const boltSpec = { ...screwSpec, width: 45, height: 10, hardwareType: 'bolt', dimensions: '3,5x20', drive: null };
+
+    const { iconZone, textZone } = chooseLayout(boltSpec, font);
+
+    const roomOnTheLeft = iconZone.x;
+    const roomOnTheRight = boltSpec.width - (textZone.x + textZone.width);
+    assert.ok(Math.abs(roomOnTheLeft - roomOnTheRight) < 1e-9, `${roomOnTheLeft} mm on the left, ${roomOnTheRight} mm on the right`);
+  });
+
+  it('should not move the zones of a label with the text above the drawing', () => {
+    const { iconZone, textZone } = chooseLayout({ ...screwSpec, width: 20, height: 60 }, font);
+
+    assert.equal(iconZone.x, textZone.x);
+    assert.equal(iconZone.width, textZone.width);
+  });
+
   it('should put the text beside the drawing on a wide label with no drive', () => {
     assert.equal(chooseLayout({ ...screwSpec, drive: null }, font).orientation, 'sideBySide');
   });

@@ -1,4 +1,4 @@
-import { computeColumnsLayout, computeLayout, ORIENTATIONS } from './layout.js';
+import { computeColumnsLayout, computeLayout, ORIENTATIONS, STACKED } from './layout.js';
 import { columnText, dimensionsLine, listTextZoneLines } from './listLabelLines.js';
 import { largestFittingFontSize, lineWidthPerFontSize } from '../text/fitTextLines.js';
 import { driveColumnWidthFor, fitIconColumn } from '../text/fitDriveColumn.js';
@@ -50,6 +50,49 @@ function columnsLayoutsFor(spec, font, iconAspectRatio) {
   return [computeColumnsLayout(spec, iconAspectRatio, measureWidthsForHeight)].filter((layout) => isInsideLabel(layout, spec) && isColumnTextReadable(layout, spec, font));
 }
 
+function textInkWidthIn({ orientation, textZone }, spec, font) {
+  const lines = listTextZoneLines(spec, orientation);
+  if (lines.length === 0) {
+    return 0;
+  }
+  const baseFontSize = largestFittingFontSize(font, lines, textZone);
+  return Math.max(...lines.map((line) => baseFontSize * (line.scale ?? 1) * lineWidthPerFontSize(font, line)));
+}
+
+function shiftedRightBy(layout, shift) {
+  const { iconZone, textZone, columnZone } = layout;
+  return {
+    ...layout,
+    iconZone: { ...iconZone, x: iconZone.x + shift },
+    textZone: { ...textZone, x: textZone.x + shift },
+    ...(columnZone && { columnZone: { ...columnZone, x: columnZone.x + shift } }),
+  };
+}
+
+function contentRightOf({ textZone, columnZone }) {
+  return columnZone ? columnZone.x + columnZone.width : textZone.x + textZone.width;
+}
+
+function withTextZoneAroundItsInk(layout, inkWidth) {
+  const { textZone, columnZone } = layout;
+  const gapBeforeColumn = columnZone ? columnZone.x - textZone.x - textZone.width : 0;
+  const columnAfterInk = columnZone && { columnZone: { ...columnZone, x: textZone.x + inkWidth + gapBeforeColumn } };
+  return { ...layout, textZone: { ...textZone, width: inkWidth }, ...columnAfterInk };
+}
+
+function hasContentBesideTheDrawing(layout, spec) {
+  return layout.orientation !== STACKED && (listTextZoneLines(spec, layout.orientation).length > 0 || Boolean(layout.columnZone));
+}
+
+function centeredOnLabel(layout, spec, font) {
+  if (!hasContentBesideTheDrawing(layout, spec)) {
+    return layout;
+  }
+  const tightLayout = withTextZoneAroundItsInk(layout, textInkWidthIn(layout, spec, font));
+  const roomLeftOnTheRight = spec.width - tightLayout.iconZone.x - contentRightOf(tightLayout);
+  return shiftedRightBy(tightLayout, Math.max(0, roomLeftOnTheRight / 2));
+}
+
 export function chooseLayout(spec, font) {
   const iconAspectRatio = aspectRatioOfHardwareIcon(spec.hardwareType);
   const scoreOf = (layout) => {
@@ -60,5 +103,6 @@ export function chooseLayout(spec, font) {
     ...columnsLayoutsFor(spec, font, iconAspectRatio),
     ...ORIENTATIONS.map((orientation) => computeLayout(spec, orientation, iconAspectRatio)),
   ];
-  return layouts.reduce((best, layout) => (scoreOf(layout) > scoreOf(best) ? layout : best));
+  const bestLayout = layouts.reduce((best, layout) => (scoreOf(layout) > scoreOf(best) ? layout : best));
+  return centeredOnLabel(bestLayout, spec, font);
 }
