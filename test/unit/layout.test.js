@@ -47,25 +47,17 @@ describe('computeLayout', () => {
 
 describe('computeColumnsLayout', () => {
   const size = { width: 45, height: 10 };
-  const wantedWidths = { dimensionsWidth: 14, columnWidths: [5] };
+  const wantedWidths = { dimensionsWidth: 14, columnWidth: 5 };
   const measureWidths = () => wantedWidths;
 
   it('should place the icon zone, the text zone and the column from left to right, as tall as each other', () => {
-    const { iconZone, textZone, columnZones } = computeColumnsLayout(size, LYING_SCREW_ASPECT_RATIO, measureWidths);
+    const { iconZone, textZone, columnZone } = computeColumnsLayout(size, LYING_SCREW_ASPECT_RATIO, measureWidths);
 
     assert.ok(iconZone.x + iconZone.width < textZone.x);
-    assert.ok(textZone.x + textZone.width < columnZones[0].x);
+    assert.ok(textZone.x + textZone.width < columnZone.x);
     assert.equal(iconZone.height, textZone.height);
-    assert.equal(textZone.height, columnZones[0].height);
-    assert.equal(iconZone.y, columnZones[0].y);
-  });
-
-  it('should place several columns from left to right, each as wide as it wants', () => {
-    const { columnZones } = computeColumnsLayout(size, LYING_SCREW_ASPECT_RATIO, () => ({ dimensionsWidth: 14, columnWidths: [5, 4] }));
-
-    assert.ok(columnZones[0].x + columnZones[0].width < columnZones[1].x);
-    assert.ok(isAlmostEqual(columnZones[0].width, 5));
-    assert.ok(isAlmostEqual(columnZones[1].width, 4));
+    assert.equal(textZone.height, columnZone.height);
+    assert.equal(iconZone.y, columnZone.y);
   });
 
   it('should give the text the width it wants and the icon zone the rest when there is room', () => {
@@ -80,24 +72,24 @@ describe('computeColumnsLayout', () => {
   it('should keep the icon zone at its usual share of a narrow label, shrinking the text instead', () => {
     const { iconZone: usualIconZone } = computeLayout(size, 'sideBySide', LYING_SCREW_ASPECT_RATIO);
 
-    const { iconZone, textZone } = computeColumnsLayout(size, LYING_SCREW_ASPECT_RATIO, () => ({ dimensionsWidth: 40, columnWidths: [5] }));
+    const { iconZone, textZone } = computeColumnsLayout(size, LYING_SCREW_ASPECT_RATIO, () => ({ dimensionsWidth: 40, columnWidth: 5 }));
 
     assert.ok(isAlmostEqual(iconZone.width, usualIconZone.width));
     assert.ok(textZone.width < 40);
   });
 
   it('should never give the drawing more width than it can use at the height of the label', () => {
-    const { iconZone, textZone } = computeColumnsLayout(size, LYING_SCREW_ASPECT_RATIO, () => ({ dimensionsWidth: 1, columnWidths: [5] }));
+    const { iconZone, textZone } = computeColumnsLayout(size, LYING_SCREW_ASPECT_RATIO, () => ({ dimensionsWidth: 1, columnWidth: 5 }));
 
     assert.ok(isAlmostEqual(iconZone.width, iconZone.height * LYING_SCREW_ASPECT_RATIO));
     assert.ok(textZone.width > 1, 'the room left by the drawing went nowhere');
   });
 
   it('should bring the columns right after the drawing when there are no dimensions', () => {
-    const { iconZone, textZone, columnZones } = computeColumnsLayout(size, LYING_SCREW_ASPECT_RATIO, () => ({ dimensionsWidth: 0, columnWidths: [5] }));
+    const { iconZone, textZone, columnZone } = computeColumnsLayout(size, LYING_SCREW_ASPECT_RATIO, () => ({ dimensionsWidth: 0, columnWidth: 5 }));
 
     assert.equal(textZone.width, 0);
-    assert.ok(isAlmostEqual(columnZones[0].x, textZone.x));
-    assert.ok(columnZones[0].x > iconZone.x + iconZone.width);
+    assert.ok(isAlmostEqual(columnZone.x, textZone.x));
+    assert.ok(columnZone.x > iconZone.x + iconZone.width);
   });
 });

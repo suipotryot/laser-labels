@@ -8,13 +8,12 @@ function placeDimensions(spec, font, textZone) {
   return dimensionsLine(spec) ? fitTextLines(font, [dimensionsLine(spec)], textZone) : [];
 }
 
-function placeDriveColumn(spec, font, driveZone) {
-  return driveLine(spec) ? [fitDriveColumn(font, driveLine(spec), driveZone)] : [];
+function placeDriveColumn(spec, font, columnZone) {
+  return driveLine(spec) ? [fitDriveColumn(font, driveLine(spec), columnZone)] : [];
 }
 
-function placeDimensionsAndDriveColumn(spec, font, { textZone, columnZones }) {
-  const [driveZone] = columnZones;
-  return [...placeDimensions(spec, font, textZone), ...placeDriveColumn(spec, font, driveZone)];
+function placeDimensionsAndDriveColumn(spec, font, { textZone, columnZone }) {
+  return [...placeDimensions(spec, font, textZone), ...placeDriveColumn(spec, font, columnZone)];
 }
 
 export function placeLabelTextLines(spec, font) {

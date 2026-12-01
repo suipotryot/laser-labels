@@ -1,7 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { placeWrenchPictogram } from '../../src/label/placeWrenchPictogram.js';
-import { placeLabelTextLines } from '../../src/label/placeLabelTextLines.js';
 import { chooseLayout } from '../../src/label/chooseLayout.js';
 import { COLUMNS } from '../../src/label/layout.js';
 import { loadTestFont } from './helpers/loadTestFont.js';
@@ -52,15 +51,5 @@ describe('placeWrenchPictogram', () => {
 
     const iconExtent = wrenchExtentOf(outline);
     assert.ok(iconExtent.right < inkBoxOf(sizeLine).left, 'the wrench is not before its size');
-  });
-
-  it('should put the wrench column on the right of the drive column', () => {
-    const boltSpec = { ...nutSpec, hardwareType: 'bolt', dimensions: 'M8x40', drive: { type: 'torx', size: 'T40' } };
-
-    const { outline } = placeWrenchPictogram(boltSpec, font);
-
-    const driveLine = placeLabelTextLines(boltSpec, font).find(({ leadingIcon }) => leadingIcon);
-    const wrenchExtent = wrenchExtentOf(outline);
-    assert.ok(wrenchExtent.left > driveLine.leadingIconCircle.x + driveLine.leadingIconCircle.radius, 'the wrench is not on the right of the drive');
   });
 });

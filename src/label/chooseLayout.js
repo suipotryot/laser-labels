@@ -1,5 +1,5 @@
 import { computeColumnsLayout, computeLayout, ORIENTATIONS } from './layout.js';
-import { dimensionsLine, listColumnTexts, listTextZoneLines } from './listLabelLines.js';
+import { columnText, dimensionsLine, listTextZoneLines } from './listLabelLines.js';
 import { largestFittingFontSize, lineWidthPerFontSize } from '../text/fitTextLines.js';
 import { driveColumnWidthFor, fitIconColumn } from '../text/fitDriveColumn.js';
 import { isTextTooSmallToRead } from '../text/isTextTooSmallToRead.js';
@@ -27,28 +27,27 @@ function dimensionsWidthAtHeight(font, spec, height) {
   return fontSize * line.scale * lineWidthPerFontSize(font, line);
 }
 
-function hasColumns(spec) {
-  return listColumnTexts(spec).length > 0;
+function hasColumn(spec) {
+  return Boolean(columnText(spec));
 }
 
-function isInsideLabel({ textZone, columnZones }, { width }) {
-  const lastColumn = columnZones.at(-1);
-  return textZone.width >= 0 && columnZones[0].x >= 0 && lastColumn.x + lastColumn.width <= width;
+function isInsideLabel({ textZone, columnZone }, { width }) {
+  return textZone.width >= 0 && columnZone.x >= 0 && columnZone.x + columnZone.width <= width;
 }
 
-function areColumnTextsReadable({ columnZones }, spec, font) {
-  return listColumnTexts(spec).every((text, index) => !isTextTooSmallToRead(font, fitIconColumn(font, text, columnZones[index]).textLine));
+function isColumnTextReadable({ columnZone }, spec, font) {
+  return !isTextTooSmallToRead(font, fitIconColumn(font, columnText(spec), columnZone).textLine);
 }
 
 function columnsLayoutsFor(spec, font, iconAspectRatio) {
-  if (!hasColumns(spec)) {
+  if (!hasColumn(spec)) {
     return [];
   }
   const measureWidthsForHeight = (height) => ({
     dimensionsWidth: dimensionsWidthAtHeight(font, spec, height),
-    columnWidths: listColumnTexts(spec).map((text) => driveColumnWidthFor(font, { text }, height)),
+    columnWidth: driveColumnWidthFor(font, { text: columnText(spec) }, height),
   });
-  return [computeColumnsLayout(spec, iconAspectRatio, measureWidthsForHeight)].filter((layout) => isInsideLabel(layout, spec) && areColumnTextsReadable(layout, spec, font));
+  return [computeColumnsLayout(spec, iconAspectRatio, measureWidthsForHeight)].filter((layout) => isInsideLabel(layout, spec) && isColumnTextReadable(layout, spec, font));
 }
 
 export function chooseLayout(spec, font) {

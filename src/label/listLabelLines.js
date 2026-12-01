@@ -18,6 +18,6 @@ export function listTextZoneLines(spec, orientation) {
   return orientation === COLUMNS ? [dimensionsLine(spec)].filter(Boolean) : listLabelLines(spec);
 }
 
-export function listColumnTexts(spec) {
-  return [spec.drive?.size, spec.wrenchSize].filter(Boolean);
+export function columnText(spec) {
+  return spec.drive?.size ?? spec.wrenchSize;
 }

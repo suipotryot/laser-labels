@@ -40,35 +40,21 @@ function iconWidthBesideText(inner, iconAspectRatio, widthLeftByText) {
   return Math.min(widestUsefulWidth, Math.max(usualWidth, widthLeftByText));
 }
 
-function columnZonesFrom(inner, left, margin, columnWidths) {
-  let columnLeft = left;
-  return columnWidths.map((width) => {
-    const zone = { ...inner, x: columnLeft, width };
-    columnLeft += width + margin;
-    return zone;
-  });
-}
-
-function sumOf(widths) {
-  return widths.reduce((total, width) => total + width, 0);
-}
-
 export function computeColumnsLayout(size, iconAspectRatio, measureWidthsForHeight) {
   const margin = marginFor(size);
   const inner = innerZone(size, margin);
-  const { dimensionsWidth, columnWidths } = measureWidthsForHeight(inner.height);
+  const { dimensionsWidth, columnWidth } = measureWidthsForHeight(inner.height);
   const hasText = dimensionsWidth > 0;
-  const columnsWidth = sumOf(columnWidths) + (columnWidths.length - 1) * margin;
-  const widthForIconAndText = inner.width - columnsWidth - (hasText ? 2 : 1) * margin;
+  const widthForIconAndText = inner.width - columnWidth - (hasText ? 2 : 1) * margin;
   const iconWidth = iconWidthBesideText(inner, iconAspectRatio, widthForIconAndText - dimensionsWidth);
   const textWidth = hasText ? widthForIconAndText - iconWidth : 0;
   const textLeft = inner.x + iconWidth + margin;
-  const columnsLeft = textLeft + textWidth + (hasText ? margin : 0);
+  const columnLeft = textLeft + textWidth + (hasText ? margin : 0);
   return {
     orientation: COLUMNS,
     iconZone: { ...inner, width: iconWidth },
     textZone: { ...inner, x: textLeft, width: textWidth },
-    columnZones: columnZonesFrom(inner, columnsLeft, margin, columnWidths),
+    columnZone: { ...inner, x: columnLeft, width: columnWidth },
   };
 }
 

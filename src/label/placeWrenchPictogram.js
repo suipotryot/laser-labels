@@ -24,9 +24,8 @@ function placeWrenchInUsageRow(spec, font, layout) {
   return { outline: placeInCircle(drawWrenchIcon(), wrenchIconCircleIn(wrenchBox)), sizeLine };
 }
 
-function placeWrenchInColumn(spec, font, { columnZones }) {
-  const wrenchZone = columnZones.at(-1);
-  const { iconCircle, textLine } = fitIconColumn(font, spec.wrenchSize, wrenchZone);
+function placeWrenchInColumn(spec, font, { columnZone }) {
+  const { iconCircle, textLine } = fitIconColumn(font, spec.wrenchSize, columnZone);
   return { outline: placeInCircle(drawWrenchIcon(), iconCircle), sizeLine: textLine };
 }
 
