@@ -144,6 +144,14 @@ button:disabled {
   opacity: 0.4;
 }
 
+#preview svg path[fill="#0000ff"] {
+  fill: #000;
+}
+
+#preview svg path[stroke="#ff0000"] {
+  stroke: #000;
+}
+
 #preview svg {
   display: block;
   width: 100%;

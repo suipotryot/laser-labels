@@ -109,6 +109,23 @@ test.describe('preview', () => {
     expect(await textLinesOf(page)).toEqual(['3,5x50', 'PZ2']);
   });
 
+  test('should show every line and every fill in black, as the engraving will look, while the downloaded file keeps its colors', async ({ page }) => {
+    await fillScrewLabel(page);
+    await page.getByLabel('Extérieur').check();
+
+    const paints = await page.locator('#preview svg path').evaluateAll((paths) => paths.map((path) => {
+      const { fill, stroke } = getComputedStyle(path);
+      return { fill, stroke, declaredFill: path.getAttribute('fill') };
+    }));
+    const blackOrNone = (paint) => paint === 'rgb(0, 0, 0)' || paint === 'none';
+    expect(paints.length).toBeGreaterThan(0);
+    expect(paints.every(({ fill, stroke }) => blackOrNone(fill) && blackOrNone(stroke))).toBe(true);
+    expect(paints.some(({ declaredFill }) => declaredFill === '#0000ff')).toBe(true);
+    const downloadedSvg = await readFile(await (await downloadLabel(page)).path(), 'utf8');
+    expect(downloadedSvg).toContain('stroke="#ff0000"');
+    expect(downloadedSvg).toContain('fill="#0000ff"');
+  });
+
   test('should draw the icon of the chosen drive just before its size', async ({ page }) => {
     await fillScrewLabel(page);
     await page.getByLabel("Type d'empreinte").selectOption({ label: 'Torx inviolable' });
