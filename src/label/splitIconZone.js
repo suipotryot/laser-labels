@@ -1,3 +1,5 @@
+import { aspectRatioOfHardwareIcon } from '../icons/hardwareIcons.js';
+
 const USAGE_ROW_HEIGHT_SHARE = 0.25;
 const GAP_TO_USAGE_SIDE_RATIO = 0.25;
 const WRENCH_WIDTH_IN_USAGE_SIDES = 2;
@@ -12,12 +14,22 @@ function rowWidthInSides(slotWidths) {
   return slotWidths.reduce((total, width) => total + width, 0) + gapCount * GAP_TO_USAGE_SIDE_RATIO;
 }
 
-function sideFor(iconZone, slotWidths) {
-  return Math.min(iconZone.height * USAGE_ROW_HEIGHT_SHARE, iconZone.width / rowWidthInSides(slotWidths));
-}
-
 function rowHeightFor(side) {
   return side * (1 + GAP_TO_USAGE_SIDE_RATIO);
+}
+
+function sideFittingUnderDrawing(iconZone, drawingAspectRatio) {
+  const drawingHeightAtFullWidth = iconZone.width / drawingAspectRatio;
+  const heightLeftUnderDrawing = Math.max(0, iconZone.height - drawingHeightAtFullWidth);
+  return heightLeftUnderDrawing / (1 + GAP_TO_USAGE_SIDE_RATIO);
+}
+
+function sideFor(iconZone, slotWidths, drawingAspectRatio) {
+  const biggestSideForHeight = Math.max(
+    iconZone.height * USAGE_ROW_HEIGHT_SHARE,
+    sideFittingUnderDrawing(iconZone, drawingAspectRatio),
+  );
+  return Math.min(biggestSideForHeight, iconZone.width / rowWidthInSides(slotWidths));
 }
 
 function slotBoxesAlongTheBottom(iconZone, slotWidths, side) {
@@ -30,12 +42,12 @@ function slotBoxesAlongTheBottom(iconZone, slotWidths, side) {
   });
 }
 
-export function splitIconZone(iconZone, usageCount, { hasWrench = false } = {}) {
+export function splitIconZone(iconZone, usageCount, { drawingAspectRatio, hasWrench = false }) {
   const slotWidths = slotWidthsInSides(usageCount, hasWrench);
   if (slotWidths.length === 0) {
     return { drawingZone: iconZone, usageBoxes: [], wrenchBox: null };
   }
-  const side = sideFor(iconZone, slotWidths);
+  const side = sideFor(iconZone, slotWidths, drawingAspectRatio);
   const boxes = slotBoxesAlongTheBottom(iconZone, slotWidths, side);
   return {
     drawingZone: { ...iconZone, height: iconZone.height - rowHeightFor(side) },
@@ -45,5 +57,8 @@ export function splitIconZone(iconZone, usageCount, { hasWrench = false } = {}) 
 }
 
 export function splitIconZoneFor(spec, iconZone) {
-  return splitIconZone(iconZone, spec.usages.length, { hasWrench: Boolean(spec.wrenchSize) });
+  return splitIconZone(iconZone, spec.usages.length, {
+    drawingAspectRatio: aspectRatioOfHardwareIcon(spec.hardwareType),
+    hasWrench: Boolean(spec.wrenchSize),
+  });
 }

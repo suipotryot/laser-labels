@@ -294,6 +294,16 @@ describe('renderLabel', () => {
     assert.deepEqual(usageGroupsOf(svg).map((group) => group.getAttribute('data-usage-icon')), ['metal', 'outdoor', 'masonry']);
   });
 
+  it('should draw the usages taller than a quarter of the icon zone when the silhouette leaves room under it', () => {
+    const wideSpec = { ...screwSpec, width: 45, height: 10, dimensions: '6x40', drive: { type: 'torx', size: 'T8H' }, hasFrame: true, usages: ['metal', 'outdoor', 'masonry'] };
+    const { iconZone } = chooseLayout(wideSpec, font);
+    const svg = parseSvg(renderLabel(wideSpec, font));
+
+    const usageYs = usageGroupsOf(svg).flatMap(pathsInside).flatMap(onCurvePointsOf).map(({ y }) => y);
+    const usageHeight = Math.max(...usageYs) - Math.min(...usageYs);
+    assert.ok(usageHeight > iconZone.height * 0.25, `the usages are only ${usageHeight} mm tall`);
+  });
+
   it('should keep the usages below the silhouette, inside the icon zone', () => {
     const usagesSpec = { ...screwSpec, usages: ['metal', 'outdoor', 'masonry'] };
     const { iconZone } = chooseLayout(usagesSpec, font);
