@@ -21,7 +21,7 @@ function rowHeightFor(side) {
 function sideFittingUnderDrawing(iconZone, drawingAspectRatio) {
   const drawingHeightAtFullWidth = iconZone.width / drawingAspectRatio;
   const heightLeftUnderDrawing = Math.max(0, iconZone.height - drawingHeightAtFullWidth);
-  return heightLeftUnderDrawing / (1 + GAP_TO_USAGE_SIDE_RATIO);
+  return heightLeftUnderDrawing / rowHeightFor(1);
 }
 
 function sideFor(iconZone, slotWidths, drawingAspectRatio) {
@@ -42,7 +42,14 @@ function slotBoxesAlongTheBottom(iconZone, slotWidths, side) {
   });
 }
 
+function assertDrawingAspectRatioIsPositive(drawingAspectRatio) {
+  if (!(drawingAspectRatio > 0 && Number.isFinite(drawingAspectRatio))) {
+    throw new Error(`The drawing aspect ratio must be a positive number, got: ${drawingAspectRatio}`);
+  }
+}
+
 export function splitIconZone(iconZone, usageCount, { drawingAspectRatio, hasWrench = false }) {
+  assertDrawingAspectRatioIsPositive(drawingAspectRatio);
   const slotWidths = slotWidthsInSides(usageCount, hasWrench);
   if (slotWidths.length === 0) {
     return { drawingZone: iconZone, usageBoxes: [], wrenchBox: null };

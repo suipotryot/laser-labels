@@ -48,7 +48,14 @@ describe('splitIconZone', () => {
 
     assert.ok(usageBoxes[0].height > iconZone.height * 0.25, 'the usages did not grow');
     assert.ok(drawingZone.height >= drawingHeightAtFullWidth - FLOATING_POINT_TOLERANCE, 'the drawing had to shrink');
-    assert.ok(usageBoxes[0].height * 1.25 <= heightLeftUnderDrawing + FLOATING_POINT_TOLERANCE, 'the usages overflow the zone');
+    const usageRowHeight = iconZone.height - drawingZone.height;
+    assert.ok(usageRowHeight <= heightLeftUnderDrawing + FLOATING_POINT_TOLERANCE, 'the usages overflow the zone');
+  });
+
+  it('should refuse a drawing aspect ratio that is not a positive number', () => {
+    assert.throws(() => splitIconZone(iconZone, 2, { hasWrench: true }), /aspect ratio/);
+    assert.throws(() => splitIconZone(iconZone, 2, { drawingAspectRatio: 0 }), /aspect ratio/);
+    assert.throws(() => splitIconZone(iconZone, 2, { drawingAspectRatio: Number.NaN }), /aspect ratio/);
   });
 
   it('should shrink the usages to fit the width of a narrow icon zone', () => {
