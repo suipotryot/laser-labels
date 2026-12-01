@@ -1,4 +1,4 @@
-import { computeColumnsLayout, computeLayout, ORIENTATIONS } from './layout.js';
+import { computeColumnsLayout, computeLayout, ORIENTATIONS, STACKED } from './layout.js';
 import { columnText, dimensionsLine, listTextZoneLines } from './listLabelLines.js';
 import { largestFittingFontSize, lineWidthPerFontSize } from '../text/fitTextLines.js';
 import { driveColumnWidthFor, fitIconColumn } from '../text/fitDriveColumn.js';
@@ -59,38 +59,38 @@ function textInkWidthIn({ orientation, textZone }, spec, font) {
   return Math.max(...lines.map((line) => baseFontSize * (line.scale ?? 1) * lineWidthPerFontSize(font, line)));
 }
 
-function shiftedRight(zone, shift) {
-  return { ...zone, x: zone.x + shift };
+function shiftedRightBy(layout, shift) {
+  const { iconZone, textZone, columnZone } = layout;
+  return {
+    ...layout,
+    iconZone: { ...iconZone, x: iconZone.x + shift },
+    textZone: { ...textZone, x: textZone.x + shift },
+    ...(columnZone && { columnZone: { ...columnZone, x: columnZone.x + shift } }),
+  };
 }
 
 function contentRightOf({ textZone, columnZone }) {
   return columnZone ? columnZone.x + columnZone.width : textZone.x + textZone.width;
 }
 
-function withTextTightAroundItsInk(layout, inkWidth) {
+function withTextZoneAroundItsInk(layout, inkWidth) {
   const { textZone, columnZone } = layout;
   const gapBeforeColumn = columnZone ? columnZone.x - textZone.x - textZone.width : 0;
-  const tightTextZone = { ...textZone, width: inkWidth };
-  const tightColumnZone = columnZone && { ...columnZone, x: textZone.x + inkWidth + gapBeforeColumn };
-  return { ...layout, textZone: tightTextZone, ...(columnZone && { columnZone: tightColumnZone }) };
+  const columnAfterInk = columnZone && { columnZone: { ...columnZone, x: textZone.x + inkWidth + gapBeforeColumn } };
+  return { ...layout, textZone: { ...textZone, width: inkWidth }, ...columnAfterInk };
 }
 
 function hasContentBesideTheDrawing(layout, spec) {
-  return layout.orientation !== 'stacked' && (listTextZoneLines(spec, layout.orientation).length > 0 || Boolean(layout.columnZone));
+  return layout.orientation !== STACKED && (listTextZoneLines(spec, layout.orientation).length > 0 || Boolean(layout.columnZone));
 }
 
 function centeredOnLabel(layout, spec, font) {
   if (!hasContentBesideTheDrawing(layout, spec)) {
     return layout;
   }
-  const tight = withTextTightAroundItsInk(layout, textInkWidthIn(layout, spec, font));
-  const shift = Math.max(0, (spec.width - tight.iconZone.x - contentRightOf(tight)) / 2);
-  return {
-    ...tight,
-    iconZone: shiftedRight(tight.iconZone, shift),
-    textZone: shiftedRight(tight.textZone, shift),
-    ...(tight.columnZone && { columnZone: shiftedRight(tight.columnZone, shift) }),
-  };
+  const tightLayout = withTextZoneAroundItsInk(layout, textInkWidthIn(layout, spec, font));
+  const roomLeftOnTheRight = spec.width - tightLayout.iconZone.x - contentRightOf(tightLayout);
+  return shiftedRightBy(tightLayout, Math.max(0, roomLeftOnTheRight / 2));
 }
 
 export function chooseLayout(spec, font) {
@@ -103,5 +103,6 @@ export function chooseLayout(spec, font) {
     ...columnsLayoutsFor(spec, font, iconAspectRatio),
     ...ORIENTATIONS.map((orientation) => computeLayout(spec, orientation, iconAspectRatio)),
   ];
-  return centeredOnLabel(layouts.reduce((best, layout) => (scoreOf(layout) > scoreOf(best) ? layout : best)), spec, font);
+  const bestLayout = layouts.reduce((best, layout) => (scoreOf(layout) > scoreOf(best) ? layout : best));
+  return centeredOnLabel(bestLayout, spec, font);
 }

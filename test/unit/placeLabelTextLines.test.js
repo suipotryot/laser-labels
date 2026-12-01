@@ -5,7 +5,7 @@ import { loadTestFont } from './helpers/loadTestFont.js';
 import { chooseLayout } from '../../src/label/chooseLayout.js';
 import { COLUMNS } from '../../src/label/layout.js';
 import { placeHardwareIcon } from '../../src/label/placeHardwareIcon.js';
-import { contoursOf, extentOf } from './helpers/geometry.js';
+import { outlineExtentOf } from './helpers/geometry.js';
 
 const font = loadTestFont();
 
@@ -45,7 +45,7 @@ describe('placeLabelTextLines', () => {
     const [dimensionsLine] = placeLabelTextLines(boltSpec, font);
 
     const { outline } = placeHardwareIcon(boltSpec, font);
-    const { left: drawingLeft } = extentOf(contoursOf(outline).flat());
+    const { left: drawingLeft } = outlineExtentOf(outline);
     const { x2: dimensionsRight } = font.getPath(dimensionsLine.text, dimensionsLine.x, dimensionsLine.baseline, dimensionsLine.fontSize).getBoundingBox();
     const rightMargin = boltSpec.width - dimensionsRight;
     assert.ok(Math.abs(drawingLeft - rightMargin) < 1e-6, `${drawingLeft} mm on the left, ${rightMargin} mm on the right`);

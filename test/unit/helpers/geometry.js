@@ -30,6 +30,10 @@ export function extentOf(points) {
   return { left: Math.min(...xs), right: Math.max(...xs), top: Math.min(...ys), bottom: Math.max(...ys) };
 }
 
+export function outlineExtentOf(outline) {
+  return extentOf(contoursOf(outline).flat());
+}
+
 export function windingOf(contour) {
   const points = onCurvePointsOf(contour);
   const signedArea = points.reduce((area, point, index) => {
