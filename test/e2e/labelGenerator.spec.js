@@ -379,6 +379,33 @@ test.describe('usage checkboxes', () => {
 
     await expect(page.locator('#preview svg g[data-usage-icon]')).toHaveCount(0);
   });
+
+  function horizontalBoundsOf(locator) {
+    return locator.evaluate((element) => {
+      const { x, width } = element.getBBox();
+      return { left: x, right: x + width };
+    });
+  }
+
+  test('should draw the usages left of the drawing on a long label, and under it on a short one', async ({ page }) => {
+    await fillScrewLabel(page);
+    await page.getByLabel('Extérieur').check();
+    await page.getByLabel('Largeur (mm)').fill('100');
+    await page.getByLabel('Hauteur (mm)').fill('10');
+
+    await expect(page.locator('#preview svg g[data-usage-icon]')).toHaveCount(1);
+    const usage = await horizontalBoundsOf(page.locator('#preview svg g[data-usage-icon]'));
+    const drawing = await horizontalBoundsOf(page.locator('#preview svg path[data-hardware-outline]'));
+    expect(usage.right).toBeLessThan(drawing.left);
+
+    await page.getByLabel('Largeur (mm)').fill('45');
+
+    await expect.poll(async () => {
+      const usageOnShortLabel = await horizontalBoundsOf(page.locator('#preview svg g[data-usage-icon]'));
+      const drawingOnShortLabel = await horizontalBoundsOf(page.locator('#preview svg path[data-hardware-outline]'));
+      return usageOnShortLabel.right > drawingOnShortLabel.left;
+    }).toBe(true);
+  });
 });
 
 test.describe('partial thread switch', () => {

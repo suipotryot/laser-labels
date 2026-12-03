@@ -92,4 +92,47 @@ describe('computeColumnsLayout', () => {
     assert.ok(isAlmostEqual(columnZone.x, textZone.x));
     assert.ok(columnZone.x > iconZone.x + iconZone.width);
   });
+
+  describe('with a row of usages', () => {
+    const longSize = { width: 90, height: 10 };
+    const USAGES_TWO_SIDES_AND_A_GAP = 2.25;
+
+    it('should place the usage zone left of the drawing, as tall as the label inside', () => {
+      const { usageZone, iconZone } = computeColumnsLayout(longSize, LYING_SCREW_ASPECT_RATIO, measureWidths, USAGES_TWO_SIDES_AND_A_GAP);
+
+      assert.ok(usageZone.x + usageZone.width < iconZone.x);
+      assert.equal(usageZone.y, iconZone.y);
+      assert.equal(usageZone.height, iconZone.height);
+    });
+
+    it('should give the usages no more than the height of the label inside as a side', () => {
+      const { usageZone } = computeColumnsLayout({ width: 200, height: 10 }, LYING_SCREW_ASPECT_RATIO, measureWidths, USAGES_TWO_SIDES_AND_A_GAP);
+
+      assert.ok(isAlmostEqual(usageZone.width, USAGES_TWO_SIDES_AND_A_GAP * usageZone.height));
+    });
+
+    it('should leave the drawing at its full size and the text at the width it wants', () => {
+      const { iconZone, textZone } = computeColumnsLayout(longSize, LYING_SCREW_ASPECT_RATIO, measureWidths, USAGES_TWO_SIDES_AND_A_GAP);
+
+      assert.ok(isAlmostEqual(iconZone.width, iconZone.height * LYING_SCREW_ASPECT_RATIO));
+      assert.ok(textZone.width >= wantedWidths.dimensionsWidth - 1e-9);
+    });
+
+    it('should shrink the usages to the room left once the drawing and the text have their size', () => {
+      const { usageZone: roomyZone } = computeColumnsLayout(longSize, LYING_SCREW_ASPECT_RATIO, measureWidths, USAGES_TWO_SIDES_AND_A_GAP);
+      const { usageZone: tightZone } = computeColumnsLayout({ width: 70, height: 10 }, LYING_SCREW_ASPECT_RATIO, measureWidths, USAGES_TWO_SIDES_AND_A_GAP);
+
+      assert.ok(tightZone.width < roomyZone.width);
+    });
+
+    it('should give no usage zone when the drawing and the text would have to shrink to make room', () => {
+      const layout = computeColumnsLayout(size, LYING_SCREW_ASPECT_RATIO, measureWidths, USAGES_TWO_SIDES_AND_A_GAP);
+
+      assert.equal(layout.usageZone, undefined);
+    });
+
+    it('should give no usage zone when there are no usages', () => {
+      assert.equal(computeColumnsLayout(longSize, LYING_SCREW_ASPECT_RATIO, measureWidths).usageZone, undefined);
+    });
+  });
 });

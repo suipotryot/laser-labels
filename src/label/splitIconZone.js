@@ -15,6 +15,10 @@ function rowWidthInSides(slotWidths) {
   return slotWidths.reduce((total, width) => total + width, 0) + gapCount * GAP_TO_USAGE_SIDE_RATIO;
 }
 
+export function usageRowWidthInSides(usageCount) {
+  return usageCount === 0 ? 0 : rowWidthInSides(slotWidthsInSides(usageCount, false));
+}
+
 function rowHeightFor(side) {
   return side * (1 + GAP_TO_USAGE_SIDE_RATIO);
 }
@@ -73,7 +77,18 @@ function hasWrenchInUsageRow(spec, orientation) {
   return Boolean(spec.wrenchSize) && orientation !== COLUMNS;
 }
 
-export function splitIconZoneFor(spec, { orientation, iconZone }) {
+function splitUsageZoneBesideDrawing(iconZone, usageZone, usageCount) {
+  const slotWidths = slotWidthsInSides(usageCount, false);
+  const side = usageZone.width / rowWidthInSides(slotWidths);
+  const centeredRowZone = { ...usageZone, y: usageZone.y + (usageZone.height - side) / 2, height: side };
+  const usageBoxes = slotBoxesAlongTheBottom(centeredRowZone, slotWidths, side);
+  return { drawingZone: iconZone, usageBoxes, wrenchBox: null };
+}
+
+export function splitIconZoneFor(spec, { orientation, iconZone, usageZone }) {
+  if (usageZone) {
+    return splitUsageZoneBesideDrawing(iconZone, usageZone, spec.usages.length);
+  }
   return splitIconZone(iconZone, spec.usages.length, {
     drawingAspectRatio: aspectRatioOfHardwareIcon(spec.hardwareType),
     hasWrench: hasWrenchInUsageRow(spec, orientation),

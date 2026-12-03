@@ -4,7 +4,7 @@ import { largestFittingFontSize, lineWidthPerFontSize } from '../text/fitTextLin
 import { driveColumnWidthFor, fitIconColumn } from '../text/fitDriveColumn.js';
 import { isTextTooSmallToRead } from '../text/isTextTooSmallToRead.js';
 import { aspectRatioOfHardwareIcon } from '../icons/hardwareIcons.js';
-import { splitIconZoneFor } from './splitIconZone.js';
+import { splitIconZoneFor, usageRowWidthInSides } from './splitIconZone.js';
 
 const TEXT_WEIGHT = 2;
 
@@ -39,6 +39,16 @@ function isColumnTextReadable({ columnZone }, spec, font) {
   return !isTextTooSmallToRead(font, fitIconColumn(font, columnText(spec), columnZone).textLine);
 }
 
+function usageSideOf(spec, layout) {
+  const [firstUsageBox] = splitIconZoneFor(spec, layout).usageBoxes;
+  return firstUsageBox ? firstUsageBox.width : 0;
+}
+
+function layoutWithUsagesBesideTheDrawingIfBigger(spec, layoutWithUsagesBelow, layoutWithUsagesBeside) {
+  const areUsagesBiggerBeside = usageSideOf(spec, layoutWithUsagesBeside) > usageSideOf(spec, layoutWithUsagesBelow);
+  return areUsagesBiggerBeside ? layoutWithUsagesBeside : layoutWithUsagesBelow;
+}
+
 function columnsLayoutsFor(spec, font, iconAspectRatio) {
   if (!hasColumn(spec)) {
     return [];
@@ -47,7 +57,10 @@ function columnsLayoutsFor(spec, font, iconAspectRatio) {
     dimensionsWidth: dimensionsWidthAtHeight(font, spec, height),
     columnWidth: driveColumnWidthFor(font, { text: columnText(spec) }, height),
   });
-  return [computeColumnsLayout(spec, iconAspectRatio, measureWidthsForHeight)].filter((layout) => isInsideLabel(layout, spec) && isColumnTextReadable(layout, spec, font));
+  const layoutWithUsagesBelow = computeColumnsLayout(spec, iconAspectRatio, measureWidthsForHeight);
+  const layoutWithUsagesBeside = computeColumnsLayout(spec, iconAspectRatio, measureWidthsForHeight, usageRowWidthInSides(spec.usages.length));
+  const layout = layoutWithUsagesBeside.usageZone ? layoutWithUsagesBesideTheDrawingIfBigger(spec, layoutWithUsagesBelow, layoutWithUsagesBeside) : layoutWithUsagesBelow;
+  return [layout].filter((candidate) => isInsideLabel(candidate, spec) && isColumnTextReadable(candidate, spec, font));
 }
 
 function textInkWidthIn({ orientation, textZone }, spec, font) {
@@ -60,13 +73,18 @@ function textInkWidthIn({ orientation, textZone }, spec, font) {
 }
 
 function shiftedRightBy(layout, shift) {
-  const { iconZone, textZone, columnZone } = layout;
+  const { usageZone, iconZone, textZone, columnZone } = layout;
   return {
     ...layout,
+    ...(usageZone && { usageZone: { ...usageZone, x: usageZone.x + shift } }),
     iconZone: { ...iconZone, x: iconZone.x + shift },
     textZone: { ...textZone, x: textZone.x + shift },
     ...(columnZone && { columnZone: { ...columnZone, x: columnZone.x + shift } }),
   };
+}
+
+function contentLeftOf({ usageZone, iconZone }) {
+  return (usageZone ?? iconZone).x;
 }
 
 function contentRightOf({ textZone, columnZone }) {
@@ -89,7 +107,7 @@ function centeredOnLabel(layout, spec, font) {
     return layout;
   }
   const tightLayout = withTextZoneAroundItsInk(layout, textInkWidthIn(layout, spec, font));
-  const roomLeftOnTheRight = spec.width - tightLayout.iconZone.x - contentRightOf(tightLayout);
+  const roomLeftOnTheRight = spec.width - contentLeftOf(tightLayout) - contentRightOf(tightLayout);
   return shiftedRightBy(tightLayout, Math.max(0, roomLeftOnTheRight / 2));
 }
 

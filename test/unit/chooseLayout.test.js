@@ -95,4 +95,36 @@ describe('chooseLayout', () => {
   it('should put long dimensions above the screw, even on a wide label', () => {
     assert.equal(chooseLayout({ ...screwSpec, drive: null, dimensions: 'M5 x 52 tête fraisée inox A2' }, font).orientation, 'stacked');
   });
+
+  describe('with usages', () => {
+    const longSpec = { ...screwSpec, width: 100, height: 10, dimensions: '6x40', drive: { type: 'torx', size: 'T8H' }, usages: ['metal', 'outdoor'] };
+
+    it('should put the usages beside the drawing on a label long enough for them', () => {
+      const { orientation, usageZone, iconZone } = chooseLayout(longSpec, font);
+
+      assert.equal(orientation, COLUMNS);
+      assert.ok(usageZone.x + usageZone.width < iconZone.x, 'the usages are not left of the drawing');
+    });
+
+    it('should keep the usages under the drawing on a label too short for them to be beside it', () => {
+      const { orientation, usageZone } = chooseLayout({ ...longSpec, width: 45 }, font);
+
+      assert.equal(orientation, COLUMNS);
+      assert.equal(usageZone, undefined);
+    });
+
+    it('should keep the usages under the drawing when they would not be bigger beside it', () => {
+      const threeUsagesSpec = { ...longSpec, width: 62, usages: ['metal', 'outdoor', 'masonry'] };
+
+      assert.equal(chooseLayout(threeUsagesSpec, font).usageZone, undefined);
+    });
+
+    it('should leave the same room on both sides of the usages, the drawing, the dimensions and the drive', () => {
+      const { usageZone, columnZone } = chooseLayout(longSpec, font);
+
+      const roomOnTheLeft = usageZone.x;
+      const roomOnTheRight = longSpec.width - (columnZone.x + columnZone.width);
+      assert.ok(Math.abs(roomOnTheLeft - roomOnTheRight) < 1e-9, `${roomOnTheLeft} mm on the left, ${roomOnTheRight} mm on the right`);
+    });
+  });
 });

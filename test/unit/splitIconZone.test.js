@@ -126,6 +126,35 @@ describe('splitIconZoneFor', () => {
     assert.equal(wrenchBox.y, usageBox.y);
   });
 
+  describe('with a usage zone beside the drawing', () => {
+    const usageZone = { x: 2, y: 20, width: 9, height: 20 };
+    const layout = { orientation: COLUMNS, usageZone, iconZone };
+    const threeUsagesSpec = { hardwareType: 'screw', usages: ['metal', 'outdoor', 'masonry'] };
+
+    it('should keep the whole icon zone for the drawing', () => {
+      assert.deepEqual(splitIconZoneFor(threeUsagesSpec, layout).drawingZone, iconZone);
+    });
+
+    it('should fill the usage zone width with square boxes side by side', () => {
+      const { usageBoxes } = splitIconZoneFor(threeUsagesSpec, layout);
+
+      const [first, , third] = usageBoxes;
+      assert.equal(usageBoxes.length, 3);
+      assert.ok(isAlmostEqual(first.x, usageZone.x), 'the row does not start at the left of the zone');
+      assert.ok(isAlmostEqual(third.x + third.width, usageZone.x + usageZone.width), 'the row does not end at the right of the zone');
+      for (const box of usageBoxes) {
+        assert.ok(isAlmostEqual(box.width, box.height), 'a box is not square');
+        assert.ok(isAlmostEqual(box.y, first.y), 'the boxes are not on the same line');
+      }
+    });
+
+    it('should center the usages vertically in the usage zone', () => {
+      const [box] = splitIconZoneFor(threeUsagesSpec, layout).usageBoxes;
+
+      assert.ok(isAlmostEqual(box.y - usageZone.y, usageZone.y + usageZone.height - (box.y + box.height)));
+    });
+  });
+
   it('should leave the wrench out of the usage row of a layout with columns', () => {
     const { wrenchBox, usageBoxes } = splitIconZoneFor(nutSpec, { orientation: COLUMNS, iconZone });
 
