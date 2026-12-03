@@ -132,6 +132,13 @@ describe('computeColumnsLayout', () => {
       assert.equal(layout.usageZone, undefined);
     });
 
+    it('should leave no gap after the text when there is no column', () => {
+      const { textZone, columnZone } = computeColumnsLayout(longSize, LYING_SCREW_ASPECT_RATIO, () => ({ dimensionsWidth: 14, columnWidth: 0 }), TWO_USAGES_ROW_WIDTH_IN_SIDES);
+
+      assert.equal(columnZone.width, 0);
+      assert.ok(isAlmostEqual(columnZone.x, textZone.x + textZone.width));
+    });
+
     it('should give no usage zone when there are no usages', () => {
       assert.equal(computeColumnsLayout(longSize, LYING_SCREW_ASPECT_RATIO, measureWidths).usageZone, undefined);
     });

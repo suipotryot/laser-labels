@@ -49,18 +49,28 @@ function layoutWithUsagesBesideTheDrawingIfBigger(spec, layoutWithUsagesBelow, l
   return areUsagesBiggerBeside ? layoutWithUsagesBeside : layoutWithUsagesBelow;
 }
 
+function columnWidthFor(spec, font, height) {
+  return hasColumn(spec) ? driveColumnWidthFor(font, { text: columnText(spec) }, height) : 0;
+}
+
+function isLayoutUsable(layout, spec, font) {
+  return isInsideLabel(layout, spec) && (!hasColumn(spec) || isColumnTextReadable(layout, spec, font));
+}
+
 function columnsLayoutsFor(spec, font, iconAspectRatio) {
-  if (!hasColumn(spec)) {
+  const usageCount = spec.usages.length;
+  if (!hasColumn(spec) && usageCount === 0) {
     return [];
   }
   const measureWidthsForHeight = (height) => ({
     dimensionsWidth: dimensionsWidthAtHeight(font, spec, height),
-    columnWidth: driveColumnWidthFor(font, { text: columnText(spec) }, height),
+    columnWidth: columnWidthFor(spec, font, height),
   });
   const layoutWithUsagesBelow = computeColumnsLayout(spec, iconAspectRatio, measureWidthsForHeight);
-  const layoutWithUsagesBeside = computeColumnsLayout(spec, iconAspectRatio, measureWidthsForHeight, usageRowWidthInSides(spec.usages.length));
+  const layoutWithUsagesBeside = computeColumnsLayout(spec, iconAspectRatio, measureWidthsForHeight, usageRowWidthInSides(usageCount));
   const layout = layoutWithUsagesBeside.usageZone ? layoutWithUsagesBesideTheDrawingIfBigger(spec, layoutWithUsagesBelow, layoutWithUsagesBeside) : layoutWithUsagesBelow;
-  return [layout].filter((candidate) => isInsideLabel(candidate, spec) && isColumnTextReadable(candidate, spec, font));
+  const isUsefulWithoutColumn = hasColumn(spec) || Boolean(layout.usageZone);
+  return [layout].filter((candidate) => isUsefulWithoutColumn && isLayoutUsable(candidate, spec, font));
 }
 
 function textInkWidthIn({ orientation, textZone }, spec, font) {

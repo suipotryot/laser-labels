@@ -55,7 +55,9 @@ export function computeColumnsLayout(size, iconAspectRatio, measureWidthsForHeig
   const inner = innerZone(size, margin);
   const { dimensionsWidth, columnWidth } = measureWidthsForHeight(inner.height);
   const hasText = dimensionsWidth > 0;
-  const widthForUsagesIconAndText = inner.width - columnWidth - (hasText ? 2 : 1) * margin;
+  const hasColumn = columnWidth > 0;
+  const gapCount = Number(hasText) + Number(hasColumn);
+  const widthForUsagesIconAndText = inner.width - columnWidth - gapCount * margin;
   const fullDrawingWidth = inner.height * iconAspectRatio;
   const usageZone = usageZoneWithRoomLeft(inner, usageRowWidthInSides, widthForUsagesIconAndText - dimensionsWidth - fullDrawingWidth - margin);
   const usageShift = usageZone ? usageZone.width + margin : 0;
@@ -64,7 +66,7 @@ export function computeColumnsLayout(size, iconAspectRatio, measureWidthsForHeig
   const textWidth = hasText ? widthForIconAndText - iconWidth : 0;
   const iconLeft = inner.x + usageShift;
   const textLeft = iconLeft + iconWidth + margin;
-  const columnLeft = textLeft + textWidth + (hasText ? margin : 0);
+  const columnLeft = textLeft + textWidth + (hasText && hasColumn ? margin : 0);
   return {
     orientation: COLUMNS,
     ...(usageZone && { usageZone }),

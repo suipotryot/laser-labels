@@ -107,6 +107,18 @@ describe('chooseLayout', () => {
       assert.ok(usageZone.x + usageZone.width < iconZone.x, 'the usages are not left of the drawing');
     });
 
+    it('should put the usages beside the drawing on a long label even without a drive or a wrench', () => {
+      const noDriveSpec = { ...longSpec, drive: null, dimensions: '3.5x10' };
+
+      assert.ok(chooseLayout(noDriveSpec, font).usageZone, 'the usages are not beside the drawing');
+    });
+
+    it('should keep the usages under the drawing without a drive or a wrench on a label too short for them to be beside it', () => {
+      const shortNoDriveSpec = { ...longSpec, width: 40, drive: null, dimensions: '3.5x10' };
+
+      assert.equal(chooseLayout(shortNoDriveSpec, font).usageZone, undefined);
+    });
+
     it('should keep the usages under the drawing on a label too short for them to be beside it', () => {
       const { orientation, usageZone } = chooseLayout({ ...longSpec, width: 45 }, font);
 
