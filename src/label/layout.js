@@ -42,19 +42,35 @@ function iconWidthBesideText(inner, iconAspectRatio, widthLeftByText) {
   return Math.min(widestUsefulWidth, Math.max(usualWidth, widthLeftByText));
 }
 
-export function computeColumnsLayout(size, iconAspectRatio, measureWidthsForHeight) {
+function usageZoneWithRoomLeft(inner, usageRowWidthInSides, roomLeft) {
+  if (usageRowWidthInSides <= 0 || roomLeft <= 0) {
+    return null;
+  }
+  const side = Math.min(inner.height, roomLeft / usageRowWidthInSides);
+  return { ...inner, width: side * usageRowWidthInSides };
+}
+
+export function computeColumnsLayout(size, iconAspectRatio, measureWidthsForHeight, usageRowWidthInSides = 0) {
   const margin = marginFor(size);
   const inner = innerZone(size, margin);
   const { dimensionsWidth, columnWidth } = measureWidthsForHeight(inner.height);
   const hasText = dimensionsWidth > 0;
-  const widthForIconAndText = inner.width - columnWidth - (hasText ? 2 : 1) * margin;
+  const hasColumn = columnWidth > 0;
+  const gapCount = Number(hasText) + Number(hasColumn);
+  const widthForUsagesIconAndText = inner.width - columnWidth - gapCount * margin;
+  const fullDrawingWidth = inner.height * iconAspectRatio;
+  const usageZone = usageZoneWithRoomLeft(inner, usageRowWidthInSides, widthForUsagesIconAndText - dimensionsWidth - fullDrawingWidth - margin);
+  const usageShift = usageZone ? usageZone.width + margin : 0;
+  const widthForIconAndText = widthForUsagesIconAndText - usageShift;
   const iconWidth = iconWidthBesideText(inner, iconAspectRatio, widthForIconAndText - dimensionsWidth);
   const textWidth = hasText ? widthForIconAndText - iconWidth : 0;
-  const textLeft = inner.x + iconWidth + margin;
-  const columnLeft = textLeft + textWidth + (hasText ? margin : 0);
+  const iconLeft = inner.x + usageShift;
+  const textLeft = iconLeft + iconWidth + margin;
+  const columnLeft = textLeft + textWidth + (hasText && hasColumn ? margin : 0);
   return {
     orientation: COLUMNS,
-    iconZone: { ...inner, width: iconWidth },
+    ...(usageZone && { usageZone }),
+    iconZone: { ...inner, x: iconLeft, width: iconWidth },
     textZone: { ...inner, x: textLeft, width: textWidth },
     columnZone: { ...inner, x: columnLeft, width: columnWidth },
   };

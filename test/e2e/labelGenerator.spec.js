@@ -379,6 +379,39 @@ test.describe('usage checkboxes', () => {
 
     await expect(page.locator('#preview svg g[data-usage-icon]')).toHaveCount(0);
   });
+
+  function horizontalBoundsOf(locator) {
+    return locator.evaluate((element) => {
+      const { x, width } = element.getBBox();
+      return { left: x, right: x + width };
+    });
+  }
+
+  async function fillLabelWithUsage(page, width) {
+    await fillScrewLabel(page);
+    await page.getByLabel('Extérieur').check();
+    await page.getByLabel('Largeur (mm)').fill(String(width));
+    await page.getByLabel('Hauteur (mm)').fill('10');
+  }
+
+  async function areUsagesLeftOfDrawing(page) {
+    const usage = await horizontalBoundsOf(page.locator('#preview svg g[data-usage-icon]'));
+    const drawing = await horizontalBoundsOf(page.locator('#preview svg path[data-hardware-outline]'));
+    return usage.right < drawing.left;
+  }
+
+  test('should draw the usages left of the drawing on a long label', async ({ page }) => {
+    await fillLabelWithUsage(page, 100);
+
+    await expect.poll(() => areUsagesLeftOfDrawing(page)).toBe(true);
+  });
+
+  test('should draw the usages under the drawing on a short label', async ({ page }) => {
+    await fillLabelWithUsage(page, 45);
+
+    await expect(page.locator('#preview svg g[data-usage-icon]')).toHaveCount(1);
+    expect(await areUsagesLeftOfDrawing(page)).toBe(false);
+  });
 });
 
 test.describe('partial thread switch', () => {

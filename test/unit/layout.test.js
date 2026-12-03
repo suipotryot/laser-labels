@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { computeColumnsLayout, computeLayout } from '../../src/label/layout.js';
+import { usageRowWidthInSides } from '../../src/label/splitIconZone.js';
 
 const LYING_SCREW_ASPECT_RATIO = 4;
 
@@ -91,5 +92,55 @@ describe('computeColumnsLayout', () => {
     assert.equal(textZone.width, 0);
     assert.ok(isAlmostEqual(columnZone.x, textZone.x));
     assert.ok(columnZone.x > iconZone.x + iconZone.width);
+  });
+
+  describe('with a row of usages', () => {
+    const longSize = { width: 90, height: 10 };
+    const TWO_USAGES_ROW_WIDTH_IN_SIDES = usageRowWidthInSides(2);
+
+    it('should place the usage zone left of the drawing, as tall as the label inside', () => {
+      const { usageZone, iconZone } = computeColumnsLayout(longSize, LYING_SCREW_ASPECT_RATIO, measureWidths, TWO_USAGES_ROW_WIDTH_IN_SIDES);
+
+      assert.ok(usageZone.x + usageZone.width < iconZone.x);
+      assert.equal(usageZone.y, iconZone.y);
+      assert.equal(usageZone.height, iconZone.height);
+    });
+
+    it('should give the usages no more than the height of the label inside as a side', () => {
+      const { usageZone } = computeColumnsLayout({ width: 200, height: 10 }, LYING_SCREW_ASPECT_RATIO, measureWidths, TWO_USAGES_ROW_WIDTH_IN_SIDES);
+
+      assert.ok(isAlmostEqual(usageZone.width, TWO_USAGES_ROW_WIDTH_IN_SIDES * usageZone.height));
+    });
+
+    it('should leave the drawing at its full size and the text at the width it wants', () => {
+      const { iconZone, textZone } = computeColumnsLayout(longSize, LYING_SCREW_ASPECT_RATIO, measureWidths, TWO_USAGES_ROW_WIDTH_IN_SIDES);
+
+      assert.ok(isAlmostEqual(iconZone.width, iconZone.height * LYING_SCREW_ASPECT_RATIO));
+      assert.ok(textZone.width >= wantedWidths.dimensionsWidth - 1e-9);
+    });
+
+    it('should shrink the usages to the room left once the drawing and the text have their size', () => {
+      const { usageZone: roomyZone } = computeColumnsLayout(longSize, LYING_SCREW_ASPECT_RATIO, measureWidths, TWO_USAGES_ROW_WIDTH_IN_SIDES);
+      const { usageZone: tightZone } = computeColumnsLayout({ width: 70, height: 10 }, LYING_SCREW_ASPECT_RATIO, measureWidths, TWO_USAGES_ROW_WIDTH_IN_SIDES);
+
+      assert.ok(tightZone.width < roomyZone.width);
+    });
+
+    it('should give no usage zone when the drawing and the text would have to shrink to make room', () => {
+      const layout = computeColumnsLayout(size, LYING_SCREW_ASPECT_RATIO, measureWidths, TWO_USAGES_ROW_WIDTH_IN_SIDES);
+
+      assert.equal(layout.usageZone, undefined);
+    });
+
+    it('should leave no gap after the text when there is no column', () => {
+      const { textZone, columnZone } = computeColumnsLayout(longSize, LYING_SCREW_ASPECT_RATIO, () => ({ dimensionsWidth: 14, columnWidth: 0 }), TWO_USAGES_ROW_WIDTH_IN_SIDES);
+
+      assert.equal(columnZone.width, 0);
+      assert.ok(isAlmostEqual(columnZone.x, textZone.x + textZone.width));
+    });
+
+    it('should give no usage zone when there are no usages', () => {
+      assert.equal(computeColumnsLayout(longSize, LYING_SCREW_ASPECT_RATIO, measureWidths).usageZone, undefined);
+    });
   });
 });
