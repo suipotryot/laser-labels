@@ -387,24 +387,30 @@ test.describe('usage checkboxes', () => {
     });
   }
 
-  test('should draw the usages left of the drawing on a long label, and under it on a short one', async ({ page }) => {
+  async function fillLabelWithUsage(page, width) {
     await fillScrewLabel(page);
     await page.getByLabel('Extérieur').check();
-    await page.getByLabel('Largeur (mm)').fill('100');
+    await page.getByLabel('Largeur (mm)').fill(String(width));
     await page.getByLabel('Hauteur (mm)').fill('10');
+  }
 
-    await expect(page.locator('#preview svg g[data-usage-icon]')).toHaveCount(1);
+  async function areUsagesLeftOfDrawing(page) {
     const usage = await horizontalBoundsOf(page.locator('#preview svg g[data-usage-icon]'));
     const drawing = await horizontalBoundsOf(page.locator('#preview svg path[data-hardware-outline]'));
-    expect(usage.right).toBeLessThan(drawing.left);
+    return usage.right < drawing.left;
+  }
 
-    await page.getByLabel('Largeur (mm)').fill('45');
+  test('should draw the usages left of the drawing on a long label', async ({ page }) => {
+    await fillLabelWithUsage(page, 100);
 
-    await expect.poll(async () => {
-      const usageOnShortLabel = await horizontalBoundsOf(page.locator('#preview svg g[data-usage-icon]'));
-      const drawingOnShortLabel = await horizontalBoundsOf(page.locator('#preview svg path[data-hardware-outline]'));
-      return usageOnShortLabel.right > drawingOnShortLabel.left;
-    }).toBe(true);
+    await expect.poll(() => areUsagesLeftOfDrawing(page)).toBe(true);
+  });
+
+  test('should draw the usages under the drawing on a short label', async ({ page }) => {
+    await fillLabelWithUsage(page, 45);
+
+    await expect(page.locator('#preview svg g[data-usage-icon]')).toHaveCount(1);
+    expect(await areUsagesLeftOfDrawing(page)).toBe(false);
   });
 });
 

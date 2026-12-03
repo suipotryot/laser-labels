@@ -41,7 +41,7 @@ function isColumnTextReadable({ columnZone }, spec, font) {
 
 function usageSideOf(spec, layout) {
   const [firstUsageBox] = splitIconZoneFor(spec, layout).usageBoxes;
-  return firstUsageBox ? firstUsageBox.width : 0;
+  return firstUsageBox.width;
 }
 
 function layoutWithUsagesBesideTheDrawingIfBigger(spec, layoutWithUsagesBelow, layoutWithUsagesBeside) {

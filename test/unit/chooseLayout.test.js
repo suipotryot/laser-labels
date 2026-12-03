@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { chooseLayout } from '../../src/label/chooseLayout.js';
 import { COLUMNS, computeLayout } from '../../src/label/layout.js';
 import { loadTestFont } from './helpers/loadTestFont.js';
+import { isAlmostEqual } from './helpers/geometry.js';
 
 const font = loadTestFont();
 
@@ -124,7 +125,7 @@ describe('chooseLayout', () => {
 
       const roomOnTheLeft = usageZone.x;
       const roomOnTheRight = longSpec.width - (columnZone.x + columnZone.width);
-      assert.ok(Math.abs(roomOnTheLeft - roomOnTheRight) < 1e-9, `${roomOnTheLeft} mm on the left, ${roomOnTheRight} mm on the right`);
+      assert.ok(isAlmostEqual(roomOnTheLeft, roomOnTheRight), `${roomOnTheLeft} mm on the left, ${roomOnTheRight} mm on the right`);
     });
   });
 });

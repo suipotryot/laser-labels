@@ -15,8 +15,12 @@ function rowWidthInSides(slotWidths) {
   return slotWidths.reduce((total, width) => total + width, 0) + gapCount * GAP_TO_USAGE_SIDE_RATIO;
 }
 
+function usageSlotWidthsInSides(usageCount) {
+  return slotWidthsInSides(usageCount, false);
+}
+
 export function usageRowWidthInSides(usageCount) {
-  return usageCount === 0 ? 0 : rowWidthInSides(slotWidthsInSides(usageCount, false));
+  return usageCount === 0 ? 0 : rowWidthInSides(usageSlotWidthsInSides(usageCount));
 }
 
 function rowHeightFor(side) {
@@ -78,7 +82,7 @@ function hasWrenchInUsageRow(spec, orientation) {
 }
 
 function splitUsageZoneBesideDrawing(iconZone, usageZone, usageCount) {
-  const slotWidths = slotWidthsInSides(usageCount, false);
+  const slotWidths = usageSlotWidthsInSides(usageCount);
   const side = usageZone.width / rowWidthInSides(slotWidths);
   const centeredRowZone = { ...usageZone, y: usageZone.y + (usageZone.height - side) / 2, height: side };
   const usageBoxes = slotBoxesAlongTheBottom(centeredRowZone, slotWidths, side);

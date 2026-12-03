@@ -43,9 +43,11 @@ function iconWidthBesideText(inner, iconAspectRatio, widthLeftByText) {
 }
 
 function usageZoneWithRoomLeft(inner, usageRowWidthInSides, roomLeft) {
-  const hasRoom = usageRowWidthInSides > 0 && roomLeft > 0;
-  const side = hasRoom ? Math.min(inner.height, roomLeft / usageRowWidthInSides) : 0;
-  return hasRoom ? { ...inner, width: side * usageRowWidthInSides } : null;
+  if (usageRowWidthInSides <= 0 || roomLeft <= 0) {
+    return null;
+  }
+  const side = Math.min(inner.height, roomLeft / usageRowWidthInSides);
+  return { ...inner, width: side * usageRowWidthInSides };
 }
 
 export function computeColumnsLayout(size, iconAspectRatio, measureWidthsForHeight, usageRowWidthInSides = 0) {
